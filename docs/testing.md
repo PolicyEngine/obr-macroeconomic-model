@@ -22,7 +22,7 @@ Slow tests are marked `slow` (the marker is declared in `pyproject.toml`). [`tes
 uv run --group chat pytest -q --runslow
 ```
 
-The full slow suite builds and solves the model many times. On GitHub Actions the weekly full run took between 1 hour 45 minutes and 2 hours 55 minutes per Python version on 3.11 to 3.13 (comment in `ci.yml`, observed 15 Nov 2026). To run one slow file:
+The full slow suite builds and solves the model many times. On GitHub Actions the full run took 20 to 32 minutes per Python version on 3.11 to 3.13, and the structural invariants job 12 minutes (run 45516457605, 25 Nov 2026). Before the solver read each period's row once instead of once per column, the same jobs took 1 hour 45 minutes to 2 hours 55 minutes and about 76 minutes. To run one slow file:
 
 ```bash
 uv run pytest -q --runslow tests/test_sign_conventions.py
@@ -64,7 +64,7 @@ Each file in `results/` is written by one script in [`scripts/`](https://github.
 
 | Results file | Script | Where it runs |
 |---|---|---|
-| `results/demo_shocks.json` | `scripts/demo_shocks.py` | `demo.yml` (about 60 solves; 45 to 55 minutes on Actions) |
+| `results/demo_shocks.json` | `scripts/demo_shocks.py` | `demo.yml` (about 60 solves; about four minutes on a laptop, 25 Nov 2026; 45 to 55 minutes on Actions before that) |
 | `results/site_figures.json` | `scripts/site_figures.py` | `demo.yml` |
 | `results/convergence_decomposition.json` | `scripts/convergence_decomposition.py` | `demo.yml` |
 | `results/demand_overlays.json` | `scripts/demand_overlays.py` | Locally |
@@ -101,7 +101,7 @@ Run any of them with `uv run python scripts/<name>.py`. Each file records the sc
 | `test_model_invariants.py` | Slow | Behavioural invariants: baseline and shock symmetry, left-hand-side parsing, no silent failures. |
 | `test_sign_conventions.py` | Slow | Each lever moves the economy in the direction theory expects, above a noise floor; known defects (dead or inert channels) are pinned so a fix shows up. |
 | `test_stress.py` | Slow | Robustness under extreme shocks, several instruments at once, long horizons and boundary cases: finite, deterministic, correctly signed, not explosive. |
-| `test_tax_scenarios.py` | Slow | Income tax, NICs, VAT, corporation tax and fuel duty sized with HMRC's ready reckoner: convergence, signs, receipts and borrowing moving one for one, GDP per pound raised. |
+| `test_tax_scenarios.py` | Slow | Income tax, NICs, VAT, corporation tax and fuel duty sized with HMRC's ready reckoner: convergence, signs, receipts and borrowing moving one for one, GDP per pound raised. Also checks that these five runs still reproduce `results/demo_shocks.json` to £0.5m, so a model change cannot leave the committed results stale unnoticed. |
 | `test_nominal_gdp_pin.py` | Mixed | The nominal-GDP pin (issue #42): closure rules and its effect on convergence and results. |
 | `test_result_labels.py` | Mixed | The `df.attrs` labels describe the instrument actually shocked (the "mechanical passthrough" label only on terms of the expenditure identity). |
 | `test_calibration_constants.py` | Mixed | Published constants are seeded at their published values; `DB`, `DP`, `DV` match their derivation and `COCU` stays a declared seed. |
@@ -123,6 +123,7 @@ Run any of them with `uv run python scripts/<name>.py`. Each file records the sc
 
 | File | Speed | What it checks |
 |---|---|---|
+| `test_docs_numbers.py` | Fast | The figures quoted in `README.md`, `docs/demo.md`, `docs/examples.md` and `docs/limitations.md` equal the committed `results/*.json` at the quoted rounding; signs, one-for-one receipts and borrowing, and convergence in the committed demo battery. Reads files only. |
 | `test_efo_ground_truth.py` | Fast | The EFO loader against the publication itself: published identities hold, pinned spot values match, and the November 2025 and October 2026 vintages agree to revision size. |
 | `test_ons_pull.py` | Fast | Compound ONS series built from several CDIDs, including lags, with the network replaced by synthetic series. |
 | `test_ons_vintage.py` | Fast | The ONS vintage recorded per series (#49): the latest release wins when a CDID is in several datasets, each fetch records its date, and the manifest's `pulled` date is the oldest fetch, not the write date. |
