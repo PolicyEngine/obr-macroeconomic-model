@@ -4,9 +4,9 @@ icon: material/presentation-play
 
 # Demo script
 
-Six shocks that show what the emulator does and where it stops. Every number below comes from `results/demo_shocks.json`, produced by `scripts/demo_shocks.py` on GitHub Actions (run 44394699022, 18 Nov 2026, commit a822045 on the nominal-consistent spending branch; the 16 Nov run was 43974120540). That hash is a branch commit; after merging, rerun `.github/workflows/demo.yml` and update it. The baseline is the OBR's October 2026 EFO. The window still starts in 2025Q1 so the figures compare like for like with the March 2026 runs; 2025Q1–2026Q2 are now outturn quarters in that EFO, so read those quarters as counterfactual history.
+Six shocks that show what the emulator does and where it stops. Every number below comes from `results/demo_shocks.json`, produced by `scripts/demo_shocks.py`. The committed file is a laptop run of 26 Nov 2026 (macOS arm64, commit 3b2d6f6) that refreshed the labels; every stored number is identical to the GitHub Actions run it replaced (run 44394699022, 18 Nov 2026, commit a822045 on the nominal-consistent spending branch; the 16 Nov run was 43974120540). Both hashes are branch commits. `tests/test_demo_shocks_fresh.py` compares the file with `run_reform` nightly. The baseline is the OBR's October 2026 EFO. The window still starts in 2025Q1 so the figures compare like for like with the March 2026 runs; 2025Q1–2026Q2 are now outturn quarters in that EFO, so read those quarters as counterfactual history.
 
-**Closure.** Rows 1–4 and 6 use the default closure, the nominal-GDP pin. It sets current-price GDP equal to real GDP times the GDP deflator (the OBR's commented-out l.690), with the deflator on the OBR's forecast path. Row 5 uses the investment closure, which cannot be combined with the pin and holds the investment deflator instead. Every shock is sustained from 2025Q1 to the end of the window (2027Q4) unless stated otherwise. All baseline and shocked solves converged to tolerance in 12 of 12 quarters. "Converged" covers the equations that evaluate: 82 of the 372 are dropped because their inputs are missing, and they keep their data values.
+**Closure.** Rows 1–4 and 6 use the default closure, the nominal-GDP pin. It sets current-price GDP equal to real GDP times the GDP deflator (the OBR's commented-out l.690), with the deflator on the OBR's forecast path. Row 5 uses the investment closure, which cannot be combined with the pin and holds the investment deflator instead. Every shock is sustained from 2025Q1 to the end of the window (2027Q4) unless stated otherwise. All baseline and shocked solves converged to tolerance in 12 of 12 quarters. "Converged" covers the equations that evaluate: 81 of the 372 are dropped because their inputs are missing, and they keep their data values.
 
 **Units.** GDP is chained-volume £m per quarter. For the tax rows (2–4) the ratio column is current-price GDP per pound of current-price revenue, the basis of the OBR's multipliers. Rows 1 and 1b are real GDP per real pound of spending.
 
@@ -86,7 +86,7 @@ Receipts (`PSCR`) and central government net borrowing (`CGNB`) move one for one
 
 ## October 2026 EFO re-anchor
 
-- Moving the baseline from the March 2026 EFO to the October 2026 EFO changes the shock figures by revision size only: GDP deltas by at most £8.8m a quarter (row 6b, q5), the household ratio from 0.37 to 0.38 at q12, VAT from 0.044 to 0.043 at q12. Every baseline and shocked solve still converges in 12 of 12 quarters, and the same 82 equations are dropped.
+- Moving the baseline from the March 2026 EFO to the October 2026 EFO changes the shock figures by revision size only: GDP deltas by at most £8.8m a quarter (row 6b, q5), the household ratio from 0.37 to 0.38 at q12, VAT from 0.044 to 0.043 at q12. Every baseline and shocked solve still converges in 12 of 12 quarters, and the same 81 equations are dropped.
 
 ## Forecast population on the EFO-implied path (18 Nov 2026)
 

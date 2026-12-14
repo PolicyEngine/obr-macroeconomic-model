@@ -1,6 +1,6 @@
 {
  "source": "scripts/site_figures.py",
- "model_commit": "b56fe3b236b80849f2a03d1a69002dafa06902a5",
+ "model_commit": "4f03403a6b861196e8ab3998d7284d429a6076a6",
  "ons_snapshot": {
   "n_series": 355,
   "pulled": "2026-07-11",
@@ -8,7 +8,7 @@
  },
  "machine": "Linux x86_64",
  "python": "3.14.4",
- "runtime_s": 1015.8,
+ "runtime_s": 203.5,
  "units": "GBP m per quarter, model units; LFSUR in percent",
  "figures": {
   "anchored_horizon": {

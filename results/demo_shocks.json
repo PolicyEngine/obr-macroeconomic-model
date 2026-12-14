@@ -1,9 +1,9 @@
 {
  "source": "scripts/demo_shocks.py",
- "model_commit": "a8220455b17e5211913388f93095f3a2b36dca70",
+ "model_commit": "4f03403a6b861196e8ab3998d7284d429a6076a6",
  "machine": "Linux x86_64",
  "python": "3.14.4",
- "runtime_s": 2930.6,
+ "runtime_s": 642.2,
  "window": [
   "2025Q1",
   "2027Q4"
@@ -93,6 +93,8 @@
     "nominal_consistent": true,
     "nominal_consistent_legs": "['CGGPS', 'CGGPSPSF', 'PSCE']",
     "nominal_consistent_note": "The real CGG shock is matched by the same cash amount (shock x baseline CGGPS/CGG) on nominal government consumption CGGPS, its public-finances counterpart CGGPSPSF and public sector current expenditure PSCE, so the government deflator is unchanged and borrowing (CGNB, GGNB, PSNBNSA) rises by the cash cost. Accounting only: receipts have no equation in the listing and do not respond. Pass nominal_consistent=False for the real-only shock (nominal spending held, borrowing unchanged).",
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -136,11 +138,16 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "multiplier_warning": "Demand-closure shock: GDP delta is mechanical passthrough via the expenditure identity (multiplier 1.0 under the published closure; under the default nominal-GDP pin about 1.01 on impact, drifting up to about 1.04 by q12 because the extra nominal GDP lands in profits and a small part reaches household income and consumption; no decay). Import leakage and crowding-out channels are structurally inert in the published model file/data. This does NOT match the OBR's published impact multiplier for current spending (0.6, decaying to zero as the output gap closes) \u2014 it is ~69% too large on impact under the default pin (~67% under the published closure) and drifts up where the OBR's decays. Do not read the path as a multiplier profile.",
     "dead_channel": false,
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -149,13 +156,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -542,7 +549,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 209.1
+   "runtime_s": 44.8
   },
   "cgg_real_only": {
    "label": "Same, real-only (nominal spending held; the default before 18 Nov 2026)",
@@ -627,6 +634,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -670,11 +679,16 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "multiplier_warning": "Demand-closure shock: GDP delta is mechanical passthrough via the expenditure identity (multiplier 1.0 under the published closure; under the default nominal-GDP pin about 1.01 on impact, drifting up to about 1.04 by q12 because the extra nominal GDP lands in profits and a small part reaches household income and consumption; no decay). Import leakage and crowding-out channels are structurally inert in the published model file/data. This does NOT match the OBR's published impact multiplier for current spending (0.6, decaying to zero as the output gap closes) \u2014 it is ~69% too large on impact under the default pin (~67% under the published closure) and drifts up where the OBR's decays. Do not read the path as a multiplier profile.",
     "dead_channel": false,
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -683,13 +697,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -1076,7 +1090,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 121.2
+   "runtime_s": 28.7
   },
   "cgg_conventions": {
    "label": "Same, OBR published conventions",
@@ -1163,6 +1177,8 @@
     "nominal_consistent": true,
     "nominal_consistent_legs": "['CGGPS', 'CGGPSPSF', 'PSCE']",
     "nominal_consistent_note": "The real CGG shock is matched by the same cash amount (shock x baseline CGGPS/CGG) on nominal government consumption CGGPS, its public-finances counterpart CGGPSPSF and public sector current expenditure PSCE, so the government deflator is unchanged and borrowing (CGNB, GGNB, PSNBNSA) rises by the cash cost. Accounting only: receipts have no equation in the listing and do not respond. Pass nominal_consistent=False for the real-only shock (nominal spending held, borrowing unchanged).",
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -1240,7 +1256,7 @@
       337.49999999999994
      ],
      "imposition_solves": 3,
-     "max_abs_miss_m": 0.037832727190050264,
+     "max_abs_miss_m": 0.03783272742288091,
      "solver_exit_status": {
       "2025Q1": "tol",
       "2025Q2": "tol",
@@ -1259,9 +1275,12 @@
     "dead_channel": false,
     "published_conventions_note": "delta_gdp follows the OBR's published multiplier convention, not model dynamics: impact multiplier 0.6 for current (day-to-day) departmental spending (OBR, Economic and fiscal outlook, July 2015, Box 3.2 'Fiscal multipliers' (obr.uk/box/fiscal-multipliers); taper restated in OBR, 'Dynamic scoring of policy measures in OBR forecasts' (articles.obr.uk)), fading linearly to zero over 20 quarters from the shock start. The linear path shape is this repo's choice \u2014 the OBR publishes the impact value and the zero endpoint, not the path. Imposed as a GDPM add-factor on the shocked run only; the model's own channel for this instrument is an accounting identity (1.0-flat passthrough) and cannot produce this profile. Component deltas (delta_cons_m, delta_if_m) are NOT overridden \u2014 they are what the model's own equations give in the imposed run, so e.g. delta_if_m stays exactly zero for a capital-spending shock even though delta_gdp follows the convention. Under the nominal-GDP pin (l.690) delta_cons_m is the income channel's response to the imposed GDP path (nominal GDP -> profits -> household income -> consumption), a few per cent of the GDP delta; the add-factor absorbs it, so the GDP total is still exactly the convention.",
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
-   "runtime_s": 152.7
+   "runtime_s": 36.3
   },
   "income_tax": {
    "label": "Income tax basic rate +1p (GBP 6.9bn/yr)",
@@ -1344,6 +1363,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -1387,11 +1408,16 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "transmission_note": "Behavioural channel: household disposable income moves by the revenue (falls for a rise, rises for a cut), and the published consumption equation (l.4) responds to real income. Compare with the OBR's 0.3 income tax/NICs multiplier on a like-for-like (current-price) basis. The OBR's figure is an impact multiplier that fades; the model's response builds up instead, because consumption adjusts gradually and nothing in the published equations pulls it back.",
     "dead_channel": false,
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -1400,13 +1426,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -1793,7 +1819,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 210.5
+   "runtime_s": 44.9
   },
   "household_costing": {
    "label": "Household costing path GBP 1,616m a quarter (README)",
@@ -1876,6 +1902,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -1919,6 +1947,8 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "transmission_note": "Behavioural channel: household disposable income moves by the revenue (falls for a rise, rises for a cut), and the published consumption equation (l.4) responds to real income. Compare with the OBR's 0.3 income tax/NICs multiplier on a like-for-like (current-price) basis. The OBR's figure is an impact multiplier that fades; the model's response builds up instead, because consumption adjusts gradually and nothing in the published equations pulls it back.",
@@ -2010,6 +2040,9 @@
     ],
     "gdp_per_revenue_basis_note": "delta_gdp_m is chained-volume (real) GDP; the household shock is current-price revenue. gdp_per_revenue_real = -delta_gdp_m / revenue mixes the two bases. The OBR's 0.3 income-tax multiplier (EFO July 2015, Box 3.2) is like for like, so compare it with gdp_per_revenue_current_price = -delta_GDPMPS / revenue, which equals the real ratio times PGDP/100 (issue #63).",
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -2018,13 +2051,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -2411,7 +2444,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 213.4
+   "runtime_s": 45.2
   },
   "employee_nics": {
    "label": "Employee NICs main rate +1pp (GBP 5.35bn/yr)",
@@ -2494,6 +2527,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -2537,11 +2572,16 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "transmission_note": "Behavioural channel: household disposable income moves by the revenue (falls for a rise, rises for a cut), and the published consumption equation (l.4) responds to real income. Compare with the OBR's 0.3 income tax/NICs multiplier on a like-for-like (current-price) basis. The OBR's figure is an impact multiplier that fades; the model's response builds up instead, because consumption adjusts gradually and nothing in the published equations pulls it back.",
     "dead_channel": false,
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -2550,13 +2590,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -2943,7 +2983,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 211.3
+   "runtime_s": 45.3
   },
   "vat": {
    "label": "VAT standard rate +1pp (GBP 8.8bn/yr)",
@@ -3026,6 +3066,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -3069,11 +3111,16 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "transmission_note": "Receipts reach PSCR and CGNB one for one. GDP moves only through profits: with nominal GDP pinned (the default) the tax lands on operating surplus, and households lose the quasi-corporation withdrawals (WYQC, l.641) that scale with profits. CPI is exogenous in the listing (l.314 commented out), so there is no price channel; the response is about a tenth of the OBR's 0.35 VAT convention (#60).",
     "dead_channel": false,
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -3082,13 +3129,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -3475,7 +3522,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 209.6
+   "runtime_s": 44.5
   },
   "fuel_duty": {
    "label": "Fuel duty +5% (GBP 1.2bn/yr)",
@@ -3558,6 +3605,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -3601,11 +3650,16 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "transmission_note": "Receipts reach PSCR and CGNB one for one. GDP moves only through profits (operating surplus, then WYQC, l.641); CPI is exogenous, so there is no price channel (#60).",
     "dead_channel": false,
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -3614,13 +3668,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -4007,7 +4061,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 210.7
+   "runtime_s": 45.0
   },
   "corporation_tax_receipts": {
    "label": "Corporation tax +1pp as receipts (GBP 3.6bn/yr)",
@@ -4090,6 +4144,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -4133,11 +4189,16 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "transmission_note": "Corporation-tax receipts only: PSCR and CGNB move one for one and GDP by exactly zero. The corporation-tax GDP channel is the cost of capital: shock TCPRO with investment_closure=True.",
     "dead_channel": false,
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -4146,13 +4207,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -4539,7 +4600,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 210.7
+   "runtime_s": 44.9
   },
   "corporation_tax_rate": {
    "label": "Corporation tax rate +5pp, investment closure (README)",
@@ -4624,6 +4685,8 @@
    "attrs": {
     "nominal_gdp_pin": false,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -4673,6 +4736,9 @@
     "investment_closure_plateau_fraction": 0.398455,
     "investment_closure_diverging": false,
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -4681,13 +4747,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -5037,11 +5103,11 @@
       -31623.176,
       -30251.698,
       -32724.438,
-      -33548.757,
+      -33548.756,
       -32147.596,
       -30876.56,
-      -30343.906,
-      -30182.667
+      -30343.905,
+      -30182.666
      ],
      "EUVAT": [
       0.0,
@@ -5074,7 +5140,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 200.6
+   "runtime_s": 42.9
   },
   "bank_rate": {
    "label": "Bank Rate +1pp for 4 quarters",
@@ -5157,6 +5223,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 4,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -5200,6 +5268,8 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "transmission_note": "Consumption and household interest flows only (corporate interest and the cost of capital do not respond; see cost_of_capital_channel). Investment, sterling, house prices and gilt yields have no rate term, so the peak GDP response is a fraction of the Bank of England's -0.2% to -0.35% (see docs/monetary_conditioning.md).",
@@ -5207,6 +5277,9 @@
     "cost_of_capital_channel": "Bank Rate does not reach corporate interest or business investment. RIC (l.576), CDEBT (l.60) and RWACC (l.64) are NaN over the solve window in both closures (l.576 is error-correcting in RIC(-1) and has no starting value; cause not yet traced), so R reaches neither the corporate interest flows (DIPIC, DIRIC) nor the cost of capital; and COCU (l.68) is a fixed seed because DELTA, DEBTW and NDIV are unpublished. COC, KSTAR and IBUSX do not respond to R even under investment_closure=True. In the OBR's own working file the investment equation (l.92) is commented out as well.",
     "inflation_unemployment_note": "CPI and unemployment do not respond to Bank Rate in this model by design: the OBR's CPI identity (l.314) and PGDP (l.713) are commented out, so CPI and PGDP are exogenous, and LFSUR (l.165) has no demand or rate term. Any inflation or labour-market response must come from outside the model.",
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -5215,13 +5288,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -5608,7 +5681,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 211.9
+   "runtime_s": 44.6
   },
   "bank_rate_conditioned": {
    "label": "Bank Rate +1pp for 4 quarters, monetary_conditioning",
@@ -5693,6 +5766,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 4,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -5736,6 +5811,8 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "transmission_note": "Consumption and household interest flows only (corporate interest and the cost of capital do not respond; see cost_of_capital_channel). Investment, sterling, house prices and gilt yields have no rate term, so the peak GDP response is a fraction of the Bank of England's -0.2% to -0.35% (see docs/monetary_conditioning.md).",
@@ -5743,6 +5820,9 @@
     "cost_of_capital_channel": "Bank Rate does not reach corporate interest or business investment. RIC (l.576), CDEBT (l.60) and RWACC (l.64) are NaN over the solve window in both closures (l.576 is error-correcting in RIC(-1) and has no starting value; cause not yet traced), so R reaches neither the corporate interest flows (DIPIC, DIRIC) nor the cost of capital; and COCU (l.68) is a fixed seed because DELTA, DEBTW and NDIV are unpublished. COC, KSTAR and IBUSX do not respond to R even under investment_closure=True. In the OBR's own working file the investment equation (l.92) is commented out as well.",
     "inflation_unemployment_note": "CPI and unemployment do not respond to Bank Rate in this model by design: the OBR's CPI identity (l.314) and PGDP (l.713) are commented out, so CPI and PGDP are exogenous, and LFSUR (l.165) has no demand or rate term. Any inflation or labour-market response must come from outside the model.",
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": true,
     "monetary_conditioning_on": {
      "RMORT": {
@@ -5752,13 +5832,13 @@
     },
     "monetary_conditioning_off": {
      "RDEP": "No point estimate: BoE (Saunders speech, Mar 2019) reports sight-deposit pass-through of over 80% on average in earlier tightening cycles but around 40% in 2017-18, a range too wide to pick from. RDEP reaches deposit FISIM (DIRHHf l.627) and deposit holdings (l.779), not HHDI directly; round 3 measured it as a minor channel.",
-     "RL": "No sourced Bank Rate -> 10-year gilt coefficient in BoE/OBR documentation found.",
+     "RL": "No sourced Bank Rate -> 20-year gilt yield coefficient in BoE/OBR documentation found.",
      "RX": "No sourced coefficient; and X, M have no equation, so sterling cannot move trade volumes in this model (it only moves PXNOG/PMNOG prices).",
      "APH": "No sourced Bank Rate -> house price coefficient in BoE/OBR documentation found."
     },
     "monetary_conditioning_note": "Judgement overlay, not model dynamics: Bank Rate's pass-through to the listed conditioning inputs is imposed from the cited sources; channels without a sourced coefficient stay at the EFO path."
    },
-   "runtime_s": 61.5
+   "runtime_s": 14.3
   },
   "vat_passthrough": {
    "label": "VAT standard rate +1pp, price_passthrough (#60)",
@@ -5843,6 +5923,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -5886,6 +5968,8 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "transmission_note": "Receipts reach PSCR and CGNB one for one. GDP moves only through profits: with nominal GDP pinned (the default) the tax lands on operating surplus, and households lose the quasi-corporation withdrawals (WYQC, l.641) that scale with profits. CPI is exogenous in the listing (l.314 commented out), so there is no price channel; the response is about a tenth of the OBR's 0.35 VAT convention (#60).",
@@ -5910,10 +5994,13 @@
       0.3756,
       0.3707
      ],
-     "max_change_last_pass": 8.727643661917642e-06,
-     "residual_vs_final_take": 3.421963137130793e-07
+     "max_change_last_pass": 8.727643661974021e-06,
+     "residual_vs_final_take": 3.421963136567008e-07
     },
     "price_passthrough_note": "Judgement overlay, not the shipped listing: the indirect-tax rise is passed into CPI (and so PCE and real household income) through the listing's own cost-push weights (RPCOST l.270 with SCOST/CCOST/UTCOST, total tax weight 13.84; CPI from the commented-out l.314, W1 = 0.084), with the retail markup MKR held at baseline. The shipped listing does the opposite (CPI exogenous, MKR the residual, l.284). Holding MKR means full and immediate pass-through of the cost change. Weights stand in for unpublished shares (linearised at base). The GDP deflator PGDP stays at its EFO path under the nominal-GDP pin. Nothing in the published equations makes the consumption response fade, so later quarters can exceed the OBR's tapering 0.35 convention.",
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -5922,13 +6009,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -6315,7 +6402,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 260.9
+   "runtime_s": 60.5
   },
   "fuel_duty_passthrough": {
    "label": "Fuel duty +5%, price_passthrough (#60)",
@@ -6400,6 +6487,8 @@
    "attrs": {
     "nominal_gdp_pin": true,
     "nominal_consistent": false,
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -6443,6 +6532,8 @@
     "obr_published_impact_multiplier": {
      "current_spending": 0.6,
      "capital_spending": 1.0,
+     "welfare": 0.6,
+     "vat": 0.35,
      "personal_tax_and_nics": 0.3
     },
     "transmission_note": "Receipts reach PSCR and CGNB one for one. GDP moves only through profits (operating surplus, then WYQC, l.641); CPI is exogenous, so there is no price channel (#60).",
@@ -6467,10 +6558,13 @@
       0.0518,
       0.0512
      ],
-     "max_change_last_pass": 1.206918105476208e-06,
-     "residual_vs_final_take": 4.735197109558779e-08
+     "max_change_last_pass": 1.2069181054198295e-06,
+     "residual_vs_final_take": 4.735197115185788e-08
     },
     "price_passthrough_note": "Judgement overlay, not the shipped listing: the indirect-tax rise is passed into CPI (and so PCE and real household income) through the listing's own cost-push weights (RPCOST l.270 with SCOST/CCOST/UTCOST, total tax weight 13.84; CPI from the commented-out l.314, W1 = 0.084), with the retail markup MKR held at baseline. The shipped listing does the opposite (CPI exogenous, MKR the residual, l.284). Holding MKR means full and immediate pass-through of the cost change. Weights stand in for unpublished shares (linearised at base). The GDP deflator PGDP stays at its EFO path under the nominal-GDP pin. Nothing in the published equations makes the consumption response fade, so later quarters can exceed the OBR's tapering 0.35 convention.",
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -6479,13 +6573,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -6872,7 +6966,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 245.8
+   "runtime_s": 56.8
   },
   "cgips_investment_closure": {
    "label": "Government investment +GBP 3bn a quarter, investment closure",
@@ -6927,7 +7021,7 @@
     ],
     "delta_cons_m": [
      -0.021,
-     -1.536,
+     -1.537,
      -2.715,
      -3.562,
      -4.108,
@@ -6957,6 +7051,9 @@
    "attrs": {
     "nominal_gdp_pin": false,
     "nominal_consistent": false,
+    "investment_total_warning": "CGIPS is a line of public sector gross investment, and public sector net investment PSNI was held at baseline in this run. The listing imposes PSNI as a total (l.520 is commented out), so public sector net borrowing (PSNBNSA, l.536) and TME do not include the shock, although CGNB or LANB and general government net borrowing do. Do not quote PSNBNSA or TME from this run as the effect of the investment change; pass nominal_consistent=True to move PSNI with the shock (#88).",
+    "la_borrowing_identity": true,
+    "la_borrowing_note": "Local authority net borrowing LANB is solved from the listing's identity (l.526) with one term left out: capital grants from local authorities to public corporations (KGLAPC), which has no published data and is held at whatever it was. A level add-factor keeps the baseline on the LANB data path. LANB, GGNB and TDEF therefore respond to every other term of l.526; a change in KGLAPC cannot be scored.",
     "shock_quarters": 12,
     "shock_quarters_beyond_horizon": 0,
     "solver_converged": true,
@@ -7007,6 +7104,9 @@
     "investment_closure_plateau_fraction": null,
     "investment_closure_diverging": false,
     "price_passthrough": false,
+    "import_response": false,
+    "employment_response": false,
+    "debt_interest": false,
     "monetary_conditioning": false
    },
    "pair": {
@@ -7015,13 +7115,13 @@
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      },
      "shocked": {
       "tol": 12,
       "quarters": 12,
       "not_tol": {},
-      "dropped": 82
+      "dropped": 81
      }
     },
     "deltas_m": {
@@ -7055,7 +7155,7 @@
      ],
      "CONS": [
       -0.021,
-      -1.536,
+      -1.537,
       -2.715,
       -3.562,
       -4.108,
@@ -7097,17 +7197,17 @@
      ],
      "HHDI": [
       0.0,
-      -0.0,
-      -0.0,
-      -0.0,
-      -0.0,
-      -0.0,
-      -0.0,
-      -0.0,
-      -0.0,
-      -0.0,
-      -0.0,
-      -0.0
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
      ],
      "PSCR": [
       0.0,
@@ -7236,7 +7336,7 @@
       0.0
      ],
      "CB": [
-      -0.0,
+      0.0,
       16.051,
       11.229,
       17.555,
@@ -7371,11 +7471,11 @@
       -31623.176,
       -30251.698,
       -32724.438,
-      -33548.757,
+      -33548.756,
       -32147.596,
       -30876.56,
-      -30343.906,
-      -30182.667
+      -30343.905,
+      -30182.666
      ],
      "EUVAT": [
       0.0,
@@ -7408,7 +7508,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 200.7
+   "runtime_s": 43.5
   }
  }
 }
