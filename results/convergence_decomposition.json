@@ -351,10 +351,10 @@
     1305.9265,
     1307.2915
    ],
-   "model_commit": "ab29ffb1d088a2d32ddcfcc2d786896e3799f76f",
-   "machine": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
-   "python": "3.13.15",
-   "runtime_s": 119.7
+   "model_commit": "4f03403a6b861196e8ab3998d7284d429a6076a6",
+   "machine": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+   "python": "3.14.4",
+   "runtime_s": 28.8
   },
   "cgg_free": {
    "anchored": false,
@@ -701,10 +701,10 @@
     1313.1613,
     1315.8442
    ],
-   "model_commit": "ab29ffb1d088a2d32ddcfcc2d786896e3799f76f",
-   "machine": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
-   "python": "3.13.15",
-   "runtime_s": 95.9
+   "model_commit": "4f03403a6b861196e8ab3998d7284d429a6076a6",
+   "machine": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+   "python": "3.14.4",
+   "runtime_s": 22.1
   },
   "cgg_fade": {
    "anchored": true,
@@ -915,10 +915,10 @@
    ],
    "taper_quarters": 20,
    "note": "delta_gdp follows the OBR's published multiplier convention, not model dynamics: impact multiplier 0.6 for current (day-to-day) departmental spending (OBR, Economic and fiscal outlook, July 2015, Box 3.2 'Fiscal multipliers' (obr.uk/box/fiscal-multipliers); taper restated in OBR, 'Dynamic scoring of policy measures in OBR forecasts' (articles.obr.uk)), fading linearly to zero over 20 quarters from the shock start. The linear path shape is this repo's choice \u2014 the OBR publishes the impact value and the zero endpoint, not the path. Imposed as a GDPM add-factor on the shocked run only; the model's own channel for this instrument is an accounting identity (1.0-flat passthrough) and cannot produce this profile. Component deltas (delta_cons_m, delta_if_m) are NOT overridden \u2014 they are what the model's own equations give in the imposed run, so e.g. delta_if_m stays exactly zero for a capital-spending shock even though delta_gdp follows the convention. Under the nominal-GDP pin (l.690) delta_cons_m is the income channel's response to the imposed GDP path (nominal GDP -> profits -> household income -> consumption), a few per cent of the GDP delta; the add-factor absorbs it, so the GDP total is still exactly the convention.",
-   "model_commit": "ab29ffb1d088a2d32ddcfcc2d786896e3799f76f",
-   "machine": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
-   "python": "3.13.15",
-   "runtime_s": 216.0
+   "model_commit": "4f03403a6b861196e8ab3998d7284d429a6076a6",
+   "machine": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+   "python": "3.14.4",
+   "runtime_s": 40.2
   },
   "cgg_temporary": {
    "anchored": true,
@@ -1260,10 +1260,10 @@
     5.1415,
     3.372
    ],
-   "model_commit": "ab29ffb1d088a2d32ddcfcc2d786896e3799f76f",
-   "machine": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
-   "python": "3.13.15",
-   "runtime_s": 113.5
+   "model_commit": "4f03403a6b861196e8ab3998d7284d429a6076a6",
+   "machine": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+   "python": "3.14.4",
+   "runtime_s": 16.2
   },
   "tax_default": {
    "anchored": true,
@@ -1610,10 +1610,10 @@
     -596.2858,
     -613.233
    ],
-   "model_commit": "ab29ffb1d088a2d32ddcfcc2d786896e3799f76f",
-   "machine": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
-   "python": "3.13.15",
-   "runtime_s": 125.6
+   "model_commit": "4f03403a6b861196e8ab3998d7284d429a6076a6",
+   "machine": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+   "python": "3.14.4",
+   "runtime_s": 29.2
   },
   "tax_free": {
    "anchored": false,
@@ -1960,10 +1960,10 @@
     -527.073,
     -533.9008
    ],
-   "model_commit": "ab29ffb1d088a2d32ddcfcc2d786896e3799f76f",
-   "machine": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
-   "python": "3.13.15",
-   "runtime_s": 95.5
+   "model_commit": "4f03403a6b861196e8ab3998d7284d429a6076a6",
+   "machine": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+   "python": "3.14.4",
+   "runtime_s": 21.7
   }
  }
 }

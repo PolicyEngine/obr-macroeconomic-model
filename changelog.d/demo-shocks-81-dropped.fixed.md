@@ -1,0 +1,1 @@
+Regenerated `results/demo_shocks.json`, `results/convergence_decomposition.json` and `results/site_figures.json` on Actions run 49274726498, with #86, #90, #94 and #95 combined. The default window now drops 81 equations, not 82; `docs/demo.md` and `docs/ROADMAP.md` say so. The dashboard data came out identical.
