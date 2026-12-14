@@ -652,7 +652,7 @@ def _stabilise_investment_closure(baseline, start: str, end: str):
     # dlog(KSTAR) = -0.4*dlog(TAF), a genuine steady state.
     log_add_factors = {}
     for t in range(t0, t1 + 1):
-        pred_dlog = eval(trk._compiled(IBUSX_EQ.python_expr), trk._build_context(t))
+        pred_dlog = trk._evaluate(IBUSX_EQ.python_expr, trk._build_context(t))
         prev = actual_ibusx.iloc[t - 1]
         actual = actual_ibusx.iloc[t]
         if np.isfinite(pred_dlog) and prev > 0 and actual > 0:
@@ -742,7 +742,7 @@ def _anchor_published_levels(template, start: str, end: str) -> None:
         eq = template.eq_for_var[var]
         for t in range(t0, t1 + 1):
             published = template.baseline.iloc[t][var]
-            rhs = eval(fit._compiled(eq.python_expr), fit._build_context(t))
+            rhs = fit._evaluate(eq.python_expr, fit._build_context(t))
             if not (np.isfinite(published) and np.isfinite(rhs)):
                 raise RuntimeError(
                     f"cannot anchor {var} at {template.index[t]}: published "
@@ -1067,6 +1067,20 @@ def _impose_published_convention(
         or None,
     }
     return conv.data.copy(), detail
+
+
+def published_impact_multipliers() -> dict:
+    """The OBR's published impact multipliers, for ``df.attrs``.
+
+    Read from ``PUBLISHED_MULTIPLIERS`` so the comparison figures attached to
+    a result cannot drift from the encoded table. ``personal_tax_and_nics``
+    is the key this attribute has always used for the table's
+    ``income_tax_and_nics`` row; it is kept so existing callers still work.
+    There is no corporation-tax entry because the table has no such row.
+    """
+    table = {key: row.impact for key, row in PUBLISHED_MULTIPLIERS.items()}
+    table["personal_tax_and_nics"] = table.pop("income_tax_and_nics")
+    return table
 
 
 HOUSEHOLD_RATIO_BASIS_NOTE = (
@@ -2024,11 +2038,7 @@ def run_reform(
     elif not investment_closure:
         out.attrs["published_conventions"] = False
         out.attrs["mechanical_passthrough"] = var in EXPENDITURE_IDENTITY_TERMS
-        out.attrs["obr_published_impact_multiplier"] = {
-            "current_spending": 0.6,
-            "capital_spending": 1.0,
-            "personal_tax_and_nics": 0.3,
-        }
+        out.attrs["obr_published_impact_multiplier"] = published_impact_multipliers()
         if var in TRANSMISSION_NOTES:
             out.attrs["transmission_note"] = TRANSMISSION_NOTES[var]
         # The passthrough label is true only for a term of the expenditure
