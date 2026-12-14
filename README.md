@@ -55,7 +55,7 @@ results = run_reform(
 )
 ```
 
-Run it with `uv run python`. Each `run_reform` call builds and solves the model twice over 12 quarters. The three calls take about half a minute on a laptop (measured 25 Nov 2026), about half of it building the two model templates. Every result carries its warnings and labels in `results.attrs`.
+Run it with `uv run python`. Each `run_reform` call builds and solves the model twice over 12 quarters. The three calls take about half a minute on a laptop (measured 25 Nov 2026: 10, 7 and 13 seconds). Each builds its own model template, which takes a little longer than its two solves. Every result carries its warnings and labels in `results.attrs`.
 
 To run five example reforms and save charts to `outputs/`:
 
@@ -115,7 +115,7 @@ CI (`.github/workflows/ci.yml`) runs lint, the fast suite and a wheel check on e
 
 ## Contributing
 
-Work on a branch and open a pull request. Add a `changelog.d/<slug>.<type>.md` file (type `added`, `changed`, `fixed` or `removed`) saying in a sentence or two what changed and why. Every number quoted in the docs should trace to a file in `results/` or a test.
+Work on a branch and open a pull request. Add a `changelog.d/<slug>.<type>.md` file (type `added`, `changed`, `fixed` or `removed`) saying in a sentence or two what changed and why. Every number quoted in the docs should trace to a file in `results/` or a test; `tests/test_docs_numbers.py` checks the figures on the main pages against `results/`, so update the page in the same pull request as a regenerated results file.
 
 ## Licence
 
