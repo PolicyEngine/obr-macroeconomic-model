@@ -1228,6 +1228,17 @@ def _apply_price_passthrough(shocked, baseline_data, start, end, t_start, t_end)
 # +1,000 gave CGNB +1,000 and PSNBNSA 0 (PSNBNSA = -PSCB + PSNI, l.536),
 # local authority investment LAIPS gave 0 everywhere. Their leg is PSNI at
 # the shock: PSNBNSA and TME then rise by 1,000. PSNI stays an imposed total.
+#
+# The last group (24 Dec 2026, #100) is the other cash lines of l.504 that
+# the listing also books in one sector's borrowing account, so that both
+# identities agree on who pays: central government debt interest DICGOP and
+# production subsidies CGSUBPR (l.524), local authority subsidies LATSUB
+# (l.526), public corporations' debt interest DIPCOP (l.532, dropped for
+# missing data, so only the public sector total shows it) and the two EU
+# payments that ended in 2021, EUVAT and GNP4 (l.524). LATSUB is the sum of
+# product and production subsidies, LASUBP + LASUBPR (l.391), and only those
+# two reach companies (l.695, l.715): they are the instruments to shock.
+# LINES_WITHOUT_LEG below says why the remaining lines have none.
 NOMINAL_SPENDING_LEGS = {
     "CGG": ("CGGPS", "CGGPSPSF", "PSCE"),
     "CGSB": ("PSCE",),
@@ -1239,12 +1250,21 @@ NOMINAL_SPENDING_LEGS = {
     "LAPR": ("CGGPSPSF", "PSCE"),
     "CGNCGA": ("PSCE",),
     "TROD": ("PSCE",),
+    "DICGOP": ("PSCE",),
+    "DIPCOP": ("PSCE",),
+    "LATSUB": ("PSCE",),
+    "LASUBP": ("PSCE",),
+    "LASUBPR": ("PSCE",),
+    "CGSUBPR": ("PSCE",),
+    "EUVAT": ("PSCE",),
+    "GNP4": ("PSCE",),
     "CGIPS": ("PSNI",),
     "LAIPS": ("PSNI",),
 }
 # Instruments that are not themselves a term of l.504 but set one through a
-# live equation of the listing (TROD -> CGNCGA, l.403).
-PSCE_LINE_SET_BY = {"TROD": "CGNCGA"}
+# live equation of the listing (TROD -> CGNCGA, l.403; LASUBP and LASUBPR ->
+# LATSUB, l.391).
+PSCE_LINE_SET_BY = {"TROD": "CGNCGA", "LASUBP": "LATSUB", "LASUBPR": "LATSUB"}
 # Terms of public sector gross investment (l.516) with a PSNI leg.
 PSNI_LEG_LINES = frozenset({"CGIPS", "LAIPS"})
 # Real instruments and the nominal series that prices them: the cash path is
@@ -1260,6 +1280,84 @@ CASH_SPENDING_NOTE = (
     "respond. Pass nominal_consistent=False for the shock without the PSCE "
     "leg."
 )
+# Local authority lines and the lines added for #100: not every account moves
+# for them, so the note names public sector net borrowing and leaves the
+# split to CASH_LINE_NOTES.
+OTHER_CASH_LINE_NOTE = (
+    "The {var} shock is matched by the same cash amount on public sector "
+    "current expenditure PSCE, which the listing imposes as a total, so "
+    "public sector net borrowing (PSNBNSA) and TME rise by the shock, and so "
+    "does the net borrowing of the sector that pays it, where the model "
+    "solves that account. Without it the subsidy residual CGSUBP (l.504) falls one for one and public "
+    "sector net borrowing does not move (#88, #100). "
+    "Accounting only: receipts have no equation in the listing and do not "
+    "respond. Pass nominal_consistent=False for the shock without the PSCE "
+    "leg."
+)
+# What a reader needs to know about each of them, added to that note.
+_COMPANY_SUBSIDY_NOTE = (
+    " The subsidy is received by companies: profits rise by about the shock."
+)
+_LOCAL_AUTHORITY_NOTE = (
+    " Local authorities pay it: LANB and GGNB rise by the shock, CGNB does not move."
+)
+_ENDED_EU_NOTE = (
+    " This payment to the EU ended with the transition period and is zero in "
+    "the baseline, so the shock is hypothetical."
+)
+CASH_LINE_NOTES = {
+    "LASBHH": _LOCAL_AUTHORITY_NOTE,
+    "LAOTRHH": _LOCAL_AUTHORITY_NOTE,
+    "LANCGA": _LOCAL_AUTHORITY_NOTE,
+    "DILAPR": _LOCAL_AUTHORITY_NOTE,
+    "DICGOP": (
+        " Only the government accounts move: no equation in the listing passes "
+        "the interest on to the households or companies that receive it."
+    ),
+    "DIPCOP": (
+        " Public corporations pay it, and they are outside general government, "
+        "so CGNB, LANB and GGNB do not move. Their own net borrowing PCNB "
+        "(l.532) should rise by the shock but is dropped for missing data."
+    ),
+    "LATSUB": (
+        " LATSUB is a sum (l.391) that companies do not see: only the "
+        "government accounts move. Shock LASUBP (subsidies on products) or "
+        "LASUBPR (subsidies on production) for a subsidy that is received."
+    ),
+    "LASUBP": _COMPANY_SUBSIDY_NOTE,
+    "LASUBPR": _COMPANY_SUBSIDY_NOTE,
+    "CGSUBPR": _COMPANY_SUBSIDY_NOTE,
+    "EUVAT": _ENDED_EU_NOTE,
+    "GNP4": _ENDED_EU_NOTE,
+}
+# Lines of l.504 that keep only a warning, and why no leg is offered (#100).
+_PAY_NO_LEG = (
+    " No option moves the total for this line: whether departments and "
+    "councils are given extra cash for higher pay or absorb it within fixed "
+    "budgets is a policy assumption (#100)."
+)
+_IMPUTED_NO_LEG = (
+    " It is imputed depreciation, not a payment, so it should leave borrowing "
+    "unchanged. The falls in central government borrowing, profits and GDP in "
+    "this run are artefacts, and TME rises by the shock through depreciation "
+    "DEP (l.508, l.522) (#100)."
+)
+LINES_WITHOUT_LEG = {
+    "CGWS": _PAY_NO_LEG,
+    "LAWS": _PAY_NO_LEG,
+    "RCGIM": _IMPUTED_NO_LEG,
+    "RLAIM": _IMPUTED_NO_LEG,
+    "ECNET": (
+        " No option moves PSCE for this line: the listing counts it in public "
+        "sector current expenditure (l.504) but in no sector's net borrowing "
+        "(l.524, l.526, l.532), so it does not say who pays (#100). It is also "
+        "zero in the baseline, so the shock is hypothetical."
+    ),
+    "CGP": (
+        " It is central government procurement, the cash side of government "
+        "consumption: shock CGG, which moves the cash totals with it."
+    ),
+}
 PROCUREMENT_CASH_NOTE = (
     "The {var} shock is matched by the same cash amount on general "
     "government consumption in the public finances CGGPSPSF and on public "
@@ -1422,6 +1520,8 @@ def resolve_nominal_consistent(
     return bool(nominal_consistent)
 
 
+# Calling this for both LATSUB and one of its parts (LASUBP, LASUBPR) on the
+# same solver moves PSCE twice.
 def apply_spending_shock(
     solver, var, shock, start, periods=12, nominal_consistent=True
 ):
@@ -1656,14 +1756,17 @@ def run_reform(
             borrowing and IBUSX deltas differ completely. For the cash lines
             of current spending (``CGSB``, ``CGOTR``, the local authority
             lines ``LASBHH``, ``LAOTRHH``, ``LANCGA``, ``DILAPR`` and
-            ``LAPR``, and grants abroad ``TROD`` or ``CGNCGA``), True also
-            moves PSCE by the shock (and CGGPSPSF for ``LAPR``), so
+            ``LAPR``, local authority subsidies ``LASUBP``, ``LASUBPR`` or
+            their sum ``LATSUB``, grants abroad ``TROD`` or ``CGNCGA``, debt
+            interest ``DICGOP`` and ``DIPCOP``, production subsidies
+            ``CGSUBPR``, and the ended EU payments ``EUVAT`` and ``GNP4``),
+            True also moves PSCE by the shock (and CGGPSPSF for ``LAPR``), so
             borrowing rises by it; False leaves the totals at baseline, and
             the listing's subsidy residual (l.504) or procurement residual
             (l.377) then absorbs the shock: public sector borrowing does not
             move, and for a local authority line central government
-            borrowing falls (issue #88). For public investment (``CGIPS``,
-            ``LAIPS``), True moves the imposed public sector net investment
+            borrowing falls (issues #88 and #100). For public investment
+            (``CGIPS``, ``LAIPS``), True moves the imposed public sector net investment
             PSNI by the shock, so PSNBNSA and TME rise with CGNB or LANB;
             False leaves them at zero. Default None: True under the
             nominal-GDP pin, False under the published or investment closure
@@ -1891,7 +1994,9 @@ def run_reform(
         elif var in PROCUREMENT_RESIDUAL_LINES:
             note = PROCUREMENT_CASH_NOTE.format(var=var)
         else:
-            note = CASH_SPENDING_NOTE.format(var=var)
+            extra = CASH_LINE_NOTES.get(var)
+            note = CASH_SPENDING_NOTE if extra is None else OTHER_CASH_LINE_NOTE
+            note = note.format(var=var) + (extra or "")
         out.attrs["nominal_consistent_note"] = note
     elif var in PSNI_LEG_LINES:
         # PSNI is imposed and was not moved (#88). Say so.
@@ -1901,6 +2006,7 @@ def run_reform(
     elif var in PROCUREMENT_RESIDUAL_LINES:
         # The shock is offset by the procurement residual (#88). Say so.
         msg = PROCUREMENT_RESIDUAL_WARNING.format(var=var)
+        msg += LINES_WITHOUT_LEG.get(var, "")
         out.attrs["procurement_residual_warning"] = msg
         warnings.warn(msg, stacklevel=2)
     elif var in PSCE_RESIDUAL_LINES or var in PSCE_LINE_SET_BY:
@@ -1908,6 +2014,7 @@ def run_reform(
         line = PSCE_LINE_SET_BY.get(var)
         label = var if line is None else f"{var} (which sets {line})"
         msg = SUBSIDY_RESIDUAL_WARNING.format(var=label)
+        msg += LINES_WITHOUT_LEG.get(var, "")
         out.attrs["subsidy_residual_warning"] = msg
         warnings.warn(msg, stacklevel=2)
     _label_procurement_offset(out, var, baseline_data, shocked_data, t_start, t_end)

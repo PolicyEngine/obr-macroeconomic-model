@@ -7,6 +7,38 @@ icon: material/scale-balance
 Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first.
 
+## 24 December 2026 (remaining spending lines)
+
+### Debt interest, other subsidies and the ended EU payments reach borrowing
+
+- **Evidence.** Every line in
+  [#100](https://github.com/PolicyEngine/obr-macroeconomic-model/issues/100)
+  was measured at +£1,000m a quarter under the default closure. For each one
+  public sector net borrowing did not move, because the listing imposes
+  current expenditure `PSCE` and a residual absorbs the shock.
+- **Decision.** `DICGOP`, `DIPCOP`, `LATSUB` (and its parts `LASUBP` and
+  `LASUBPR`), `CGSUBPR`, `EUVAT` and `GNP4` now move `PSCE` by the shock, on
+  by default under the nominal-GDP pin.
+- **The rule.** A line gets this only if the listing subtracts it from `PSCE`
+  (l.504) and also adds it, directly or through `CGTSUB` (l.387), to one
+  sector's net borrowing (l.524, l.526 or l.532). Then the listing itself says who pays and nothing is assumed. A test
+  checks the rule against the listing for every line.
+- **Not done, and why.**
+  - `ECNET` is in `PSCE` but in no sector's net borrowing, so the listing does
+    not say who pays. It is also zero in the baseline, so the shock is
+    hypothetical.
+  - `CGWS` and `LAWS` need an assumption about whether employers in government
+    are given cash for higher pay. So does the central and local split of an
+    employer NICs change (`EMPNIC`).
+  - `RCGIM` and `RLAIM` are imputed depreciation. Moving `PSCE` with them
+    would raise borrowing for something nobody pays.
+  - `LAPR` still moves cash only: a demand effect needs an assumed real
+    response.
+  - `PCNB` (l.532) is still dropped: it needs data no published source gives.
+  - The legs stay off by default under the investment closure.
+- **Effect on published figures.** None. The baseline does not change and no
+  published scenario shocks these lines.
+
 ## 24 December 2026 (OBR multipliers)
 
 ### The OBR's November 2023 multipliers replace the July 2015 set
