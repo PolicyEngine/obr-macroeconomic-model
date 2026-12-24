@@ -64,6 +64,13 @@ RAMEY = dict(
     locator="Abstract, p. 89",
     url="https://www.aeaweb.org/articles?id=10.1257/jep.33.2.89",
 )
+# The OBR's newer table. Not the benchmark (docs/decisions.md, 22 November 2026,
+# keeps the July 2015 set), but quoted in the notes: no verdict depends on it.
+OBR_2023 = (
+    "OBR, Dynamic scoring of policy measures in OBR forecasts, November 2023, "
+    "table 'OBR fiscal multipliers', "
+    "https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/"
+)
 HMRC = dict(
     source=(
         "HM Revenue & Customs, Direct effects of illustrative tax changes, June 2025"
@@ -189,6 +196,7 @@ def build():
     scorecard = _load("calibration_scorecard.json")
     rate, cgg = shocks["bank_rate"], shocks["cgg"]
     costing_bn = shocks["household_costing"]["shock"] * 4 / 1000
+    costing_gap = 100 * (1 - costing_bn / 6.9)
     demo_test = "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
     gate = "tests/test_model_invariants.py::"
 
@@ -249,9 +257,9 @@ def build():
             DEMO,
             demo_test,
             "The shock is a real one (+£1.25bn a quarter, chained volumes), so it "
-            "is set against the 0.6 the OBR applies to real spending. For a cash "
-            "change the OBR's effective real multiplier is about 0.45 (same box, "
-            "and its November 2023 table), further away. Spending enters the GDP "
+            "is set against the 0.6 the OBR applies to real spending. The OBR's "
+            "newer table gives 0.45 for public services in year 0 and 0.42 in "
+            f"year 1 ({OBR_2023}), further from this value. Spending enters the GDP "
             "identity directly and imports do not respond, so about 1 is "
             "accounting, not behaviour. The opt-in published_conventions run "
             "imposes 0.6 and is not used here.",
@@ -272,7 +280,8 @@ def build():
             demo_test,
             "Cumulative over the full 12-quarter run, the nearest match to the "
             "average multipliers the paper surveys; the first-year figure is "
-            "above 1 too. Only the abstract was read, so the match on "
+            "above 1 too. Only the abstract was read. It prints this range "
+            "for average spending multipliers, but the match on "
             "country, financing and monetary response was not checked. In this "
             "run Bank Rate and taxes do not respond, and the spending is "
             "borrowed.",
@@ -293,13 +302,13 @@ def build():
             "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and "
             "revenue are both in current prices and prices do not move, which "
             "equals the real GDP change in per cent for a tax rise of 1% of GDP, "
-            "the OBR's basis. The OBR's November 2023 table gives 0.33 on "
-            "impact. The profile also differs: the OBR's fades to zero over five "
+            "the OBR's basis. The OBR's newer table gives 0.33 for tax in "
+            f"year 0 and 0.30 in year 1 ({OBR_2023}). The profile also differs: the OBR's fades to zero over five "
             "years, and this one keeps rising through quarter 12.",
         ),
         _check(
             "basic_rate_1p_costing",
-            "held_out",
+            "by_construction",
             costing_bn,
             "£bn a year, 2026-27",
             _benchmark(
@@ -312,9 +321,10 @@ def build():
             gate + "test_basic_rate_costing_is_within_15pct_of_hmrc_reckoner",
             "Not an output of this model. The figure is the PolicyEngine UK "
             "microsimulation's static costing, which the emulator takes as given "
-            "as the size of a household-income shock, so this row tests that "
-            "input. HMRC's figure is for the same year but includes behavioural "
-            "responses. Only 2026-27 is matched; the gap is wider in 2028-29.",
+            "as the size of a household-income shock. For comparison, HMRC gives "
+            f"£6.9bn for the same year; this costing is {costing_gap:.1f}% lower. "
+            "HMRC's figure includes behavioural responses and this one does not. "
+            "Only 2026-27 is matched; the gap is wider in 2028-29.",
         ),
         _check(
             "anchored_baseline_gap_gdp",

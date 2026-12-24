@@ -74,7 +74,7 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
    },
-   "note": "The shock is a real one (+£1.25bn a quarter, chained volumes), so it is set against the 0.6 the OBR applies to real spending. For a cash change the OBR's effective real multiplier is about 0.45 (same box, and its November 2023 table), further away. Spending enters the GDP identity directly and imports do not respond, so about 1 is accounting, not behaviour. The opt-in published_conventions run imposes 0.6 and is not used here."
+   "note": "The shock is a real one (+£1.25bn a quarter, chained volumes), so it is set against the 0.6 the OBR applies to real spending. The OBR's newer table gives 0.45 for public services in year 0 and 0.42 in year 1 (OBR, Dynamic scoring of policy measures in OBR forecasts, November 2023, table 'OBR fiscal multipliers', https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/), further from this value. Spending enters the GDP identity directly and imports do not respond, so about 1 is accounting, not behaviour. The opt-in published_conventions run imposes 0.6 and is not used here."
   },
   {
    "id": "gov_consumption_multiplier_vs_ramey",
@@ -98,7 +98,7 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
    },
-   "note": "Cumulative over the full 12-quarter run, the nearest match to the average multipliers the paper surveys; the first-year figure is above 1 too. Only the abstract was read, so the match on country, financing and monetary response was not checked. In this run Bank Rate and taxes do not respond, and the spending is borrowed."
+   "note": "Cumulative over the full 12-quarter run, the nearest match to the average multipliers the paper surveys; the first-year figure is above 1 too. Only the abstract was read. It prints this range for average spending multipliers, but the match on country, financing and monetary response was not checked. In this run Bank Rate and taxes do not respond, and the spending is borrowed."
   },
   {
    "id": "income_tax_multiplier_y1",
@@ -122,11 +122,11 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_tax_scenarios.py"
    },
-   "note": "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and revenue are both in current prices and prices do not move, which equals the real GDP change in per cent for a tax rise of 1% of GDP, the OBR's basis. The OBR's November 2023 table gives 0.33 on impact. The profile also differs: the OBR's fades to zero over five years, and this one keeps rising through quarter 12."
+   "note": "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and revenue are both in current prices and prices do not move, which equals the real GDP change in per cent for a tax rise of 1% of GDP, the OBR's basis. The OBR's newer table gives 0.33 for tax in year 0 and 0.30 in year 1 (OBR, Dynamic scoring of policy measures in OBR forecasts, November 2023, table 'OBR fiscal multipliers', https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/). The profile also differs: the OBR's fades to zero over five years, and this one keeps rising through quarter 12."
   },
   {
    "id": "basic_rate_1p_costing",
-   "role": "held_out",
+   "role": "by_construction",
    "value": 6.464,
    "unit": "£bn a year, 2026-27",
    "interval": null,
@@ -146,7 +146,7 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_model_invariants.py::test_basic_rate_costing_is_within_15pct_of_hmrc_reckoner"
    },
-   "note": "Not an output of this model. The figure is the PolicyEngine UK microsimulation's static costing, which the emulator takes as given as the size of a household-income shock, so this row tests that input. HMRC's figure is for the same year but includes behavioural responses. Only 2026-27 is matched; the gap is wider in 2028-29."
+   "note": "Not an output of this model. The figure is the PolicyEngine UK microsimulation's static costing, which the emulator takes as given as the size of a household-income shock. For comparison, HMRC gives £6.9bn for the same year; this costing is 6.3% lower. HMRC's figure includes behavioural responses and this one does not. Only 2026-27 is matched; the gap is wider in 2028-29."
   },
   {
    "id": "anchored_baseline_gap_gdp",

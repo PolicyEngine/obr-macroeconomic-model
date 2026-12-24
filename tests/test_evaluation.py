@@ -23,7 +23,7 @@ ROLES = {
     "gov_consumption_multiplier_y1": "held_out",
     "gov_consumption_multiplier_vs_ramey": "held_out",
     "income_tax_multiplier_y1": "held_out",
-    "basic_rate_1p_costing": "held_out",
+    "basic_rate_1p_costing": "by_construction",
     "anchored_baseline_gap_gdp": "by_construction",
     "free_running_gap_gdp": "regression_pin",
     "free_running_gap_consumption": "regression_pin",
@@ -32,6 +32,12 @@ RANGES = {
     "bank_rate_100bp_gdp_peak",
     "bank_rate_100bp_inflation_peak",
     "gov_consumption_multiplier_vs_ramey",
+}
+# The calibration gaps are measured against the EFO itself.
+NO_BENCHMARK = {
+    "anchored_baseline_gap_gdp",
+    "free_running_gap_gdp",
+    "free_running_gap_consumption",
 }
 
 
@@ -87,10 +93,10 @@ def test_every_registered_check_is_present_once_with_its_role(evaluation):
     assert sorted(got) == sorted(ROLES.items())
 
 
-def test_held_out_benchmarks_are_sourced(checks):
-    for id_, role in ROLES.items():
+def test_benchmarks_are_sourced(checks):
+    for id_ in ROLES:
         bench = checks[id_]["benchmark"]
-        if role != "held_out":
+        if id_ in NO_BENCHMARK:
             assert bench["kind"] == "none"
             continue
         assert bench["kind"] == ("range" if id_ in RANGES else "point")
@@ -164,6 +170,11 @@ def test_multiplier_rows(checks, shocks):
 def test_costing_and_calibration_rows(checks, shocks):
     costing = checks["basic_rate_1p_costing"]["value"]
     assert costing == pytest.approx(4 * shocks["household_costing"]["shock"] / 1000)
+    hmrc = checks["basic_rate_1p_costing"]["benchmark"]["value"]
+    assert (
+        f"{100 * (1 - costing / hmrc):.1f}% lower"
+        in (checks["basic_rate_1p_costing"]["note"])
+    )
 
     anchored = _results("site_figures")["figures"]["anchored_horizon"]
     assert (
