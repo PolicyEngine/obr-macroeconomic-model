@@ -140,7 +140,7 @@ Benchmark: 0.45.
 
 The `published_conventions` value equals the benchmark because both are the OBR's year-0 figure ([medium-term convergence](medium_term_convergence.md)).
 
-The benchmark is the public services figure for year 0 in the OBR's November 2023 table; year 1 is 0.42. We match year 0 to the first four quarters because the shock starts in the first of them. The article does not define year 0. Until 24 December 2026 the benchmark was the July 2015 figure, 0.6. We changed it after seeing the result; the row fails on both. Income tax stays at 0.3 (July 2015), which is specific to income tax and NICs; the 2023 table has one row for all tax, 0.33 in year 0.
+The benchmark is the public services figure for year 0 in the OBR's November 2023 table; year 1 is 0.42. We match year 0 to the first four quarters because the shock starts in the first of them. The article does not define year 0. Until 24 December 2026 the benchmark was the July 2015 figure, 0.6. We changed it after seeing the result; the row fails on both.
 
 ## Government consumption, 12 quarters
 
@@ -190,6 +190,8 @@ Benchmark: 0.3.
 | Nominal-GDP pin off | 0.0845 | Not usable: no convergence |
 | Imports respond + Employment responds | 0.1202 | Further |
 <!-- /table:income_tax_multiplier_y1 -->
+
+The benchmark is the November 2023 article's figure for income tax: "income tax changes have a multiplier of 0.3 in the year they are announced". The article's table has a single row for all tax, 0.33 in year 0. Against 0.33 the gap would be wider, and the row fails on both. The source moved from July 2015 to this article on 24 December 2026, with the value unchanged.
 
 **What is missing.**
 

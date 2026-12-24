@@ -31,9 +31,10 @@ Newest first.
 - **Decision 2: the benchmark.** `gov_consumption_multiplier_y1` in
   `results/evaluation.json` is measured against 0.45, not 0.6. We made this
   change after seeing our result, 1.018. The row failed before and fails now,
-  by more. The 10% tolerance does not change. `income_tax_multiplier_y1` stays
-  at 0.3 from July 2015, because that source is specific to income tax and
-  NICs and the 2023 text repeats 0.3 for income tax.
+  by more. The 10% tolerance does not change. `income_tax_multiplier_y1` keeps
+  its value, 0.3, but its source moves from July 2015 to the 2023 article,
+  whose text gives 0.3 for income tax in the year a change is announced. The
+  table's single tax row is 0.33 in year 0; the row fails on both.
 - **Our choices, not the OBR's.**
   - *Rows.* Government consumption uses public services, and the investment
     levers use public investment. VAT, income tax and NICs share the one tax

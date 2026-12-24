@@ -128,6 +128,19 @@ def test_target_path_applies_multiplier_to_in_place_impulse():
     assert old == [1000.0, 1000.0 * (1 - 1 / TAPER_QUARTERS), 0.0]
 
 
+def test_year_0_starts_in_the_first_non_zero_quarter():
+    """A path with leading zeros is a shock that starts later: the multipliers
+    must not fade before there is a shock."""
+    for table in TABLES:
+        plain = target_gdp_delta("current_spending", [1000.0] * 8, table)
+        late = target_gdp_delta("current_spending", [0.0] * 6 + [1000.0] * 8, table)
+        assert late == [0.0] * 6 + plain
+    # A gap after the start does not restart the count.
+    gap = target_gdp_delta("current_spending", [0.0, 1000.0, 0.0, 0.0, 0.0, 1000.0])
+    assert gap == [0.0, 450.0, 0.0, 0.0, 0.0, 420.0]
+    assert target_gdp_delta("current_spending", [0.0, 0.0]) == [0.0, 0.0]
+
+
 def test_instrument_map_covers_only_identity_or_dead_channels():
     """Only the levers whose model channel is an identity or dead may be
     overridden. The household-tax instrument and the corporation-tax rate have

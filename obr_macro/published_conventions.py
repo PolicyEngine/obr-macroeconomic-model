@@ -205,14 +205,17 @@ def target_gdp_delta(
 
     The multiplier in force ``q`` periods after the shock starts is applied to
     the fiscal impulse IN PLACE in that period, so
-    ``delta_GDP(q) = m(q) * shock(q)``. A truncated shock therefore drops out
+    ``delta_GDP(q) = m(q) * shock(q)``. The shock starts in the first non-zero
+    quarter of the path: year 0 counts from there, and the delta before it is
+    zero. A truncated shock therefore drops out
     of GDP when it ends, and a sustained one fades with the taper.
     ``real_shock_path`` must already be in real £m per quarter (deflate nominal
     instruments first — see ``InstrumentConvention.deflator``).
     """
-    return [
-        multiplier_at(channel, q, table) * float(s)
-        for q, s in enumerate(real_shock_path)
+    path = [float(s) for s in real_shock_path]
+    start = next((q for q, s in enumerate(path) if s != 0.0), len(path))
+    return [0.0] * start + [
+        multiplier_at(channel, q, table) * s for q, s in enumerate(path[start:])
     ]
 
 

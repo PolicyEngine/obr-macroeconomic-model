@@ -82,7 +82,8 @@ LEVERS = [
             "the second-round channels that would amplify or damp it — import "
             "leakage, income-driven consumption, a monetary response — are "
             "inert in the published equations as populated here. The OBR's own "
-            "impact multiplier for current spending is 0.6, decaying after."
+            "first-year multiplier for public services is 0.45, fading to zero "
+            "by year 5 (November 2023)."
         ),
     ),
     dict(

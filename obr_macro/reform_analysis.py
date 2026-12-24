@@ -2116,7 +2116,9 @@ def run_reform(
                     "household-tax channel has live model behaviour "
                     "(dlog(CONS) responds to real income), so the model's own "
                     "response is reported unchanged. The OBR's published "
-                    "tax multiplier (0.33 in year 0, fading) is in "
+                    "tax multiplier (0.33 in year 0 of the November 2023 "
+                    "table; the article's text gives 0.3 for income tax in the "
+                    "year a change is announced) is in "
                     "obr_macro.published_conventions for reference but is "
                     "never imposed on a live channel."
                 )

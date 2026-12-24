@@ -111,10 +111,10 @@
     "value": 0.3,
     "low": null,
     "high": null,
-    "source": "Office for Budget Responsibility, Economic and fiscal outlook, July 2015 (Cm 9088)",
-    "locator": "Box 3.2, p. 39",
-    "url": "https://assets.publishing.service.gov.uk/media/5a817be1ed915d74e6232833/July_2015_EFO.pdf",
-    "quote": "0.3 per cent for income tax and NICs increases",
+    "source": "Office for Budget Responsibility, Dynamic scoring of policy measures in OBR forecasts, 9 November 2023",
+    "locator": "Text above the table 'OBR fiscal multipliers'",
+    "url": "https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/",
+    "quote": "income tax changes have a multiplier of 0.3 in the year they are announced",
     "opened": "2026-12-24",
     "approx": false
    },
@@ -122,7 +122,7 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_tax_scenarios.py::test_income_tax_gdp_per_pound_raised_is_pinned"
    },
-   "note": "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and revenue are both in current prices and prices do not move, which equals the real GDP change in per cent for a tax rise of 1% of GDP, the OBR's basis. The benchmark stays at July 2015 because that source is specific to income tax and NICs. The OBR's November 2023 table has one row for all tax, 0.33 in year 0 and 0.30 in year 1, and its text repeats 0.3 for income tax (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/). The profile also differs: the OBR's fades to zero over five years, and this one keeps rising through quarter 12."
+   "note": "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and revenue are both in current prices and prices do not move, which equals the real GDP change in per cent for a tax rise of 1% of GDP, the OBR's basis. The 0.3 is the article's figure for income tax. Its table has a single row for all tax, 0.33 in year 0; against 0.33 the gap would be wider, and the row fails on both. The source moved from the OBR's July 2015 outlook to this article on 24 December 2026, with the value unchanged. The profile also differs: the OBR's fades to zero over five years, and this one keeps rising through quarter 12."
   },
   {
    "id": "basic_rate_1p_costing",
