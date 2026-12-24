@@ -563,7 +563,9 @@ def test_cash_spending_lines_default_like_government_consumption():
         assert resolve_nominal_consistent(None, var, False) is False
         assert resolve_nominal_consistent(False, var, True) is False
         assert resolve_nominal_consistent(True, var, False) is True
-    assert resolve_nominal_consistent(None, "DICGOP", True) is False
+    assert resolve_nominal_consistent(None, "DICGOP", True) is True
+    assert resolve_nominal_consistent(None, "DICGOP", False) is False
+    assert resolve_nominal_consistent(None, "ECNET", True) is False
 
 
 def test_subsidy_residual_lines_are_the_terms_of_the_listing():
@@ -573,6 +575,7 @@ def test_subsidy_residual_lines_are_the_terms_of_the_listing():
     from importlib import resources
 
     from obr_macro.reform_analysis import (
+        LINES_WITHOUT_LEG,
         NOMINAL_SPENDING_LEGS,
         PROCUREMENT_RESIDUAL_LINES,
         PSCE_RESIDUAL_LINES,
@@ -609,12 +612,73 @@ def test_subsidy_residual_lines_are_the_terms_of_the_listing():
         assert var == "CGG" or var in PSCE_RESIDUAL_LINES or var in PSCE_LINE_SET_BY
         if var != "CGG" and var not in PROCUREMENT_RESIDUAL_LINES:
             assert legs == ("PSCE",)
-    # TROD sets CGNCGA through l.403, and is a transfer debit in l.485.
-    for src, line_var in PSCE_LINE_SET_BY.items():
+    # Every term of l.504 has a leg or a stated reason for having none.
+    assert set(PSCE_RESIDUAL_LINES) - set(NOMINAL_SPENDING_LEGS) == set(
+        LINES_WITHOUT_LEG
+    )
+    # TROD sets CGNCGA through l.403, and is a transfer debit in l.485; LASUBP
+    # and LASUBPR add up to LATSUB (l.391). The line must be a plain sum of
+    # unlagged series whose terms are exactly the instruments that set it, so
+    # that a shock to one moves the line one for one.
+    for line_var in set(PSCE_LINE_SET_BY.values()):
         assert line_var in PSCE_RESIDUAL_LINES
-        assert re.search(rf"^{line_var}\s+=\s+{src}\s*$", listing, re.M)
+        (line,) = [
+            ln for ln in listing.splitlines() if re.match(rf"{line_var}\s+=", ln)
+        ]
+        rhs = [term.strip() for term in line.split("=", 1)[1].split("+")]
+        assert sorted(rhs) == sorted(
+            src for src, target in PSCE_LINE_SET_BY.items() if target == line_var
+        )
     (line,) = [ln for ln in listing.splitlines() if re.match(r"TRAND\s+=", ln)]
     assert "TROD" in re.findall(r"[A-Z][A-Z0-9]*", line.split("=", 1)[1])
+
+
+def test_each_psce_leg_line_is_booked_to_a_payer_in_the_listing():
+    """A line gets a PSCE leg only if the listing also books it, with a plus
+    sign, in one sector's net borrowing: central government (l.524), local
+    authorities (l.526) or public corporations (l.532). Then l.504 and the
+    borrowing account agree on who pays. ECNET is in none of them, which is
+    why it keeps a warning (#100)."""
+    import re
+    from importlib import resources
+
+    from obr_macro.reform_analysis import (
+        NOMINAL_SPENDING_LEGS,
+        PSCE_LINE_SET_BY,
+        PSNI_LEG_LINES,
+    )
+
+    listing = (
+        resources.files("obr_macro")
+        .joinpath("_data/obr_model_code_october_2025.txt")
+        .read_text()
+    ).splitlines()
+
+    def added(lhs):
+        (line,) = [ln for ln in listing if re.match(rf"{lhs}\s+=", ln)]
+        rhs = re.sub(r"\(([A-Z0-9 +]+)\)", r"\1", line.split("=", 1)[1])
+        return set(re.findall(r"(?:^|\+)\s*\(?\s*([A-Z][A-Z0-9]*)", rhs))
+
+    # CGNB carries subsidies as CGTSUB = CGSUBP + CGSUBPR (l.387).
+    assert "CGTSUB" in added("CGNB") and "CGSUBPR" in added("CGTSUB")
+    payers = {
+        "CGNB": added("CGNB") | added("CGTSUB"),
+        "LANB": added("LANB"),
+        "PCNB": added("PCNB"),
+    }
+    booked = {}
+    for var in set(NOMINAL_SPENDING_LEGS) - PSNI_LEG_LINES - {"CGG"}:
+        line_var = PSCE_LINE_SET_BY.get(var, var)
+        booked[var] = [sector for sector, terms in payers.items() if line_var in terms]
+        assert len(booked[var]) == 1, (var, booked[var])
+    for var in ("DICGOP", "CGSUBPR", "EUVAT", "GNP4"):
+        assert booked[var] == ["CGNB"]
+    for var in ("LATSUB", "LASUBP", "LASUBPR"):
+        assert booked[var] == ["LANB"]
+    assert booked["DIPCOP"] == ["PCNB"]
+    for name in ("CGNB", "LANB", "PCNB"):
+        (line,) = [ln for ln in listing if re.match(rf"{name}\s+=", ln)]
+        assert "ECNET" not in line
 
 
 def test_public_investment_legs_follow_the_listing():
@@ -806,6 +870,13 @@ def test_run_reform_labels_a_spending_line_the_subsidy_residual_absorbs(monkeypa
         "CGSB",
         "LASBHH",
         "DICGOP",
+        "DIPCOP",
+        "LATSUB",
+        "LASUBP",
+        "CGSUBPR",
+        "GNP4",
+        "ECNET",
+        "RCGIM",
         "LAPR",
         "LAWS",
         "TROD",
@@ -832,7 +903,14 @@ def test_run_reform_labels_a_spending_line_the_subsidy_residual_absorbs(monkeypa
     assert not [w for w in caught if "CGSUBP" in str(w.message)]
 
     off = {"nominal_consistent": False}
-    for var, extra in (("CGSB", off), ("LASBHH", off), ("DICGOP", {}), ("TROD", off)):
+    for var, extra in (
+        ("CGSB", off),
+        ("LASBHH", off),
+        ("DICGOP", off),
+        ("ECNET", {}),
+        ("TROD", off),
+        ("LASUBP", off),
+    ):
         with pytest.warns(UserWarning, match="CGSUBP"):
             df = reform_analysis.run_reform("held", var, 100.0, **kwargs, **extra)
         assert df.attrs["nominal_consistent"] is False
@@ -842,6 +920,11 @@ def test_run_reform_labels_a_spending_line_the_subsidy_residual_absorbs(monkeypa
         assert "procurement_residual_warning" not in df.attrs
         if var == "TROD":
             assert "which sets CGNCGA" in df.attrs["subsidy_residual_warning"]
+        if var == "LASUBP":
+            assert "which sets LATSUB" in df.attrs["subsidy_residual_warning"]
+        # Only the line that has no leg says that none is offered, and why.
+        reason = "does not say who pays (#100)" in df.attrs["subsidy_residual_warning"]
+        assert reason == (var == "ECNET")
 
     # Pay and procurement lines are absorbed by procurement (l.377), not by
     # subsidies, and the label says which.
@@ -851,13 +934,24 @@ def test_run_reform_labels_a_spending_line_the_subsidy_residual_absorbs(monkeypa
         assert var in df.attrs["procurement_residual_warning"]
         assert "l.377" in df.attrs["procurement_residual_warning"]
         assert "subsidy_residual_warning" not in df.attrs
-    # The lines given legs on 26 Nov 2026 carry them by default and say which.
+        reason = "policy assumption" in df.attrs["procurement_residual_warning"]
+        assert reason == (var == "LAWS")
+    with pytest.warns(UserWarning, match="imputed depreciation"):
+        reform_analysis.run_reform("imputed", "RCGIM", 100.0, **kwargs)
+    # The lines given legs on 26 Nov and 24 Dec 2026 carry them by default and
+    # say which.
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         # CGIPS also warns that it has no route to GDP; that is a different label.
         warnings.filterwarnings("ignore", message=".*NO transmission path.*")
         for var, legs, phrase in (
-            ("LASBHH", ["PSCE"], "public sector current expenditure PSCE"),
+            ("LASBHH", ["PSCE"], "LANB and GGNB rise by the shock, CGNB does not"),
+            ("DICGOP", ["PSCE"], "Only the government accounts move"),
+            ("DIPCOP", ["PSCE"], "CGNB, LANB and GGNB do not move"),
+            ("LATSUB", ["PSCE"], "Shock LASUBP"),
+            ("LASUBP", ["PSCE"], "received by companies"),
+            ("CGSUBPR", ["PSCE"], "received by companies"),
+            ("GNP4", ["PSCE"], "hypothetical"),
             ("TROD", ["PSCE"], "public sector current expenditure PSCE"),
             ("LAPR", ["CGGPSPSF", "PSCE"], "GDP does not respond"),
             ("CGIPS", ["PSNI"], "PSNI is still imposed"),
@@ -886,7 +980,7 @@ def test_run_reform_labels_a_spending_line_the_subsidy_residual_absorbs(monkeypa
     # A line without a leg: asking for one is refused.
     with pytest.raises(ValueError, match="nominal_consistent applies only"):
         reform_analysis.run_reform(
-            "la", "DICGOP", 100.0, nominal_consistent=True, **kwargs
+            "la", "ECNET", 100.0, nominal_consistent=True, **kwargs
         )
 
 

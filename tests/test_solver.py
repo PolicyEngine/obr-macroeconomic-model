@@ -236,7 +236,7 @@ def _borrowing_deltas(var, nominal_consistent, size=1000.0):
     )
     series = (
         "GDPM CGNB LANB GGNB TDEF PSNBNSA TME PSCE PSNI CGSUBP CGP CGWS LAWS "
-        "PSCR CB HHDI FYCPR"
+        "PSCR CB HHDI FYCPR PSCB DEP BPAPS TPRODPS"
     ).split()
     return {
         c: (k.data[c].iloc[t0 : t1 + 1] - base.data[c].iloc[t0 : t1 + 1]).to_numpy(
@@ -285,6 +285,118 @@ def test_local_authority_lines_raise_local_and_general_government_borrowing():
         paid["GDPM"][[0, 3, 11]], (92.9, 193.5, 327.0), atol=0.5, rtol=0
     )
     np.testing.assert_allclose(_borrowing_deltas("LAPR", True)["GDPM"], 0.0, atol=1e-3)
+
+
+# The GDP a shock of £1,000m loses (or gains) when it is taken from (or paid
+# to) companies through l.504 or a subsidy line, q1 / q4 / q12, £m.
+COMPANY_GDP = (12.2, 23.8, 37.4)
+COMPANY_PROFITS = (1012.8, 1025.5, 1042.0)
+
+
+def _check_accounts(d, moves, size):
+    """Every borrowing account moves by the stated multiple of the shock."""
+    import numpy as np
+
+    accounts = "CGNB LANB GGNB PSNBNSA PSCB PSCE TME CGSUBP CGP PSCR PSNI DEP"
+    assert set(moves) <= set(accounts.split())
+    for series in accounts.split():
+        np.testing.assert_allclose(
+            d[series], moves.get(series, 0) * size, atol=1e-6, err_msg=series
+        )
+
+
+@pytest.mark.parametrize(
+    "var, payer, held_central, gdp_sign, held_gdp_sign",
+    [
+        # payer: the sector account that carries the line. held_central: what
+        # CGNB did with PSCE held. gdp_sign: +1 where companies receive it.
+        ("DICGOP", "CGNB", 0, 0, -1),
+        ("DIPCOP", None, -1, 0, -1),
+        ("LATSUB", "LANB", -1, 0, -1),
+        ("LASUBP", "LANB", -1, 1, 0),
+        ("LASUBPR", "LANB", -1, 1, 0),
+        ("CGSUBPR", "CGNB", 0, 1, 0),
+        ("EUVAT", "CGNB", 0, 0, -1),
+        ("GNP4", "CGNB", 0, 0, -1),
+    ],
+)
+def test_other_cash_lines_of_current_spending_reach_borrowing(
+    var, payer, held_central, gdp_sign, held_gdp_sign
+):
+    """The cash lines of l.504 given a PSCE leg on 24 Dec 2026 (#100).
+
+    With PSCE held the subsidy residual absorbed the shock: public sector net
+    borrowing did not move and, for a line central government does not pay,
+    central government borrowing fell. With the leg (the default) the
+    borrowing of the sector the listing books the line to, and of the public
+    sector, rises by the shock.
+    """
+    import numpy as np
+
+    size, at = 1000.0, [0, 3, 11]
+    general = 0 if payer is None else 1
+    paid = _borrowing_deltas(var, True)
+    moves = {"GGNB": general, "PSNBNSA": 1, "PSCB": -1, "PSCE": 1, "TME": 1}
+    if payer is not None:
+        moves[payer] = 1
+    _check_accounts(paid, moves, size)
+
+    held = _borrowing_deltas(var, False)
+    moves = {"CGSUBP": -1, "CGNB": held_central}
+    if payer == "LANB":
+        moves["LANB"] = 1
+    moves["GGNB"] = moves["CGNB"] + moves.get("LANB", 0)
+    _check_accounts(held, moves, size)
+
+    # Who feels it. The residual takes the shock from companies; a subsidy
+    # line gives it to them, and with PSCE held the two cancel.
+    for d, sign in ((paid, gdp_sign), (held, held_gdp_sign)):
+        np.testing.assert_allclose(
+            d["GDPM"][at], sign * np.array(COMPANY_GDP), atol=0.5, rtol=0
+        )
+        np.testing.assert_allclose(
+            d["FYCPR"][at], sign * np.array(COMPANY_PROFITS), atol=0.5, rtol=0
+        )
+
+
+def test_lines_that_only_warn_are_absorbed_by_the_stated_residual():
+    """The lines of l.504 left without a leg, +£1,000m a quarter (#100).
+
+    These figures are not the effect of the spending change. They are pinned
+    because docs/limitations.md states them and says why no leg is offered.
+    """
+    import numpy as np
+
+    size, at = 1000.0, [0, 3, 11]
+    # ECNET: in l.504 but in no sector's net borrowing. Subsidies absorb it.
+    d = _borrowing_deltas("ECNET", False)
+    _check_accounts(d, {"CGSUBP": -1, "CGNB": -1, "GGNB": -1}, size)
+    np.testing.assert_allclose(
+        d["CB"][at], (-1000.0, -1015.5, -1056.9), atol=0.5, rtol=0
+    )
+    # Imputed depreciation: procurement (l.377) absorbs it, central government
+    # borrowing falls, and TME rises through DEP (l.508, l.522).
+    for var in ("RCGIM", "RLAIM"):
+        d = _borrowing_deltas(var, False)
+        _check_accounts(
+            d, {"CGP": -1, "CGNB": -1, "GGNB": -1, "PSCR": 1, "DEP": 1, "TME": 1}, size
+        )
+        np.testing.assert_allclose(
+            d["GDPM"][at], -np.array(COMPANY_GDP), atol=0.5, rtol=0
+        )
+    # Pay: procurement absorbs it, plus the pay the other sector's equation
+    # adds (l.369, l.371). No wider borrowing aggregate moves.
+    for var, own, central in (
+        ("CGWS", "CGWS", (-14.1, -14.2, -13.4)),
+        ("LAWS", "LAWS", (-1000.0, -1000.0, -1000.0)),
+    ):
+        d = _borrowing_deltas(var, False)
+        np.testing.assert_allclose(d[own], size, atol=1e-6)
+        np.testing.assert_allclose(d["CGP"], -(d["CGWS"] + d["LAWS"]), atol=1e-6)
+        np.testing.assert_allclose(d["CGNB"][at], central, atol=0.5, rtol=0)
+        np.testing.assert_allclose(d["LANB"], d["LAWS"], atol=1e-6)
+        for series in ("GGNB", "PSNBNSA", "PSCB", "PSCE", "TME", "CGSUBP"):
+            np.testing.assert_allclose(d[series], 0.0, atol=1e-6, err_msg=series)
 
 
 def test_public_investment_reaches_public_sector_net_borrowing():
