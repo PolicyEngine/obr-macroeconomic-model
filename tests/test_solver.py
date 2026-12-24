@@ -230,16 +230,15 @@ def _borrowing_deltas(var, nominal_consistent, size=1000.0, investment_closure=F
     assert "LANB" not in base.last_solve_report["dropped"]
     t0, t1 = base.period_idx(start), base.period_idx(end)
     # The restored identity re-levels onto the data path: no baseline change.
-    # Checked on the default closure only: under the investment closure LANB
-    # sits up to 8e-6 (£m) from its data.
-    if not investment_closure:
-        assert (
-            abs(
-                base.data["LANB"].iloc[t0 : t1 + 1]
-                - template.baseline["LANB"].iloc[t0 : t1 + 1]
-            ).max()
-            < 1e-6
-        )
+    # Under the investment closure LANB sits up to 8e-6 (£m) from its data.
+    tol = 1e-4 if investment_closure else 1e-6
+    assert (
+        abs(
+            base.data["LANB"].iloc[t0 : t1 + 1]
+            - template.baseline["LANB"].iloc[t0 : t1 + 1]
+        ).max()
+        < tol
+    )
     series = (
         "GDPM CGNB LANB GGNB TDEF PSNBNSA TME PSCE PSNI CGSUBP CGP CGWS LAWS "
         "PSCR CB HHDI FYCPR PSCB DEP BPAPS TPRODPS"

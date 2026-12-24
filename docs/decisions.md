@@ -20,12 +20,13 @@ Newest first.
   `LASUBPR`), `CGSUBPR`, `EUVAT` and `GNP4` now move `PSCE` by the shock, on
   by default under the nominal-GDP pin.
 - **The rule.** A line gets this only if the listing subtracts it from `PSCE`
-  (l.504) and also adds it to one sector's net borrowing (l.524, l.526 or
-  l.532). Then the listing itself says who pays and nothing is assumed. A test
+  (l.504) and also adds it, directly or through `CGTSUB` (l.387), to one
+  sector's net borrowing (l.524, l.526 or l.532). Then the listing itself says who pays and nothing is assumed. A test
   checks the rule against the listing for every line.
 - **Not done, and why.**
   - `ECNET` is in `PSCE` but in no sector's net borrowing, so the listing does
-    not say who pays.
+    not say who pays. It is also zero in the baseline, so the shock is
+    hypothetical.
   - `CGWS` and `LAWS` need an assumption about whether employers in government
     are given cash for higher pay. So does the central and local split of an
     employer NICs change (`EMPNIC`).

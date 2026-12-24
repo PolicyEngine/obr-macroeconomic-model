@@ -1287,8 +1287,8 @@ OTHER_CASH_LINE_NOTE = (
     "The {var} shock is matched by the same cash amount on public sector "
     "current expenditure PSCE, which the listing imposes as a total, so "
     "public sector net borrowing (PSNBNSA) and TME rise by the shock, and so "
-    "does the net borrowing of the part of government that pays it. Without "
-    "it the subsidy residual CGSUBP (l.504) falls one for one and public "
+    "does the net borrowing of the sector that pays it, where the model "
+    "solves that account. Without it the subsidy residual CGSUBP (l.504) falls one for one and public "
     "sector net borrowing does not move (#88, #100). "
     "Accounting only: receipts have no equation in the listing and do not "
     "respond. Pass nominal_consistent=False for the shock without the PSCE "
@@ -1350,7 +1350,8 @@ LINES_WITHOUT_LEG = {
     "ECNET": (
         " No option moves PSCE for this line: the listing counts it in public "
         "sector current expenditure (l.504) but in no sector's net borrowing "
-        "(l.524, l.526, l.532), so it does not say who pays (#100)."
+        "(l.524, l.526, l.532), so it does not say who pays (#100). It is also "
+        "zero in the baseline, so the shock is hypothetical."
     ),
     "CGP": (
         " It is central government procurement, the cash side of government "
@@ -1519,6 +1520,8 @@ def resolve_nominal_consistent(
     return bool(nominal_consistent)
 
 
+# Calling this for both LATSUB and one of its parts (LASUBP, LASUBPR) on the
+# same solver moves PSCE twice.
 def apply_spending_shock(
     solver, var, shock, start, periods=12, nominal_consistent=True
 ):
