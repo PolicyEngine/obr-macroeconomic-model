@@ -1,0 +1,1 @@
+Add `scripts/build_evaluation.py`, which writes `results/evaluation.json`: this model's values and sourced benchmarks for the evaluation page of the PolicyEngine Macro site. CI checks that the file is current. The free-running scorecard is now also committed, as `results/calibration_scorecard.json`. No model code changes.

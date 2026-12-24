@@ -43,6 +43,8 @@ jobs:
       # run is hermetic and finishes in seconds, giving fast PR feedback.
       - name: Fast tests
         run: uv run --group chat pytest -q
+      - name: Evaluation rows match the committed results
+        run: uv run python scripts/build_evaluation.py --check
 
   wheel:
     name: Wheel builds and ships its data assets (HARD GATE)

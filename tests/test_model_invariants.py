@@ -9,10 +9,14 @@ The solver build is expensive, so the shared baseline solver is built once per
 module via a fixture.
 """
 
+import json
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
 
 pytestmark = pytest.mark.slow  # needs OBR download + full solver build
 
@@ -1068,6 +1072,24 @@ def test_raw_calibration_scorecard_does_not_regress():
         if err > limit:
             failures.append(f"{code}: {err:.2f} > limit {limit:.2f} (ref {ref})")
     assert not failures, "raw calibration regressed:\n  " + "\n  ".join(failures)
+
+    # results/evaluation.json quotes the committed copy of this scorecard, so
+    # that copy must be the scorecard the model gives now.
+    committed = json.loads(
+        (ROOT / "results" / "calibration_scorecard.json").read_text()
+    )
+    stale = {
+        row["variable"]: (row["error"], scored[row["variable"]]["error"])
+        for block in committed["blocks"]
+        for row in block["rows"]
+        if row["error"] is not None
+        and abs(row["error"] - scored[row["variable"]]["error"]) > 0.005
+    }
+    assert not stale, (
+        "results/calibration_scorecard.json is stale (committed, now): "
+        f"{stale}. Rerun `python -m obr_macro.calibration_score --out "
+        "results/calibration_scorecard.json`, then scripts/build_evaluation.py."
+    )
 
 
 def test_closure_freezes_pif_and_pirhh(corp_tax_rise_results=None):
