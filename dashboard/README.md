@@ -51,7 +51,10 @@ its figures differed a little from `results/demo_shocks.json` (issue #92):
 | Bank Rate +1pp | −133.2 / −401.3 | −128.4 / −406.3 | −128.4 / −406.3 (`bank_rate`) |
 
 Two differences are by design. The explorer's spending shock carries no nominal
-legs (the demo's default `cgg` row does), and it holds the Bank Rate rise for 12
+legs (the demo's default `cgg` row does), so its business investment change
+(+£0.29bn in the first quarter) is a price artefact: with the legs it is about
+−£2m ([docs/nominal_gdp_pin.md](../docs/nominal_gdp_pin.md)). The file's note
+says so. And it holds the Bank Rate rise for 12
 quarters where the demo holds it for 4. `results/` is the source of record for
 figures quoted in the docs. The reform grid is a different experiment: it uses
 the held-add-factor baseline over 2026Q1 to 2027Q4.

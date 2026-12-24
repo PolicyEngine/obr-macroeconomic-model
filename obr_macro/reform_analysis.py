@@ -248,8 +248,9 @@ def _check_instrument_domain(template, var, values, start: str) -> None:
 # commented out), so it stays at its EFO value and the government-investment
 # chain CGIPS -> GGIPS -> GGI -> IF never reaches the GDP identity. Measured on
 # a sustained +GBP 3bn/quarter CGIPS shock over 12 quarters: delta_IF is
-# EXACTLY 0.0 in every quarter and delta_GDP is +GBP 0.03bn on impact then
-# NEGATIVE (to -GBP 0.14bn) — i.e. a GBP 12bn/year public investment programme
+# EXACTLY 0.0 in every quarter and delta_GDP is small and
+# NEGATIVE (-GBP 2m at q1 to -GBP 21m at q12, default closure, October 2026
+# EFO) — i.e. a GBP 12bn/year public investment programme
 # reads as a small GDP *contraction*. That residue is deflator noise, not a
 # crowding-out result, and it is the wrong sign to report either way.
 # tests/test_stress.py already excludes CGIPS from its instrument list for this
@@ -2251,8 +2252,8 @@ def run_five_reforms():
     #
     # KNOWN DEAD: the chain stops at GGI. IF has no live equation under the
     # demand closure, so GGI never reaches the GDP identity — delta_IF is
-    # exactly zero and delta_GDP is +£0.03bn on impact then negative to
-    # -£0.14bn. run_reform emits a dead_channel warning for it. Kept in the
+    # exactly zero and delta_GDP is -£2m at q1 to -£21m at q12 (deflator
+    # noise). run_reform emits a dead_channel warning for it. Kept in the
     # demo so the defect is visible rather than quietly dropped; do not quote
     # this row as a public-investment multiplier.
     print(
