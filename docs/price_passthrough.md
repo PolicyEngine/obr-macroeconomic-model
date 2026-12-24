@@ -91,7 +91,8 @@ What it does:
 | Household income (`HHDI`, current prices) | −293 / −278 / −251 | −339 / −363 / −392 |
 | Consumption and GDP (real) | −27 / −52 / −82 | −363 / −697 / −1,231 |
 | Ratio | 0.013 / 0.026 / 0.043 | 0.175 / 0.345 / 0.638 |
-| OBR convention (EFO July 2015 Box 3.2) | 0.35, fading | 0.35, fading |
+| OBR, all tax, year 0 (November 2023, the default table) | 0.33, fading | 0.33, fading |
+| OBR, VAT, impact (EFO July 2015 Box 3.2) | 0.35, fading | 0.35, fading |
 | Receipts (`PSCR`) and borrowing (`CGNB`) | +2,200 / −2,200 every quarter | the same |
 | Investment deflator (`PIF`, index points) | 0.00 / 0.00 / 0.00 | −1.32 / −1.21 / −1.26 |
 | Measured business investment (`IBUSX`) | 0 / 0 / 0 | −420 / −269 / −268 |
@@ -101,7 +102,7 @@ What it does:
 How to read it:
 
 - Pass-through moves the incidence (who bears the tax) from profits alone to profits and consumers: prices rise 0.4% and real consumption falls 13 to 15 times as far as in the default run.
-- The q4 ratio (0.345) is close to the OBR's 0.35. That is not a calibration, and it does not last: the ratio keeps rising to 0.638 at q12, where the OBR's fades towards zero.
+- The q4 ratio (0.345) is close to the OBR's 0.33 and 0.35. That is not a calibration, and it does not last: the ratio keeps rising to 0.638 at q12, where the OBR's fades towards zero.
 - Profits fall further with pass-through, not less. Lower real consumption lowers pinned current-price GDP, and wages still do not move, so profits take the second round too.
 - The `PIF`, `IBUSX` and `GGI` rows are an accounting side effect, not an investment response. The chain is:
   - Consumer prices rise, so current-price consumption rises, while current-price GDP stays pinned to `PGDP`.
@@ -122,13 +123,13 @@ Both settings carry an assumption about pass-through:
 Reasons to keep it opt-in:
 
 - **The default run adds no price assumption of ours.** Its closure is this emulator's choice (`docs/nominal_gdp_pin.md`), but its prices are the listing's. With the overlay on by default, a reader would have to switch a judgement off to see that response. The other overlays are opt-in for the same reason.
-- **Neither run reproduces the OBR's profile.** The default ratio is 0.013 to 0.026 in year 1, between a twenty-seventh and a thirteenth of 0.35. The overlay is 0.345 at q4 and 0.638 at q12, which is 1.8 times the OBR's impact figure, with no fade. Switching would replace a ratio below the OBR's with one above it at longer horizons.
+- **Neither run reproduces the OBR's profile.** The default ratio is 0.013 to 0.026 in year 1, about a twenty-fifth to a thirteenth of the OBR's 0.33 for year 0 (November 2023). The overlay is 0.345 at q4 and 0.638 at q12, which is 1.9 times 0.33, with no fade. Against the July 2015 figure for VAT, 0.35, those are a twenty-seventh to a thirteenth, and 1.8 times. Switching would replace a ratio below the OBR's with one above it at longer horizons.
 - **The overlay moves one price and holds the others.** `PGDP`, wages and `RPI` stay on their paths. The `PIF`, `GGI` and `IBUSX` side effect in the table comes from that. The government-consumption shock had a similar side effect; #75 removed it by making the shock nominal-consistent by default.
 
 Reasons to switch the default on:
 
 - In the default run none of a consumption tax reaches consumer prices, and the GDP ratio is a small fraction of the OBR's convention.
-- For a first-year VAT question the overlay is closer to that convention: 0.26 averaged over year 1, against 0.35 fading.
+- For a first-year VAT question the overlay is closer to that convention: 0.26 averaged over year 1, against 0.33 for year 0 in the 2023 table (0.35 in 2015). That is 80% of 0.33, or 75% of 0.35. The newer figure is slightly closer to the overlay and changes nothing in the proposal.
 
 What would change the proposal:
 

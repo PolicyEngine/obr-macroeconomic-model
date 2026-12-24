@@ -1,0 +1,1 @@
+The OBR multipliers quoted beside VAT results now carry their dates: 0.33 for any tax in year 0 (November 2023, the default table) and 0.35 for VAT (July 2015). The corporation-tax note says that neither table has a corporation-tax row. No model number changes; only the notes in `results/demo_shocks.json` do.
