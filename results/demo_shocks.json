@@ -1,9 +1,9 @@
 {
  "source": "scripts/demo_shocks.py",
- "model_commit": "e2886ef27ab3ee795540f7cdac5f0d4356868ea3",
+ "model_commit": "d77a646e101b32d79bb850e8c7ec484d6e2e497a",
  "machine": "Linux x86_64",
  "python": "3.14.4",
- "runtime_s": 348.8,
+ "runtime_s": 638.3,
  "window": [
   "2025Q1",
   "2027Q4"
@@ -550,7 +550,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 24.7
+   "runtime_s": 44.0
   },
   "cgg_real_only": {
    "label": "Same, real-only (nominal spending held; the default before 18 Nov 2026)",
@@ -1092,7 +1092,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 15.1
+   "runtime_s": 28.1
   },
   "cgg_conventions": {
    "label": "Same, OBR published conventions",
@@ -1292,7 +1292,7 @@
     "debt_interest": false,
     "monetary_conditioning": false
    },
-   "runtime_s": 18.9
+   "runtime_s": 35.6
   },
   "income_tax": {
    "label": "Income tax basic rate +1p (GBP 6.9bn/yr)",
@@ -1832,7 +1832,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 24.7
+   "runtime_s": 44.6
   },
   "household_costing": {
    "label": "Household costing path GBP 1,616m a quarter (README)",
@@ -2458,7 +2458,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 25.0
+   "runtime_s": 44.9
   },
   "employee_nics": {
    "label": "Employee NICs main rate +1pp (GBP 5.35bn/yr)",
@@ -2998,7 +2998,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 24.8
+   "runtime_s": 44.5
   },
   "vat": {
    "label": "VAT standard rate +1pp (GBP 8.8bn/yr)",
@@ -3130,7 +3130,7 @@
      "vat": 0.33,
      "personal_tax_and_nics": 0.33
     },
-    "transmission_note": "Receipts reach PSCR and CGNB one for one. GDP moves only through profits: with nominal GDP pinned (the default) the tax lands on operating surplus, and households lose the quasi-corporation withdrawals (WYQC, l.641) that scale with profits. CPI is exogenous in the listing (l.314 commented out), so there is no price channel; the response is about a tenth of the OBR's 0.35 VAT convention (#60).",
+    "transmission_note": "Receipts reach PSCR and CGNB one for one. GDP moves only through profits: with nominal GDP pinned (the default) the tax lands on operating surplus, and households lose the quasi-corporation withdrawals (WYQC, l.641) that scale with profits. CPI is exogenous in the listing (l.314 commented out), so there is no price channel; the response is about a tenth of the OBR's figures: 0.33 for any tax in the first year (November 2023) and 0.35 for VAT (July 2015) (#60).",
     "dead_channel": false,
     "price_passthrough": false,
     "import_response": false,
@@ -3538,7 +3538,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 24.5
+   "runtime_s": 44.8
   },
   "fuel_duty": {
    "label": "Fuel duty +5% (GBP 1.2bn/yr)",
@@ -4078,7 +4078,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 24.8
+   "runtime_s": 44.9
   },
   "corporation_tax_receipts": {
    "label": "Corporation tax +1pp as receipts (GBP 3.6bn/yr)",
@@ -4618,7 +4618,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 24.8
+   "runtime_s": 44.9
   },
   "corporation_tax_rate": {
    "label": "Corporation tax rate +5pp, investment closure (README)",
@@ -5159,7 +5159,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 23.8
+   "runtime_s": 42.6
   },
   "bank_rate": {
    "label": "Bank Rate +1pp for 4 quarters",
@@ -5701,7 +5701,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 24.7
+   "runtime_s": 44.8
   },
   "bank_rate_conditioned": {
    "label": "Bank Rate +1pp for 4 quarters, monetary_conditioning",
@@ -5859,7 +5859,7 @@
     },
     "monetary_conditioning_note": "Judgement overlay, not model dynamics: Bank Rate's pass-through to the listed conditioning inputs is imposed from the cited sources; channels without a sourced coefficient stay at the EFO path."
    },
-   "runtime_s": 7.5
+   "runtime_s": 14.3
   },
   "vat_passthrough": {
    "label": "VAT standard rate +1pp, price_passthrough (#60)",
@@ -5993,7 +5993,7 @@
      "vat": 0.33,
      "personal_tax_and_nics": 0.33
     },
-    "transmission_note": "Receipts reach PSCR and CGNB one for one. GDP moves only through profits: with nominal GDP pinned (the default) the tax lands on operating surplus, and households lose the quasi-corporation withdrawals (WYQC, l.641) that scale with profits. CPI is exogenous in the listing (l.314 commented out), so there is no price channel; the response is about a tenth of the OBR's 0.35 VAT convention (#60).",
+    "transmission_note": "Receipts reach PSCR and CGNB one for one. GDP moves only through profits: with nominal GDP pinned (the default) the tax lands on operating surplus, and households lose the quasi-corporation withdrawals (WYQC, l.641) that scale with profits. CPI is exogenous in the listing (l.314 commented out), so there is no price channel; the response is about a tenth of the OBR's figures: 0.33 for any tax in the first year (November 2023) and 0.35 for VAT (July 2015) (#60).",
     "dead_channel": false,
     "price_passthrough": true,
     "price_passthrough_detail": {
@@ -6015,10 +6015,10 @@
       0.3756,
       0.3707
      ],
-     "max_change_last_pass": 8.727643661917642e-06,
-     "residual_vs_final_take": 3.421963137130793e-07
+     "max_change_last_pass": 8.727643661974021e-06,
+     "residual_vs_final_take": 3.421963136567008e-07
     },
-    "price_passthrough_note": "Judgement overlay, not the shipped listing: the indirect-tax rise is passed into CPI (and so PCE and real household income) through the listing's own cost-push weights (RPCOST l.270 with SCOST/CCOST/UTCOST, total tax weight 13.84; CPI from the commented-out l.314, W1 = 0.084), with the retail markup MKR held at baseline. The shipped listing does the opposite (CPI exogenous, MKR the residual, l.284). Holding MKR means full and immediate pass-through of the cost change. Weights stand in for unpublished shares (linearised at base). The GDP deflator PGDP stays at its EFO path under the nominal-GDP pin. Nothing in the published equations makes the consumption response fade, so later quarters can exceed the OBR's tapering 0.35 convention.",
+    "price_passthrough_note": "Judgement overlay, not the shipped listing: the indirect-tax rise is passed into CPI (and so PCE and real household income) through the listing's own cost-push weights (RPCOST l.270 with SCOST/CCOST/UTCOST, total tax weight 13.84; CPI from the commented-out l.314, W1 = 0.084), with the retail markup MKR held at baseline. The shipped listing does the opposite (CPI exogenous, MKR the residual, l.284). Holding MKR means full and immediate pass-through of the cost change. Weights stand in for unpublished shares (linearised at base). The GDP deflator PGDP stays at its EFO path under the nominal-GDP pin. Nothing in the published equations makes the consumption response fade, so later quarters can exceed the OBR's tapering figures: 0.33 for any tax in the first year (November 2023) and 0.35 for VAT (July 2015).",
     "import_response": false,
     "imports_note": "Imports do not respond in this run (import_response=False, the default). The published listing has no equation for total imports M, so M stays at its baseline value and the whole change in demand falls on UK output. Where a shock reaches GDP only through consumption (household taxes, benefits, Bank Rate), the real GDP change equals the consumption change. Some of a change in demand would normally fall on imports, so this overstates the size of the GDP effect. import_response=True adds a labelled estimate of the import response.",
     "employment_response": false,
@@ -6424,7 +6424,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 31.8
+   "runtime_s": 60.9
   },
   "fuel_duty_passthrough": {
    "label": "Fuel duty +5%, price_passthrough (#60)",
@@ -6580,10 +6580,10 @@
       0.0518,
       0.0512
      ],
-     "max_change_last_pass": 1.206918105476208e-06,
-     "residual_vs_final_take": 4.735197109558779e-08
+     "max_change_last_pass": 1.2069181054198295e-06,
+     "residual_vs_final_take": 4.735197115185788e-08
     },
-    "price_passthrough_note": "Judgement overlay, not the shipped listing: the indirect-tax rise is passed into CPI (and so PCE and real household income) through the listing's own cost-push weights (RPCOST l.270 with SCOST/CCOST/UTCOST, total tax weight 13.84; CPI from the commented-out l.314, W1 = 0.084), with the retail markup MKR held at baseline. The shipped listing does the opposite (CPI exogenous, MKR the residual, l.284). Holding MKR means full and immediate pass-through of the cost change. Weights stand in for unpublished shares (linearised at base). The GDP deflator PGDP stays at its EFO path under the nominal-GDP pin. Nothing in the published equations makes the consumption response fade, so later quarters can exceed the OBR's tapering 0.35 convention.",
+    "price_passthrough_note": "Judgement overlay, not the shipped listing: the indirect-tax rise is passed into CPI (and so PCE and real household income) through the listing's own cost-push weights (RPCOST l.270 with SCOST/CCOST/UTCOST, total tax weight 13.84; CPI from the commented-out l.314, W1 = 0.084), with the retail markup MKR held at baseline. The shipped listing does the opposite (CPI exogenous, MKR the residual, l.284). Holding MKR means full and immediate pass-through of the cost change. Weights stand in for unpublished shares (linearised at base). The GDP deflator PGDP stays at its EFO path under the nominal-GDP pin. Nothing in the published equations makes the consumption response fade, so later quarters can exceed the OBR's tapering figures: 0.33 for any tax in the first year (November 2023) and 0.35 for VAT (July 2015).",
     "import_response": false,
     "imports_note": "Imports do not respond in this run (import_response=False, the default). The published listing has no equation for total imports M, so M stays at its baseline value and the whole change in demand falls on UK output. Where a shock reaches GDP only through consumption (household taxes, benefits, Bank Rate), the real GDP change equals the consumption change. Some of a change in demand would normally fall on imports, so this overstates the size of the GDP effect. import_response=True adds a labelled estimate of the import response.",
     "employment_response": false,
@@ -6989,7 +6989,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 29.9
+   "runtime_s": 56.7
   },
   "cgips_investment_closure": {
    "label": "Government investment +GBP 3bn a quarter, investment closure",
@@ -7532,7 +7532,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 23.9
+   "runtime_s": 42.6
   }
  }
 }
