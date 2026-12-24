@@ -247,14 +247,15 @@ def _check_instrument_domain(template, var, values, start: str) -> None:
 # `IF` has no live equation in the published model (both IF identities are
 # commented out), so it stays at its EFO value and the government-investment
 # chain CGIPS -> GGIPS -> GGI -> IF never reaches the GDP identity. Measured on
-# a sustained +GBP 3bn/quarter CGIPS shock over 12 quarters: delta_IF is
-# EXACTLY 0.0 in every quarter and delta_GDP is +GBP 0.03bn on impact then
-# NEGATIVE (to -GBP 0.14bn) — i.e. a GBP 12bn/year public investment programme
+# a sustained +GBP 3bn/quarter CGIPS shock (8 quarters from 2026Q1;
+# results/site_figures.json, cgips_size_sweep, key 3000): delta_IF is
+# EXACTLY 0.0 in every quarter and delta_GDP is small and
+# NEGATIVE (-GBP 2m in the first quarter to -GBP 15m in the eighth) — i.e. a GBP 12bn/year public investment programme
 # reads as a small GDP *contraction*. That residue is deflator noise, not a
 # crowding-out result, and it is the wrong sign to report either way.
 # tests/test_stress.py already excludes CGIPS from its instrument list for this
 # reason; the warning makes the same fact visible to anyone calling
-# run_reform directly (including run_five_reforms' "GBP 10bn Gov Investment").
+# run_reform directly (including run_five_reforms' government investment row).
 # Government investment under the investment closure: IF = IBUS + GGI + PCIH +
 # PCLEB + IH + IPRL (the listing's commented-out l.86) is live, so real
 # government investment GGI = 100*GGIPS/GGIDEF enters IF and the expenditure
@@ -1532,6 +1533,8 @@ def _attach_demand_overlay_labels(
 ) -> None:
     """Record the demand overlays (on or off) in ``out.attrs``."""
     out.attrs["import_response"] = bool(import_response)
+    if not import_response and var not in demand_overlays.IMPORT_RESPONSE_EXCLUDED_VARS:
+        out.attrs["imports_note"] = demand_overlays.IMPORTS_HELD_NOTE
     if import_response:
         out.attrs["import_response_detail"] = demand_overlays.import_response_detail(
             baseline_data, shocked_data, t_start, t_end
@@ -2191,6 +2194,12 @@ def run_reform(
     return out
 
 
+# Reform 4 below. CGIPS is in current prices, so the size is a cash size.
+GOV_INVESTMENT_REFORM_NAME = (
+    "£3bn a quarter Gov Investment (£12bn a year, cash; dead channel)"
+)
+
+
 def run_five_reforms():
     """Run five interesting policy reforms."""
 
@@ -2238,18 +2247,21 @@ def run_five_reforms():
     # 103.2 in 2027Q4.) An earlier comment here said "GGIDEF ≈ 119, so £3bn
     # nominal is £2.5bn real"; 119 matches neither baseline. The shock was
     # sized from it and is left at 3,000 because tests, the transmission audit
-    # and the demo battery all pin CGIPS +3,000; the reform's name keeps its
-    # "£10bn" label for the same reason (issue #93). See getting-started.md.
+    # and the demo battery all pin CGIPS +3,000. The reform was called "£10bn"
+    # until 24 Dec 2026; its name now states its size in cash (issue #93).
     #
     # KNOWN DEAD: the chain stops at GGI. IF has no live equation under the
     # demand closure, so GGI never reaches the GDP identity — delta_IF is
-    # exactly zero and delta_GDP is +£0.03bn on impact then negative to
-    # -£0.14bn. run_reform emits a dead_channel warning for it. Kept in the
+    # exactly zero and delta_GDP is -£2m to -£15m over 8 quarters from 2026Q1
+    # (results/site_figures.json, cgips_size_sweep, key 3000). run_reform emits a dead_channel warning for it. Kept in the
     # demo so the defect is visible rather than quietly dropped; do not quote
     # this row as a public-investment multiplier.
-    print("Running Reform 4: £10bn government investment (DEAD CHANNEL — see note)...")
+    print(
+        "Running Reform 4: government investment +£3bn a quarter, £12bn a year "
+        "in cash (DEAD CHANNEL — see note)..."
+    )
     df = run_reform(
-        name="£10bn Gov Investment (dead channel)",
+        name=GOV_INVESTMENT_REFORM_NAME,
         var="CGIPS",
         shock=3000,  # £3bn cash a quarter, about £2.8bn real (GGIDEF 105 to 108)
         periods=12,
@@ -2373,7 +2385,7 @@ def create_visualisations(results: pd.DataFrame, output_dir: str = None):
     # Spending reforms
     spending_reforms = [
         "£5bn Gov Spending",
-        "£10bn Gov Investment (dead channel)",
+        GOV_INVESTMENT_REFORM_NAME,
         "£10bn Spending Cut",
     ]
     for reform in spending_reforms:

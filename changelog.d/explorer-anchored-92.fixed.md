@@ -1,0 +1,1 @@
+The dashboard explorer now scores each shock around the baseline anchored to the EFO, as `run_reform` does, instead of around the free-running model (#92). Its spending and Bank Rate figures, which the chat agent also quotes, now equal `results/`; a test checks this.

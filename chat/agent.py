@@ -85,7 +85,7 @@ def scenario_impact(scenario_id: str, variable_code: str = "GDPM") -> dict:
         "unit": meta.get("unit", ""),
         "periods": _explorer["periods"],
         "delta_vs_baseline": sc["series"][variable_code],
-        "note": "Emulator output (15 Oct 2025 OBR model code), illustrative — not an OBR forecast.",
+        "note": _explorer["meta"]["note"],
     }
 
 

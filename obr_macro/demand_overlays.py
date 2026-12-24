@@ -94,6 +94,17 @@ IMPORT_RESPONSE_BASE_VARS = ("MNOG", "MOIL", "MGTFE", "MS", "MSTFE")
 IMPORT_RESPONSE_REPORT_VARS = ("M", "MNOG", "MS", "MOIL")
 # Shocking one of these directly would fight the overlay's own equations.
 IMPORT_RESPONSE_EXCLUDED_VARS = frozenset({"M", "MNOG", "MS", "MOIL"})
+# Attached to every result that leaves the overlay off (the default).
+IMPORTS_HELD_NOTE = (
+    "Imports do not respond in this run (import_response=False, the default). "
+    "The published listing has no equation for total imports M, so M stays at "
+    "its baseline value and the whole change in demand falls on UK output. "
+    "Where a shock reaches GDP only through consumption (household taxes, "
+    "benefits, Bank Rate), the real GDP change equals the consumption change. "
+    "Some of a change in demand would normally fall on imports, so this "
+    "overstates the size of the GDP effect. import_response=True adds a "
+    "labelled estimate of the import response."
+)
 IMPORT_RESPONSE_NOTE = (
     "Judgement overlay, not the shipped listing (which holds total imports M "
     "exogenous). Applied to the shocked run only, as deviations from the "

@@ -48,7 +48,7 @@ becomes the user's, exactly as the OBR intends.
 Each stage is independently useful; ship in order.
 
 ### Stage 1 — Make the solve trustworthy *(current)*
-Several channels do not propagate (e.g. the £10bn government-investment shock
+Several channels do not propagate (e.g. the government-investment shock
 moves nothing; the demand scenarios move GDP only through the accounting
 identity). Nothing built on top can be trusted until shocks transmit correctly.
 
