@@ -116,6 +116,7 @@ nav:
       - How it works: how-it-works.md
       - Options and overlays: options.md
       - Worked examples: examples.md
+      - Public borrowing: borrowing.md
       - Limits: limitations.md
   - Methods:
       - Forecasting framework: forecasting_framework.md

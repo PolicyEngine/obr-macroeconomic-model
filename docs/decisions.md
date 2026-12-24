@@ -7,6 +7,24 @@ icon: material/scale-balance
 Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first.
 
+## 25 December 2026 (public borrowing)
+
+### A run returns public borrowing, with a label
+
+- **Decision.** `run_reform` appends the change in public sector net
+  borrowing, its parts, and the central and local split. A label and a reason
+  sit in the same row. The seven earlier columns do not change.
+- **Why a label.** Most of these figures are the amount the user entered. No
+  receipts line in the listing reads activity, so a spending rise never brings
+  back tax. Some figures are wrong, because a residual line absorbed the shock.
+- **When there is no figure.** If the model has no route to borrowing (Bank
+  Rate, the corporation tax rate, the household costing), or the run was not
+  checked, the figure is missing rather than zero.
+- **Why columns.** Attributes are lost when frames are joined or saved, which
+  would separate a number from its label.
+- **Evidence.** Every row of the table in [Public borrowing](borrowing.md) was
+  solved. There is no independent benchmark in the repo for these figures.
+
 ## 24 December 2026 (remaining spending lines)
 
 ### Debt interest, other subsidies and the ended EU payments reach borrowing

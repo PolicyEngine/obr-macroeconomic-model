@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 from collections.abc import Iterable
 from pathlib import Path
 
+from obr_macro.borrowing import attach_borrowing
 from obr_macro.debt_interest import (
     DEBT_INTEREST_NOTE,
     DEBT_INTEREST_OFF,
@@ -2312,6 +2313,22 @@ def run_reform(
             "the listed conditioning inputs is imposed from the cited sources; "
             "channels without a sourced coefficient stay at the EFO path."
         )
+    # Public borrowing, with a label saying what the figure is worth. Appended
+    # columns: nothing above changes.
+    attach_borrowing(
+        out,
+        var,
+        baseline_data,
+        shocked_data,
+        t_start,
+        t_end,
+        nominal_consistent=nominal_consistent,
+        nominal_gdp_pin=nominal_gdp_pin,
+        investment_closure=investment_closure,
+        debt_interest=debt_interest,
+        converged=out.attrs.get("solver_converged", True),
+        la_live=la_live,
+    )
     return out
 
 

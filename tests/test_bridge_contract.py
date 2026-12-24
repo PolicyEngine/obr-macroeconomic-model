@@ -38,7 +38,27 @@ EXPECTED_COLUMNS = [
     "pct_gdp",
     "delta_cons_m",
     "delta_if_m",
+    # Appended 25 Dec 2026: public borrowing and what it is worth
+    # (obr_macro/borrowing.py). The seven above are unchanged.
+    "delta_psnb_m",
+    "delta_psce_m",
+    "delta_pscr_m",
+    "delta_dep_m",
+    "delta_psni_m",
+    "delta_current_deficit_m",
+    "delta_ggnb_m",
+    "delta_cgnb_m",
+    "delta_lanb_m",
+    "borrowing_label",
+    "borrowing_reason",
+    "borrowing_split_label",
+    "borrowing_split_reason",
 ]
+TEXT_COLUMNS = [c for c in EXPECTED_COLUMNS if c.endswith(("_label", "_reason"))]
+# The double has no local authority identity, so the split is withheld (NaN).
+SPLIT_COLUMNS = ["delta_ggnb_m", "delta_cgnb_m", "delta_lanb_m"]
+NUMERIC_COLUMNS = [c for c in EXPECTED_COLUMNS[2:] if c not in TEXT_COLUMNS]
+SOLVED_COLUMNS = [c for c in NUMERIC_COLUMNS if c not in SPLIT_COLUMNS]
 
 # Keyword names callers pass by name. Renaming any of these is a breaking change.
 EXPECTED_RUN_REFORM_KWARGS = [
@@ -123,6 +143,10 @@ def test_run_reform_defaults_are_stable():
     assert sig.parameters["debt_interest"].default is False
 
 
+# What obr_macro/borrowing.py reads.
+BORROWING_SERIES = "PSNBNSA PSCR DEP PSNI PSCB GGNB CGNB LANB".split()
+
+
 # --- Fake template: a solvable stand-in with a plausible shock response ------
 
 
@@ -148,6 +172,7 @@ class _BridgeTemplate:
             {
                 self.VAR: [self.BASE] * periods,
                 "CONS": [self.BASE] * periods,
+                **{c: [self.BASE] * periods for c in BORROWING_SERIES},
                 "IF": [self.BASE] * periods,
                 # The nominal legs a default CGG shock also moves
                 # (reform_analysis.NOMINAL_SPENDING_LEGS).
@@ -233,7 +258,7 @@ def test_period_column_is_quarter_string_not_period_object(bridge):
 
 def test_numeric_columns_are_float_dtype(bridge):
     df = bridge.run_reform("r", "CGG", 100.0, "2025Q1", "2025Q4", periods=4)
-    for col in EXPECTED_COLUMNS[2:]:
+    for col in NUMERIC_COLUMNS:
         assert np.issubdtype(df[col].dtype, np.floating), f"{col} is not float"
 
 
@@ -261,14 +286,17 @@ def test_pct_gdp_is_consistent_with_delta_and_baseline(bridge):
 def test_zero_shock_gives_all_zero_deltas(bridge):
     """The bridge's null case: costing a reform at zero must score as zero."""
     df = bridge.run_reform("null", "CGG", 0.0, "2025Q1", "2025Q4", periods=4)
-    for col in EXPECTED_COLUMNS[2:]:
+    for col in SOLVED_COLUMNS:
         assert df[col].abs().max() == 0.0, f"{col} nonzero under a zero shock"
 
 
 def test_all_outputs_are_finite(bridge):
     df = bridge.run_reform("r", "CGG", 100.0, "2025Q1", "2025Q4", periods=4)
-    for col in EXPECTED_COLUMNS[2:]:
+    for col in SOLVED_COLUMNS:
         assert np.isfinite(df[col].to_numpy()).all(), f"{col} has NaN/inf"
+    # Withheld figures are NaN, never zero, and the label beside them says so.
+    assert df[SPLIT_COLUMNS].isna().all().all()
+    assert set(df["borrowing_split_label"]) == {"not_assessed"}
 
 
 # --- Costed-path semantics (the microsim hand-off) --------------------------

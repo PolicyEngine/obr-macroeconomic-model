@@ -131,6 +131,7 @@ jobs:
           tests/test_solver.py
           tests/test_nominal_gdp_pin.py
           tests/test_tax_scenarios.py
+          tests/test_borrowing.py
 
   freshness:
     name: Committed outputs are fresh (HARD GATE)
