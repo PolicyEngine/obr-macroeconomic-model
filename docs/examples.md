@@ -92,7 +92,7 @@ df = run_reform(name="Gov investment", var="CGIPS", shock=3000,
 - GDP: −2 £m in the first quarter, −15 £m in the eighth.
 - Measured business investment `IBUSX`: −2,807 £m on average, 0.936 of the shock with the opposite sign.
 
-**What it means.** `IF` has no live equation in the published listing, so the chain from government investment to GDP stops before the expenditure identity. The small GDP change is noise of indeterminate sign, not a multiplier. `run_reform` sets `df.attrs["dead_channel"] = True` and issues a warning that names the two labelled routes below.
+**What it means.** `IF` has no live equation in the published listing, so the chain from government investment to GDP stops before the expenditure identity. The small GDP fall is a side effect of holding `IF`, not a multiplier. It is negative in every quarter and proportional to the shock: +£1.5bn a quarter gives half of it and +£6bn twice. Measured business investment is the residual of `IF`, so it falls by nearly the shock. The listing books part of business investment as household investment (l.122), which adds to housing wealth (l.831). So housing wealth ends slightly lower, and consumption falls with it (l.4). This is not crowding out. `run_reform` sets `df.attrs["dead_channel"] = True` and issues a warning that names the two labelled routes below.
 
 ### With `investment_closure=True`
 

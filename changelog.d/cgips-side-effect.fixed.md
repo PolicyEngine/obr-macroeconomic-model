@@ -1,0 +1,1 @@
+The government investment warning and docs no longer call the small GDP fall under the default closure "deflator noise of indeterminate sign". It is negative in every quarter and proportional to the shock: a side effect of holding total investment, through measured business investment and housing wealth. It is still not a multiplier. No number changes.

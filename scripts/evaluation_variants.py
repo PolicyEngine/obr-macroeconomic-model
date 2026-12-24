@@ -236,6 +236,25 @@ def benchmark_gap(value, benchmark):
     return max(benchmark["low"] - value, value - benchmark["high"], 0.0)
 
 
+def reading(run, value, default, bench):
+    """How a variant compares with the benchmark and with the default run."""
+    if not run["switches"]:
+        return "scored"
+    if run["nonconverged_quarters"]:
+        return "not usable: no convergence"
+    if "published_conventions" in run["switches"] and (
+        run["var"] in ra.INSTRUMENT_CONVENTIONS
+    ):
+        return "imposed, not a model result"
+    if value == default:
+        return "no change"
+    gap = benchmark_gap(value, bench)
+    if gap == 0:
+        return "inside the range"
+    change = round(gap - benchmark_gap(default, bench), 4)
+    return "same distance" if change == 0 else "closer" if change < 0 else "further"
+
+
 def rows(runs):
     evaluation = json.loads((ROOT / "results" / "evaluation.json").read_text())
     checks = {c["id"]: c for c in evaluation["checks"]}
@@ -250,22 +269,11 @@ def rows(runs):
         listed = []
         for run in mine:
             value = row_value(row_id, run)
-            change = round(
-                benchmark_gap(value, bench) - benchmark_gap(default, bench), 4
-            )
             listed.append(
                 {
                     "switches": run["switches"],
                     "value": value,
-                    "against_benchmark": "default"
-                    if run is mine[0]
-                    else "no change"
-                    if value == default
-                    else "same distance"
-                    if change == 0
-                    else "closer"
-                    if change < 0
-                    else "further",
+                    "reading": reading(run, value, default, bench),
                     "converged": not run["nonconverged_quarters"],
                 }
             )
@@ -274,6 +282,7 @@ def rows(runs):
                 "id": row_id,
                 "unit": checks[row_id]["unit"],
                 "benchmark": bench,
+                "why": WHY[row_id],
                 "variants": listed,
             }
         )
@@ -316,8 +325,31 @@ LABELS = {
     "published_conventions": "OBR published conventions",
     "monetary_conditioning": "Mortgage rate follows Bank Rate",
     "investment_closure": "Investment closure",
-    "nominal_gdp_pin": "Published nominal-GDP closure",
-    "nominal_consistent": "Cash-side treatment flipped",
+    "nominal_gdp_pin": "Nominal-GDP pin off",
+    "nominal_consistent": "Cash legs switched",
+}
+# One plain sentence a row: the missing or switched-off channel behind the gap.
+WHY = {
+    "bank_rate_100bp_gdp_peak": (
+        "Bank Rate reaches GDP only through household interest and consumption: "
+        "investment, house prices, gilt yields and the volume of trade do not respond."
+    ),
+    "bank_rate_100bp_inflation_peak": (
+        "No option can move it: the CPI equation (l.314) is commented out in the "
+        "published listing, and no equation takes the output gap (l.743) to prices."
+    ),
+    "gov_consumption_multiplier_y1": (
+        "Spending enters the GDP identity one for one, total imports have no equation, "
+        "and nothing (interest rates, sterling or real wages) crowds it out."
+    ),
+    "gov_consumption_multiplier_vs_ramey": (
+        "Same causes; letting imports respond is enough to bring the value inside the "
+        "range, because the range reaches 1."
+    ),
+    "income_tax_multiplier_y1": (
+        "Consumption follows income slowly (short-run elasticity 0.10, l.4), and "
+        "investment and the wage bill do not respond to the fall in demand."
+    ),
 }
 HEADINGS = {
     "bank_rate_100bp_gdp_peak": "Bank Rate +1pp for a year: peak real GDP, %",
@@ -348,26 +380,40 @@ def benchmark_text(bench):
 
 def table(row):
     lines = [
-        f"| Run | Value | Benchmark: {benchmark_text(row['benchmark'])} | Solver converged |",
-        "|---|--:|---|---|",
+        f"Benchmark: {benchmark_text(row['benchmark'])}.",
+        "",
+        "| Run | Value | Against the benchmark |",
+        "|---|--:|---|",
     ]
     for v in row["variants"]:
-        name = " + ".join(LABELS[s] for s in v["switches"]) or "**Default (scored)**"
+        name = " + ".join(LABELS[s] for s in v["switches"]) or "**Default**"
+        lines.append(f"| {name} | {number(v['value'])} | {v['reading'].capitalize()} |")
+    return "\n".join(lines)
+
+
+def summary(payload):
+    lines = [
+        "| Check | Default (scored) | Benchmark | What explains the gap |",
+        "|---|--:|--:|---|",
+    ]
+    for row in payload["rows"]:
         lines.append(
-            f"| {name} | {number(v['value'])} | {v['against_benchmark'].capitalize()} | "
-            f"{'yes' if v['converged'] else '**no**'} |"
+            f"| {HEADINGS[row['id']]} | {number(row['variants'][0]['value'])} | "
+            f"{benchmark_text(row['benchmark'])} | {row['why']} |"
         )
     return "\n".join(lines)
 
 
 def rendered(page, payload):
     """The page with each generated table put between its markers."""
-    for row in payload["rows"]:
-        start, end = f"<!-- table:{row['id']} -->", f"<!-- /table:{row['id']} -->"
+    blocks = {"summary": summary(payload)}
+    blocks |= {row["id"]: table(row) for row in payload["rows"]}
+    for name, block in blocks.items():
+        start, end = f"<!-- table:{name} -->", f"<!-- /table:{name} -->"
         if page.count(start) != 1 or page.count(end) != 1:
             raise ValueError(f"docs/evaluation_variants.md needs one {start} block")
         head, rest = page.split(start)
-        page = f"{head}{start}\n{table(row)}\n{end}{rest.split(end)[1]}"
+        page = f"{head}{start}\n{block}\n{end}{rest.split(end)[1]}"
     return page
 
 

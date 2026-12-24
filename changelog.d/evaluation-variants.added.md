@@ -1,0 +1,1 @@
+Added a diagnosis of the five benchmarked evaluation rows: each experiment rerun with every option `run_reform` accepts, with the missing channel named for each gap (`docs/evaluation_variants.md`, `results/evaluation_variants.json`). No default or scored value changes.

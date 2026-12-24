@@ -414,3 +414,22 @@ def test_demand_overlay_figures_match_results(demo, examples_md, limitations_md)
     assert shocks["household_tax_1p"]["default"]["delta_gdp_m"] == pytest.approx(
         demo["household_costing"]["run_reform"]["delta_gdp_m"], abs=0.01
     )
+
+
+def test_government_investment_side_effect_is_described_as_the_sweep_shows(
+    examples_md, limitations_md
+):
+    """Under the default closure the GDP change is negative in every quarter
+    and proportional to the shock. It used to be called noise."""
+    sweep = _results("site_figures")["figures"]["cgips_size_sweep"]
+    gdp = {int(k): v["run"]["deltas_m"]["GDPM"]["path"] for k, v in sweep.items()}
+    assert set(gdp) == {1500, 3000, 6000}
+    assert all(x < 0 for path in gdp.values() for x in path)
+    for size, path in gdp.items():
+        assert path == pytest.approx([x * size / 3000 for x in gdp[3000]], abs=0.01)
+    quoted = f"{money(gdp[3000][0]).replace(MINUS, MINUS + '£')}m to "
+    quoted += f"{money(gdp[3000][-1]).replace(MINUS, MINUS + '£')}m"
+    assert quoted in limitations_md
+    assert "proportional to the shock" in examples_md
+    for page in (examples_md, limitations_md):
+        assert "deflator noise" not in page and "indeterminate sign" not in page
