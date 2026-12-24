@@ -16,9 +16,13 @@ from obr_macro.debt_interest import (
 )
 from obr_macro.full_solver import FullOBRSolver, is_scalar_shock, shock_path
 from obr_macro.published_conventions import (
+    DEFAULT_TABLE,
     INSTRUMENT_CONVENTIONS,
     PUBLISHED_MULTIPLIERS,
+    TABLES,
     TAPER_QUARTERS,
+    convention_table,
+    path_description,
     target_gdp_delta,
 )
 from obr_macro.transpiler import ParsedEquation, EViewsTranspiler
@@ -933,6 +937,7 @@ def _impose_published_convention(
     t_start: int,
     t_end: int,
     nominal_consistent: bool = False,
+    table: str = DEFAULT_TABLE,
 ):
     """Impose the OBR's published multiplier convention as a GDPM add-factor path.
 
@@ -969,7 +974,7 @@ def _impose_published_convention(
     consumption responds through the RHHDI terms of dlog(CONS) (l.4), which
     is itself a component of GDPM. Each £1 of add-factor therefore moved GDP
     by about £1.014, and a one-shot imposition delivered 0.594 where the
-    convention says 0.6 (#54). The add-factor is the fixed point of
+    convention then in use says 0.6 (#54). The add-factor is the fixed point of
     af <- af + (target - delta); the loop below iterates it until every
     quarter is within ``_CONVENTION_TOL_M`` of the target, and raises rather
     than report a multiplier it did not impose. Under the published closure
@@ -997,7 +1002,7 @@ def _impose_published_convention(
                 )
             s = 100.0 * s / defl
         real_shock.append(float(s))
-    target = target_gdp_delta(convention.channel, real_shock)
+    target = target_gdp_delta(convention.channel, real_shock, table)
 
     base_gdp = [float(baseline_data.iloc[t_start + q]["GDPM"]) for q in range(horizon)]
     # First guess: (target - raw delta), exact when the add-factor has no
@@ -1042,18 +1047,16 @@ def _impose_published_convention(
             )
         add = [a + m for a, m in zip(add, miss)]
 
-    entry = PUBLISHED_MULTIPLIERS[convention.channel]
+    entry = TABLES[table][convention.channel]
     detail = {
         "instrument": var,
         "channel": convention.channel,
         "channel_label": entry.label,
+        "table": table,
         "impact_multiplier": entry.impact,
+        "multiplier_by_year": list(entry.by_year) if entry.by_year else None,
         "taper_quarters": TAPER_QUARTERS,
-        "taper_shape": (
-            "linear fade to zero from the shock start (the SHAPE is this "
-            "repo's choice — the OBR publishes the impact value and the "
-            "zero-at-five-years endpoint, not a quarterly path)"
-        ),
+        "taper_shape": path_description(convention.channel, table),
         "source": entry.source,
         "deflator": convention.deflator,
         "real_shock_m": real_shock,
@@ -1575,7 +1578,7 @@ def run_reform(
     end: str = "2027Q4",
     periods: int = 12,
     investment_closure: bool = False,
-    published_conventions: bool = False,
+    published_conventions: bool | str = False,
     nominal_gdp_pin: "bool | None" = None,
     monetary_conditioning: bool = False,
     price_passthrough: bool = False,
@@ -1601,12 +1604,14 @@ def run_reform(
         end: End quarter for simulation
         periods: Number of quarters to apply shock (ignored for a sequence)
         investment_closure: If True, use investment closure (for corp tax shocks)
-        published_conventions: If True, and ``var`` is an instrument whose
+        published_conventions: If True (or "2023-11"), and ``var`` is an instrument whose
             model channel is an accounting identity or dead (CGG,
             CGIPS/LAIPS/GGIPS), impose the OBR's PUBLISHED multiplier
             convention (obr_macro.published_conventions) as a GDPM add-factor
             path on the shocked run, so ``delta_gdp`` follows the convention
-            instead of the raw mechanics. The result is labelled in
+            instead of the raw mechanics. The values are the OBR's November
+            2023 table, held flat within each year; ``"2015-07"`` uses the
+            July 2015 values with a linear fade. The result is labelled in
             ``df.attrs`` as the OBR's published multiplier convention, not
             model dynamics. Instruments with live behaviour (the household-tax
             channel; the investment closure) are NEVER overridden: the
@@ -1741,6 +1746,7 @@ def run_reform(
             "published closure no quarter converges, so the borrowing delta "
             "it accumulates is a difference of two non-converged solves."
         )
+    table = convention_table(published_conventions)  # raises on an unknown table
     if published_conventions and investment_closure:
         raise ValueError(
             "published_conventions covers only instruments whose model channel "
@@ -1839,6 +1845,7 @@ def run_reform(
             t_start,
             t_end,
             nominal_consistent=nominal_consistent,
+            table=table,
         )
 
     results = []
@@ -1989,16 +1996,16 @@ def run_reform(
     # did not publish, so the passthrough is kept and labelled instead of
     # being dressed up as a validated multiplier profile.
     #
-    # AGAINST THE PUBLISHED RANGE. The OBR's own impact multipliers are 1.0 for
-    # CAPITAL spending, 0.6 for CURRENT spending, 0.6 for welfare and 0.3 for
-    # personal tax and NICs (published_conventions.py, EFO July 2015 Box 3.2),
-    # and all of them decay to zero as the output gap closes. (A 0.2
+    # AGAINST THE PUBLISHED RANGE. The OBR's own year-0 multipliers are 1.0 for
+    # public investment, 0.45 for public services, 0.6 for welfare and 0.33 for
+    # tax (published_conventions.py, November 2023 table), and all of them fall
+    # to zero by year 5. (A 0.2
     # corporation-tax figure used to be listed here and in df.attrs; it had no
     # source in this repo and was dropped, #54.) This model returns 1.00 flat for a
     # government-CONSUMPTION shock — measured impact 1.0000, quarter 12 0.9995,
     # linear in shock size from GBP 0.1bn to GBP 10bn. So it overstates the
-    # OBR's current-spending multiplier by ~67% on impact and by more at every
-    # subsequent quarter, because nothing here decays. An earlier version of
+    # OBR's public-services multiplier 2.2 times on impact and by more in later
+    # years, because nothing here decays. An earlier version of
     # this comment claimed the impact quarter "matches the OBR's ~1.0
     # multiplier for government consumption": 1.0 is the OBR's CAPITAL
     # multiplier, not its current-spending one, and the claim was wrong.
@@ -2009,17 +2016,15 @@ def run_reform(
         # replaced by the convention labels; the dead-channel FACT is still
         # recorded because the underlying channel is still dead — only the
         # reported GDP total is overridden.
-        entry = PUBLISHED_MULTIPLIERS[convention_detail["channel"]]
+        entry = TABLES[table][convention_detail["channel"]]
         out.attrs["published_conventions"] = True
         out.attrs["convention"] = convention_detail
         out.attrs["dead_channel"] = var in _DEAD_UNDER_DEMAND_CLOSURE
         out.attrs["published_conventions_note"] = (
             "delta_gdp follows the OBR's published multiplier convention, not "
-            f"model dynamics: impact multiplier {entry.impact} for "
-            f"{entry.label} ({entry.source}), fading linearly to zero over "
-            f"{TAPER_QUARTERS} quarters from the shock start. The linear path "
-            "shape is this repo's choice — the OBR publishes the impact value "
-            "and the zero endpoint, not the path. Imposed as a GDPM add-factor "
+            f"model dynamics: {entry.label}, "
+            f"{path_description(convention_detail['channel'], table)}. Source: "
+            f"{entry.source}. Imposed as a GDPM add-factor "
             "on the shocked run only; the model's own channel for this "
             "instrument is "
             + (
@@ -2070,10 +2075,10 @@ def run_reform(
                 "consumption; no decay). Import leakage and crowding-out channels "
                 "are structurally inert in the published model file/data. This "
                 "does NOT match the OBR's "
-                "published impact multiplier for current spending (0.6, decaying "
-                "to zero as the output gap closes) — it is ~69% too large on "
-                "impact under the default pin (~67% under the published "
-                "closure) and drifts up where the OBR's decays. Do not read the "
+                "published multiplier for public services (0.45 in year 0, "
+                "fading to zero by year 5; November 2023) — it is more than "
+                "twice that figure on impact and drifts up where the OBR's "
+                "fades. Do not read the "
                 "path as a multiplier profile."
             )
         if var in _DEAD_UNDER_DEMAND_CLOSURE:
@@ -2111,7 +2116,9 @@ def run_reform(
                     "household-tax channel has live model behaviour "
                     "(dlog(CONS) responds to real income), so the model's own "
                     "response is reported unchanged. The OBR's published "
-                    "income tax/NICs multiplier (0.3, fading) is in "
+                    "tax multiplier (0.33 in year 0 of the November 2023 "
+                    "table; the article's text gives 0.3 for income tax in the "
+                    "year a change is announced) is in "
                     "obr_macro.published_conventions for reference but is "
                     "never imposed on a live channel."
                 )

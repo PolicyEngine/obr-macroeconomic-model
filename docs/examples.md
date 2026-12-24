@@ -35,12 +35,12 @@ df = run_reform(name="Gov consumption", var="CGG", shock=1250, periods=12)
 | Consumption, £m | +16 | +30 | +50 |
 | Central government net borrowing (`CGNB`), £m | +1,336 | +1,364 | +1,419 |
 
-**What it means.** Government consumption is a term of the expenditure identity, so GDP rises one for one with the shock. The small extra comes from nominal GDP landing in company profits, a little of which reaches household income and consumption. This is accounting, not a multiplier. The OBR's published impact multiplier for current spending is 0.6, fading to zero; the model cannot produce that profile ([Limits](limitations.md)). Borrowing rises by the cash cost because the default shock also moves the nominal spending totals; receipts have no equation and do not respond.
+**What it means.** Government consumption is a term of the expenditure identity, so GDP rises one for one with the shock. The small extra comes from nominal GDP landing in company profits, a little of which reaches household income and consumption. This is accounting, not a multiplier. The OBR's published multiplier for public services is 0.45 in year 0, fading to zero by year 5; the model cannot produce that profile ([Limits](limitations.md)). Borrowing rises by the cash cost because the default shock also moves the nominal spending totals; receipts have no equation and do not respond.
 
 **Variants.**
 
 - `nominal_consistent=False` moves real spending only. GDP is close to the default (+1,267 / +1,283 / +1,309 £m), but `CGNB` does not move at all (0 in every quarter) (`results/demo_shocks.json`, key `cgg_real_only`). See [the nominal-GDP pin](nominal_gdp_pin.md).
-- `published_conventions=True` imposes the OBR's published 0.6 convention as a labelled add-factor path: GDP +750 / +637 / +337 £m, ratio 0.60 / 0.51 / 0.27 (`results/demo_shocks.json`, key `cgg_conventions`; ratios from [demo.md](demo.md)). This is judgement imposed on the model, not a model result.
+- `published_conventions=True` imposes the OBR's published multipliers for public services as a labelled add-factor path: GDP +562 / +562 / +362 £m, ratio 0.45 / 0.45 / 0.29 (`results/demo_shocks.json`, key `cgg_conventions`; ratios from [demo.md](demo.md)). This is judgement imposed on the model, not a model result.
 - `import_response=True` lets imports respond. It was measured on a larger shock, 1% of baseline real GDP each quarter (£7,032m to £7,241m, listed under `shock_m` in `results/demand_overlays.json`):
 
 ```python
@@ -112,7 +112,7 @@ df = run_reform(name="Gov investment, IF identity", var="CGIPS", shock=3000,
 
 Ratios from [demo.md](demo.md). The closure switches on the listing's commented-out `IF` identity, so GDP moves about one for one with real government investment. There is no taper and no crowding-out; the result is labelled identity passthrough. The OBR's capital-spending multiplier is 1.0 on impact, tapering.
 
-`published_conventions=True` (without the investment closure) instead imposes the OBR's 1.0-tapering convention as a labelled add-factor path. No committed results file holds that run.
+`published_conventions=True` (without the investment closure) instead imposes the OBR's public investment multipliers (1.00, 0.83, 0.43, 0.23, 0.07 and 0 by year) as a labelled add-factor path. No committed results file holds that run.
 
 ## :material-home-account: Household tax { #household-tax }
 

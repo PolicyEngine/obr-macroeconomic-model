@@ -3,7 +3,8 @@
 Two layers, matching what each can prove:
 
 - Fast tests pin the conventions TABLE and profile arithmetic against the
-  OBR's published values (obr.uk/box/fiscal-multipliers). They prove the
+  OBR's published values (the November 2023 article's table, and July 2015
+  EFO Box 3.2 for the dated option). They prove the
   encoded judgement is the OBR's, and nothing about the model.
 - Slow tests (--runslow) prove run_reform imposes exactly that judgement on
   the two channels that cannot produce it (CGG identity, CGIPS dead), leaves
@@ -21,8 +22,12 @@ import pytest
 
 from obr_macro.published_conventions import (
     INSTRUMENT_CONVENTIONS,
+    MULTIPLIERS_JULY_2015,
+    OBR_TABLE_2023,
     PUBLISHED_MULTIPLIERS,
+    TABLES,
     TAPER_QUARTERS,
+    convention_table,
     multiplier_at,
     multiplier_profile,
     target_gdp_delta,
@@ -33,47 +38,107 @@ from obr_macro.published_conventions import (
 
 
 def test_table_matches_obr_published_values():
-    """The encoded impact multipliers must be the OBR's published ones —
-    current spending 0.6, capital 1.0, income tax/NICs 0.3 (plus welfare 0.6
-    and VAT 0.35 from the same box). Any drift here is a misquote of the OBR,
-    not a modelling change."""
-    assert PUBLISHED_MULTIPLIERS["current_spending"].impact == 0.6
-    assert PUBLISHED_MULTIPLIERS["capital_spending"].impact == 1.0
-    assert PUBLISHED_MULTIPLIERS["income_tax_and_nics"].impact == 0.3
-    assert PUBLISHED_MULTIPLIERS["welfare"].impact == 0.6
-    assert PUBLISHED_MULTIPLIERS["vat"].impact == 0.35
+    """The OBR's November 2023 table, read from the article on 24 December 2026.
+    Any drift here is a misquote of the OBR, not a modelling change."""
+    assert OBR_TABLE_2023 == {
+        "Public investment": (1.00, 0.83, 0.43, 0.23, 0.07, 0),
+        "Public services": (0.45, 0.42, 0.29, 0.13, 0.04, 0),
+        "Welfare": (0.60, 0.57, 0.43, 0.23, 0.07, 0),
+        "Tax": (0.33, 0.30, 0.23, 0.14, 0.05, 0),
+    }
+
+
+def test_each_channel_uses_its_row_of_the_2023_table():
+    """Which row each channel uses. Public services for current spending, and
+    one Tax row for VAT, income tax and NICs, are this repo's judgement."""
+    rows = {
+        "current_spending": "Public services",
+        "capital_spending": "Public investment",
+        "welfare": "Welfare",
+        "vat": "Tax",
+        "income_tax_and_nics": "Tax",
+    }
+    assert set(PUBLISHED_MULTIPLIERS) == set(rows)
+    for channel, row in rows.items():
+        entry = PUBLISHED_MULTIPLIERS[channel]
+        assert entry.by_year == OBR_TABLE_2023[row]
+        assert entry.impact == OBR_TABLE_2023[row][0]
+
+
+def test_july_2015_table_is_kept_as_a_dated_option():
+    """EFO July 2015, Box 3.2: impact values only, no yearly path."""
+    assert {k: m.impact for k, m in MULTIPLIERS_JULY_2015.items()} == {
+        "current_spending": 0.6,
+        "capital_spending": 1.0,
+        "welfare": 0.6,
+        "vat": 0.35,
+        "income_tax_and_nics": 0.3,
+    }
+    assert all(m.by_year is None for m in MULTIPLIERS_JULY_2015.values())
+
+
+def test_the_option_picks_a_table_or_is_refused():
+    from obr_macro.reform_analysis import run_reform
+
+    assert convention_table(False) is None
+    assert convention_table(True) == convention_table("2023-11") == "2023-11"
+    assert convention_table("2015-07") == "2015-07"
+    # Fails before any solver build.
+    with pytest.raises(ValueError, match="2019-12"):
+        run_reform("x", "CGG", 1250.0, published_conventions="2019-12")
 
 
 def test_every_table_entry_names_an_obr_source():
     """Imposed numbers must carry their provenance: every entry names the OBR
     publication it is taken from."""
-    for key, entry in PUBLISHED_MULTIPLIERS.items():
-        assert "OBR" in entry.source, f"{key} has no OBR source"
-        assert "obr.uk" in entry.source, f"{key} does not cite the publication"
+    for table in TABLES.values():
+        for key, entry in table.items():
+            assert "OBR" in entry.source, f"{key} has no OBR source"
+            assert "obr.uk" in entry.source, f"{key} does not cite the publication"
 
 
-def test_taper_profile_hits_the_published_endpoints():
-    """The OBR publishes the impact value and taper-to-zero-at-five-years
-    endpoint; the profile must hit both exactly. The linear path between them
-    is this repo's choice, so the shape itself is only pinned as monotone —
-    asserting more would present our interpolation as the OBR's."""
-    assert TAPER_QUARTERS == 20  # five years, per the cited OBR sources
+def test_2023_profile_holds_each_published_value_for_four_quarters():
+    """Holding the value is this repo's choice. Its point is that every
+    four-quarter average is the number the OBR prints for that year."""
     for channel, entry in PUBLISHED_MULTIPLIERS.items():
-        prof = multiplier_profile(channel, TAPER_QUARTERS + 4)
-        assert prof[0] == entry.impact  # published impact, undamped
-        assert multiplier_at(channel, TAPER_QUARTERS) == 0.0  # published endpoint
+        prof = multiplier_profile(channel, TAPER_QUARTERS + 8)
+        for year, value in enumerate(entry.by_year):
+            assert prof[4 * year : 4 * year + 4] == [value] * 4
+        assert multiplier_at(channel, TAPER_QUARTERS) == 0.0  # published year 5
         assert all(m == 0.0 for m in prof[TAPER_QUARTERS:])  # stays zero
-        diffs = np.diff(prof[: TAPER_QUARTERS + 1])
-        assert (diffs < 0).all(), f"{channel} profile is not strictly fading"
+
+
+def test_2015_profile_fades_in_a_straight_line_to_zero():
+    """July 2015 gives an impact value and a five-year taper. The straight
+    line between them is this repo's choice."""
+    for channel, entry in MULTIPLIERS_JULY_2015.items():
+        prof = multiplier_profile(channel, TAPER_QUARTERS + 4, "2015-07")
+        assert prof[0] == entry.impact
+        assert all(m == 0.0 for m in prof[TAPER_QUARTERS:])
+        steps = np.diff(prof[: TAPER_QUARTERS + 1])
+        assert steps == pytest.approx([-entry.impact / TAPER_QUARTERS] * TAPER_QUARTERS)
 
 
 def test_target_path_applies_multiplier_to_in_place_impulse():
     """delta_GDP(q) = m(q) * shock(q): a truncated shock must drop out of the
     target when it ends, and a sustained one must fade with the taper."""
-    target = target_gdp_delta("capital_spending", [1000.0, 1000.0, 0.0, 0.0])
-    assert target[0] == 1000.0  # impact multiplier 1.0
-    assert target[1] == 1000.0 * (1 - 1 / TAPER_QUARTERS)
-    assert target[2] == target[3] == 0.0
+    target = target_gdp_delta("capital_spending", [1000.0] * 5 + [0.0, 0.0])
+    assert target == [1000.0] * 4 + [830.0, 0.0, 0.0]
+    old = target_gdp_delta("capital_spending", [1000.0, 1000.0, 0.0], "2015-07")
+    assert old == [1000.0, 1000.0 * (1 - 1 / TAPER_QUARTERS), 0.0]
+
+
+def test_year_0_starts_in_the_first_non_zero_quarter():
+    """A path with leading zeros is a shock that starts later: the multipliers
+    must not fade before there is a shock."""
+    for table in TABLES:
+        plain = target_gdp_delta("current_spending", [1000.0] * 8, table)
+        late = target_gdp_delta("current_spending", [0.0] * 6 + [1000.0] * 8, table)
+        assert late == [0.0] * 6 + plain
+    # A gap after the start does not restart the count.
+    gap = target_gdp_delta("current_spending", [0.0, 1000.0, 0.0, 0.0, 0.0, 1000.0])
+    assert gap == [0.0, 450.0, 0.0, 0.0, 0.0, 420.0]
+    assert target_gdp_delta("current_spending", [0.0, 0.0]) == [0.0, 0.0]
 
 
 def test_instrument_map_covers_only_identity_or_dead_channels():
@@ -171,7 +236,7 @@ class _FeedbackSolver:
             )
 
 
-def _impose_on_double(template, shock=1250.0):
+def _impose_on_double(template, shock=1250.0, **kwargs):
     from obr_macro.reform_analysis import _impose_published_convention
 
     n = template.n
@@ -193,6 +258,7 @@ def _impose_on_double(template, shock=1250.0):
         n,
         0,
         n - 1,
+        **kwargs,
     )
     delta = (data["GDPM"] - baseline.data["GDPM"]).to_numpy(dtype=float)
     return delta, detail
@@ -202,16 +268,27 @@ def test_imposition_lands_on_the_convention_when_the_add_factor_feeds_back():
     """The bug behind #54's red slow suite. Under the nominal-GDP pin each £1
     of GDPM add-factor moves GDP by about £1.0137, so the one-shot add-factor
     (target - raw delta) delivered 742.9 where 0.6 x 1250 = 750: a multiplier
-    of 0.594 reported as the OBR's 0.6. The imposition must correct the
+    of 0.594 reported as the OBR's 0.6, the table used then. The imposition must correct the
     add-factor until the delta IS multiplier x shock."""
     template = _FeedbackSolver(gain=1.0137, lag_gain=0.004, passthrough=1.0137)
     delta, detail = _impose_on_double(template)
     target = np.array(target_gdp_delta("current_spending", [1250.0] * 12))
     assert np.abs(delta - target).max() < 0.5
-    assert delta[0] / 1250.0 == pytest.approx(0.6, abs=0.0005)
+    assert delta[0] / 1250.0 == pytest.approx(0.45, abs=0.0005)
     assert detail["imposition_solves"] > 1  # the one-shot guess was not enough
     assert detail["imposition_solves"] == template.solves
     assert detail["max_abs_miss_m"] < 0.5
+    assert detail["table"] == "2023-11"
+
+
+def test_imposition_uses_the_table_it_is_given():
+    """The dated option reaches the imposed path and its label."""
+    template = _FeedbackSolver(gain=1.0137)
+    delta, detail = _impose_on_double(template, table="2015-07")
+    target = [0.6 * (1 - q / TAPER_QUARTERS) * 1250.0 for q in range(12)]
+    assert np.abs(delta - target).max() < 0.5
+    assert detail["table"] == "2015-07" and detail["impact_multiplier"] == 0.6
+    assert "linearly" in detail["taper_shape"]
 
 
 def test_imposition_costs_one_solve_when_there_is_no_feedback():
@@ -227,7 +304,7 @@ def test_imposition_costs_one_solve_when_there_is_no_feedback():
 
 def test_imposition_raises_instead_of_reporting_a_multiplier_it_missed():
     """If the correction does not converge the run must fail: a frame labelled
-    'the OBR's 0.6' that delivers something else is the defect being fixed."""
+    'the OBR's 0.45' that delivers something else is the defect being fixed."""
     template = _FeedbackSolver(gain=2.5)  # |1 - gain| > 1: correction diverges
     with pytest.raises(RuntimeError, match="published convention not imposed"):
         _impose_on_double(template)
@@ -251,28 +328,27 @@ def cgg_conventions():
 
 @pytest.mark.slow
 def test_cgg_conventions_follows_published_profile(cgg_conventions):
-    """A CGG shock under conventions must yield the 0.6 impact multiplier
-    FADING along the encoded profile — the whole path is asserted, not just
-    the impact quarter, because a flat 0.6 would still be the identity
+    """A CGG shock under conventions must follow the OBR's public services row:
+    0.45, 0.42 and 0.29 in the three years. The whole path is asserted, not
+    just the first quarter, because a flat number would still be the identity
     mechanics in disguise. What this proves: the imposition lands the reported
     delta on multiplier x shock exactly. What it cannot prove: anything about
     the economy or the model — the profile is the OBR's judgement re-applied."""
     df = cgg_conventions
     shock = 1250.0
-    target = [0.6 * (1 - q / TAPER_QUARTERS) * shock for q in range(len(df))]
+    target = [m * shock for m in [0.45] * 4 + [0.42] * 4 + [0.29] * 4]
+    assert len(df) == len(target)
     got = df["delta_gdp_m"].to_numpy(dtype=float)
     # 1 £m absolute tolerance (was 5). Under the default nominal-GDP pin the
     # GDPM add-factor feeds back on GDP (about 1.014 per £1), so the
     # imposition iterates the add-factor until every quarter is within
-    # £0.5m; measured 11 Nov 2026: 3 solves, worst quarter £0.04m off, q0
-    # 749.999 against 750. The one-shot add-factor gave 742.9 (0.594). The
-    # quarterly fade step is 37.5 £m, so the profile is resolved far beyond
-    # the tolerance.
+    # £0.5m; measured 11 Nov 2026 on the July 2015 table: 3 solves, worst
+    # quarter £0.04m off. The smallest step between years is £37.5m, so the
+    # profile is resolved far beyond the tolerance.
     for q, (g, t) in enumerate(zip(got, target)):
         assert abs(g - t) < 1.0, f"quarter {q}: delta {g:.1f} vs convention {t:.1f}"
-    # Explicitly: impact 0.6 and strictly fading thereafter.
-    assert got[0] / shock == pytest.approx(0.6, abs=0.001)
-    assert (np.diff(got) < 0).all(), "conventions path must fade, not stay flat"
+    # Explicitly: the first four quarters average the published year-0 value.
+    assert got[:4].mean() / shock == pytest.approx(0.45, abs=0.001)
     conv = df.attrs["convention"]
     assert conv["max_abs_miss_m"] <= 0.5
     assert set(conv["solver_exit_status"].values()) == {"tol"}
@@ -298,9 +374,12 @@ def test_cgg_conventions_is_labelled_as_convention_not_model(cgg_conventions):
     assert attrs["published_conventions"] is True
     note = attrs["published_conventions_note"]
     assert "the OBR's published multiplier convention, not model dynamics" in note
-    assert "0.6" in note and "linear" in note.lower()
+    assert "0.45, 0.42, 0.29, 0.13, 0.04, 0.00 in years 0 to 5" in note
+    assert "this repo's choices" in note
     conv = attrs["convention"]
-    assert conv["impact_multiplier"] == 0.6
+    assert conv["impact_multiplier"] == 0.45
+    assert conv["multiplier_by_year"] == [0.45, 0.42, 0.29, 0.13, 0.04, 0.0]
+    assert conv["table"] == "2023-11"
     assert conv["channel"] == "current_spending"
     assert conv["taper_quarters"] == TAPER_QUARTERS
     assert "OBR" in conv["source"] and "obr.uk" in conv["source"]
@@ -313,7 +392,8 @@ def test_cgg_conventions_is_labelled_as_convention_not_model(cgg_conventions):
 @pytest.mark.slow
 def test_cgips_conventions_imposes_capital_multiplier_of_one():
     """CGIPS under conventions: impact multiplier 1.0 on the REAL shock (the
-    nominal £3bn/qtr is deflated by baseline GGIDEF), fading thereafter; the
+    nominal £3bn/qtr is deflated by baseline GGIDEF), 0.83 and 0.43 in the next
+    two years; the
     dead-channel warning does not fire because the reported number now follows
     the convention — but delta_IF stays exactly zero, because only the GDP
     total is imposed and the underlying channel is still dead."""
@@ -340,7 +420,7 @@ def test_cgips_conventions_imposes_capital_multiplier_of_one():
     got = df["delta_gdp_m"].to_numpy(dtype=float)
     assert got[0] / real_shock[0] == pytest.approx(1.0, abs=0.01)
     for q in range(len(df)):
-        target = 1.0 * (1 - q / TAPER_QUARTERS) * real_shock[q]
+        target = (1.0, 0.83, 0.43)[q // 4] * real_shock[q]
         # 1 £m (was 5): the add-factor is iterated to within £0.5m. Measured
         # 11 Nov 2026 under the default pin: 3 solves, worst quarter £0.14m.
         assert abs(got[q] - target) < 1.0, f"quarter {q}: {got[q]:.1f} vs {target:.1f}"
@@ -368,7 +448,7 @@ def test_dead_channel_warning_still_fires_when_conventions_off():
 def test_cgg_default_run_is_unchanged_raw_passthrough():
     """Default (conventions off) must still be the raw model with its raw
     labels: the identity passthrough, mechanical_passthrough True, and the
-    multiplier warning naming the published 0.6 it fails to match.
+    multiplier warning naming the published 0.45 it fails to match.
 
     Convention stated (#42, #54). The default closure is the nominal-GDP pin,
     the OBR's commented-out l.690. Under it the raw passthrough is 1.013 on
@@ -381,7 +461,7 @@ def test_cgg_default_run_is_unchanged_raw_passthrough():
     changed. The bands are the ones the invariants gate
     (test_government_consumption_multiplier_gap_vs_obr_is_pinned) uses:
     impact 1.00 to 1.03, drift +0.02 to +0.06. It still does not fade, which
-    is the property that matters against the OBR's tapering 0.6."""
+    is the property that matters against the OBR's tapering path."""
     from obr_macro.reform_analysis import run_reform
 
     df = run_reform("cgg raw", "CGG", 1250.0, periods=12)
@@ -393,7 +473,7 @@ def test_cgg_default_run_is_unchanged_raw_passthrough():
     assert 0.02 <= drift <= 0.06, f"drift to q11 {drift:+.4f}"  # no fade
     assert df.attrs["published_conventions"] is False
     assert df.attrs["mechanical_passthrough"] is True
-    assert "0.6" in df.attrs["multiplier_warning"]
+    assert "0.45" in df.attrs["multiplier_warning"]
 
 
 @pytest.mark.slow

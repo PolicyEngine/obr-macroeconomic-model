@@ -8,7 +8,7 @@ Raised in review (November 2026): the OBR explains the fade of its fiscal multip
 
 Where the figures come from:
 
-- **Runs.** `results/convergence_decomposition.json`, written by `scripts/convergence_decomposition.py` at model commit `ab29ffb`, run locally on 21 Nov 2026. A GitHub Actions re-run gave the same values (see "Reproduce").
+- **Runs.** `results/convergence_decomposition.json`, written by `scripts/convergence_decomposition.py` at model commit `e2886ef`, GitHub Actions run 51595409627 of 24 Dec 2026. Only the imposed-fade run differs from the file it replaced.
 - **Window.** 24 quarters, 2025Q1 to 2030Q4, on the OBR's October 2026 Economic and fiscal outlook (EFO).
 - **Closure.** The closure is the choice of which variable an identity solves for. The OBR's listing takes GDP as an input and solves the expenditure identity for inventories. Our runs solve it for GDP. They also use the default nominal-GDP pin: current-price GDP is the GDP deflator times real GDP (the listing's commented-out l.690), with the deflator held on the EFO path (`docs/nominal_gdp_pin.md`).
 - **Solver.** Every baseline and shocked solve reached tolerance in 24 of 24 quarters.
@@ -40,16 +40,16 @@ Terms used below:
 
 | | The OBR's convention | This repository |
 |---|---|---|
-| Source | Economic and fiscal outlook, July 2015, Box 3.2 "Fiscal multipliers", for the impact values and the taper; the taper is restated in "Dynamic scoring of policy measures in OBR forecasts" (November 2023) | `obr_macro/published_conventions.py`, which cites both |
-| Impact multipliers | 0.6 current spending and welfare, 1.0 capital spending, 0.35 VAT, 0.3 income tax and NICs (Box 3.2) | The same table, encoded as data. The November 2023 article gives 0.45 for public services and 0.33 for tax (`docs/published_model_review.md`, G11); we use the 2015 values for every row, by decision of 22 November 2026 (`docs/decisions.md`) |
-| Fade | Multipliers taper to zero over five years | `TAPER_QUARTERS = 20` |
+| Source | "[Dynamic scoring of policy measures in OBR forecasts](https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/)", 9 November 2023, table "OBR fiscal multipliers" | `obr_macro/published_conventions.py`, which cites it. The July 2015 values (EFO, Box 3.2) stay available as `published_conventions="2015-07"` |
+| Multipliers in year 0 | 0.45 public services, 1.00 public investment, 0.60 welfare, 0.33 tax | The same table, encoded as data. **Ours:** which row each instrument uses. Government consumption uses public services; VAT, income tax and NICs share the one tax row |
+| Fade | Zero by year 5. Public services: 0.45, 0.42, 0.29, 0.13, 0.04, 0 | The same values |
 | Stated reason | Offsetting changes in monetary policy, the exchange rate and real wages | In our runs none of the three offsets a fiscal shock: Bank Rate and the exchange rate are inputs, and wages do not reach household income, because the wage bill (l.589) does not evaluate. Average earnings (l.232) do evaluate and move a little. So the fade is imposed, not derived (`docs/published_model_review.md`, G2 and G9) |
-| Shape between impact and zero | Not published as a formula | **Ours:** linear by quarter, 0.03 a quarter for current spending |
-| Start of the fade | From announcement (since November 2015) | **Ours:** from the first shocked quarter; there is no announcement date |
-| Year-one average | 0.6 is the published impact figure, which `published_conventions.py` reads as the first-year multiplier | **Ours:** 0.555, which is 0.045 (7.5%) below 0.6. It is a result of our quarterly shape: the fade starts in quarter 1 (0.60, 0.57, 0.54, 0.51). Holding 0.6 through year one would match the published figure and would change `published_conventions` output, so it is a proposal, not made here |
+| Path within a year | Not published: one value a year | **Ours:** each value is held for four quarters, so every yearly average is the published number. The cost is a step between years |
+| Year 0 | Not defined. The text calls public investment's 1.00 a "first-year multiplier" and says income tax changes count from the year they are announced | **Ours:** the first four shocked quarters; there is no announcement date |
+| Year-one average | 0.45 | 0.45, by the choice above |
 | Where it applies | Applied by the OBR as an adjustment to its forecast | Opt-in, off by default, and only for `CGG` and the government-investment levers. Tax levers keep the model's own response |
 
-The convention uses the OBR's two published values: an impact multiplier of 0.6 and zero at five years. Putting 0.6 in the first quarter, the quarterly path, the start date and the year-one average that follows from them are choices made here. `df.attrs["published_conventions_note"]` states the linear shape and the start on every run that uses them; it does not quote the year-one average.
+The yearly values are the OBR's. The quarterly path, the start of year 0 and the row for each instrument are choices made here. `df.attrs["published_conventions_note"]` states the values and the first two choices on every run that uses them.
 
 ## Decomposition: a sustained spending shock
 
@@ -57,28 +57,28 @@ Government consumption (`CGG`) up £1,250m a quarter, held for all 24 quarters. 
 
 | Year | Default: add-factors frozen, no fade | Add-factors off (free-running pair) | Fade imposed (`published_conventions=True`) |
 |---|--:|--:|--:|
-| 1 | 1.018 | 1.020 | 0.555 |
-| 2 | 1.031 | 1.034 | 0.435 |
-| 3 | 1.038 | 1.042 | 0.315 |
-| 4 | 1.042 | 1.047 | 0.195 |
-| 5 | 1.045 | 1.051 | 0.075 |
+| 1 | 1.018 | 1.020 | 0.450 |
+| 2 | 1.031 | 1.034 | 0.420 |
+| 3 | 1.038 | 1.042 | 0.290 |
+| 4 | 1.042 | 1.047 | 0.130 |
+| 5 | 1.045 | 1.051 | 0.040 |
 | 6 | 1.046 | 1.053 | 0.000 |
 
 The same three runs in £m of GDP a quarter:
 
 | Quarter | Default | Add-factors off | Fade imposed |
 |---|--:|--:|--:|
-| q1 | +1,266 | +1,267 | +750 |
-| q4 | +1,280 | +1,283 | +637 |
-| q12 | +1,300 | +1,305 | +337 |
-| q20 | +1,307 | +1,314 | +37 |
+| q1 | +1,266 | +1,267 | +562 |
+| q4 | +1,280 | +1,283 | +562 |
+| q12 | +1,300 | +1,305 | +362 |
+| q20 | +1,307 | +1,314 | +50 |
 | q24 | +1,307 | +1,317 | 0 |
 
 What each column shows:
 
 - **Default.** GDP rises by the shock plus a small second round. It does not fall back. The yearly increments shrink (0.012, 0.007, 0.004, 0.003, 0.001), so the path is flattening near 1.05. It is 1.046 at quarter 24 and still rising by 0.0001 a quarter.
 - **Add-factors off.** The largest gap from the default in any quarter is 0.007 per pound (1.053 against 1.046 at quarter 24, where this run is still rising by 0.0004 a quarter). The add-factors move the level at which the equations are evaluated: baseline GDP in this run is 1.3% below the anchored baseline in quarter 1 and 11.7% below in quarter 24. That changes a nonlinear response slightly. It does not pull the response towards zero.
-- **Fade imposed.** 0.60 in quarter 1, down 0.03 a quarter, zero from quarter 21. This column is `0.6 × (1 − (q − 1)/20) × shock` for quarter `q` by construction. It carries no information about the model.
+- **Fade imposed.** 0.45, 0.42, 0.29, 0.13 and 0.04 in years 1 to 5, and zero from quarter 21. This column is the OBR's value for the year times the shock, by construction. It carries no information about the model.
 
 ## What each mechanism contributes
 
@@ -94,8 +94,8 @@ What each column shows:
 
 - The only mechanism here that returns a sustained shock's effect to zero.
 - It is an add-factor on the GDP identity applied to the shocked run only, sized so that GDP lands on the convention's path.
-- It overrides the model's own response, 1.01 to 1.05, with 0.6 falling to zero. The difference between the first and third columns of the table is the size of that judgement: 0.46 per pound in year 1, 1.05 by year 6.
-- Consumption in the faded run is a by-product of the override (+9m in quarter 1, −6m by quarter 24) and should not be read as a result.
+- It overrides the model's own response, 1.01 to 1.05, with 0.45 falling to zero. The difference between the first and third columns of the table is the size of that judgement: 0.57 per pound in year 1, 1.05 by year 6.
+- Consumption in the faded run is a by-product of the override (+7m in quarter 1, −8m by quarter 24) and should not be read as a result.
 
 ### Equation dynamics
 
@@ -163,5 +163,5 @@ uv run python scripts/convergence_decomposition.py --leg cgg_fade
 
 - Each run takes about two to four minutes on a laptop (measured 21 Nov 2026).
 - `.github/workflows/demo.yml` has a `convergence-decomposition` job (manual dispatch). It takes about 32 minutes on Actions.
-- Checked on 22 Nov 2026: Actions run 44964245934 at `81ef70d` (Linux, Python 3.14) gave the same values as the committed file, made on macOS with Python 3.13. All 1,628 numeric fields are equal at the stored precision; only the commit, machine, Python version and run time differ.
+- Checked on 22 Nov 2026: Actions run 44964245934 at `81ef70d` (Linux, Python 3.14) gave the same values as the file committed then, made on macOS with Python 3.13. All 1,628 numeric fields are equal at the stored precision; only the commit, machine, Python version and run time differ.
 - No chart: this repository has no committed-chart convention for docs, so the tables are the record.

@@ -7,6 +7,57 @@ icon: material/scale-balance
 Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first.
 
+## 24 December 2026 (OBR multipliers)
+
+### The OBR's November 2023 multipliers replace the July 2015 set
+
+- **Evidence.** The article "[Dynamic scoring of policy measures in OBR
+  forecasts](https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/)"
+  (staff of the OBR, 9 November 2023) was read. Its table "OBR fiscal
+  multipliers" gives the ones the OBR says it currently uses:
+
+  | Row | Year 0 | 1 | 2 | 3 | 4 | 5 |
+  |---|--:|--:|--:|--:|--:|--:|
+  | Public investment | 1.00 | 0.83 | 0.43 | 0.23 | 0.07 | 0 |
+  | Public services | 0.45 | 0.42 | 0.29 | 0.13 | 0.04 | 0 |
+  | Welfare | 0.60 | 0.57 | 0.43 | 0.23 | 0.07 | 0 |
+  | Tax | 0.33 | 0.30 | 0.23 | 0.14 | 0.05 | 0 |
+
+- **Decision 1: the convention.** `published_conventions=True` imposes these
+  values. It is still off by default. The July 2015 values (0.6 current
+  spending, 1.0 capital, 0.6 welfare, 0.35 VAT, 0.3 income tax and NICs, with
+  a straight-line fade over 20 quarters) stay available as
+  `published_conventions="2015-07"`.
+- **Decision 2: the benchmark.** `gov_consumption_multiplier_y1` in
+  `results/evaluation.json` is measured against 0.45, not 0.6. We made this
+  change after seeing our result, 1.018. The row failed before and fails now,
+  by more. The 10% tolerance does not change. `income_tax_multiplier_y1` keeps
+  its value, 0.3, but its source moves from July 2015 to the 2023 article,
+  whose text gives 0.3 for income tax in the year a change is announced. The
+  table's single tax row is 0.33 in year 0; the row fails on both.
+- **Our choices, not the OBR's.**
+  - *Rows.* Government consumption uses public services, and the investment
+    levers use public investment. VAT, income tax and NICs share the one tax
+    row, for reference only: no tax lever is ever overridden.
+  - *Within a year.* Each value is held for four quarters. Every yearly
+    average is then the published number. Interpolating would be smoother, but
+    the averages would no longer be the OBR's.
+  - *Year 0.* The first four shocked quarters. The article does not define
+    year 0; its text calls public investment's 1.00 a "first-year multiplier".
+- **What changed.** Only the opt-in convention, the benchmark, and text that
+  quotes the OBR's figure. No default result changes.
+
+  | Figure | Before | After |
+  |---|--:|--:|
+  | `CGG` +£1,250m with the convention: GDP at q1 / q4 / q12, £m | +750 / +637 / +337 | +562 / +562 / +362 |
+  | The same, per pound, first year | 0.555 | 0.450 |
+  | The same, per pound, 12 quarters | 0.435 | 0.387 |
+  | Benchmark of `gov_consumption_multiplier_y1` | 0.6 | 0.45 |
+  | Share of that gap closed when imports respond | about a quarter | about a fifth |
+  | `df.attrs["obr_published_impact_multiplier"]`: current spending / VAT / income tax and NICs | 0.6 / 0.35 / 0.3 | 0.45 / 0.33 / 0.33 |
+
+- **This replaces** decision 1 of 22 November 2026, below.
+
 ## 26 November 2026 (borrowing accounts)
 
 ### Local authority lines, grants abroad and public investment move the right borrowing aggregate
@@ -131,6 +182,8 @@ Three items left open by the 21 November round. No default and no published
 figure changes.
 
 ### 1. `published_conventions` stays on the July 2015 multipliers (G11)
+
+*Replaced on 24 December 2026, above.*
 
 - **The question.** `obr_macro/published_conventions.py` imposes 0.6 for
   current spending, from the OBR's July 2015 EFO Box 3.2. The review

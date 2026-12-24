@@ -42,7 +42,7 @@ PolicyEngine's open Python replication of the macroeconomic model that the Offic
 
     - :material-target-variant: **The baseline matches the OBR's forecast by construction.** Add-factors (adjustments added to each equation so it reproduces the OBR's path) are computed as forecast minus model. A close fit proves the anchoring works, not that the model forecasts well.
     - :material-trending-down: **Without the add-factors the model drifts.** GDP is 4.24% off the October 2026 EFO path on average. That gap belongs to this emulator, not to the OBR: in the OBR's model GDP is an input, so it cannot miss it.
-    - :material-calculator-variant: **Several channels are accounting, not behaviour.** The government-consumption multiplier is about 1.0 against the OBR's 0.6. Government investment does not reach GDP under the default set-up. Prices, unemployment and debt interest respond only with a labelled overlay.
+    - :material-calculator-variant: **Several channels are accounting, not behaviour.** The government-consumption multiplier is about 1.0 against the OBR's 0.45. Government investment does not reach GDP under the default set-up. Prices, unemployment and debt interest respond only with a labelled overlay.
     - :material-chart-bell-curve: **Every result is a point estimate.** There are no uncertainty bands.
 
     [:material-alert-octagon: The full list, channel by channel](limitations.md)

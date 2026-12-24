@@ -245,9 +245,9 @@ def test_government_consumption_multiplier_is_one_plus_the_income_channel(respon
     fixed deflator, wages are exogenous, so profits take the extra nominal
     income and a small part reaches household income and consumption: the
     multiplier is 1.013 on impact and drifts up (measured 6 Nov 2026,
-    2026Q1-2027Q4: mean 102.7% of the shock). The OBR's published impact
-    multiplier for day-to-day spending and welfare is 0.6, tapering over
-    five years (July 2015 EFO, Box 3.2).
+    2026Q1-2027Q4: mean 102.7% of the shock). The OBR's published
+    multiplier for public services is 0.45 in year 0, tapering to zero by
+    year 5 (November 2023 table).
 
     This is the largest published-vs-modelled gap of any lever in the model.
     It is pinned rather than skipped: if a real second round is ever wired up

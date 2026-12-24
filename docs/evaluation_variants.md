@@ -16,19 +16,19 @@ Five rows of `results/evaluation.json` have a benchmark, and the default run fai
 |---|--:|--:|---|
 | Bank Rate +1pp for a year: peak real GDP, % | −0.0575 | −0.35 to −0.2 | Bank Rate reaches GDP only through household interest and consumption: investment, house prices, gilt yields and the volume of trade do not respond. |
 | Bank Rate +1pp for a year: peak annual CPI inflation, percentage points | 0 | −0.4 to −0.2 | No option can move it: the CPI equation (l.314) is commented out in the published listing, and no equation takes the output gap (l.743) to prices. |
-| Government consumption: real GDP per real pound, first four quarters | 1.0184 | 0.6 | Spending enters the GDP identity one for one, total imports have no equation, and nothing (interest rates, sterling or real wages) crowds it out. |
+| Government consumption: real GDP per real pound, first four quarters | 1.0184 | 0.45 | Spending enters the GDP identity one for one, total imports have no equation, and nothing (interest rates, sterling or real wages) crowds it out. |
 | Government consumption: real GDP per real pound, 12 quarters | 1.029 | 0.6 to 1 | Same causes; letting imports respond is enough to bring the value inside the range, because the range reaches 1. |
 | Income tax: current-price GDP lost per pound raised, first four quarters | 0.1575 | 0.3 | Consumption follows income slowly (short-run elasticity 0.10, l.4), and investment and the wage bill do not respond to the fall in demand. |
 <!-- /table:summary -->
 
 - **No option brings all five rows to their benchmarks.** Leaving out the imposed convention, only the 12-quarter spending multiplier ever lands in its range. No option moves inflation at all.
-- **Letting imports respond is the only modelled channel that lowers the spending multiplier much.** It closes about a quarter of the first-year gap to 0.6. It also makes the Bank Rate and income tax effects smaller, which moves both further from their benchmarks.
+- **Letting imports respond is the only modelled channel that lowers the spending multiplier much.** It closes about a fifth of the first-year gap to 0.45. It also makes the Bank Rate and income tax effects smaller, which moves both further from their benchmarks.
 - **Moving the mortgage rate with Bank Rate is the largest step on the Bank Rate row.** The GDP peak goes from −0.06% to −0.15%, still short of −0.2%.
-- **`published_conventions` gives 0.555 because it imposes the OBR's 0.6**, fading in a straight line to zero over five years from the first quarter. 0.555 is the average of 0.60, 0.57, 0.54 and 0.51. The straight line is our choice. It says nothing about the model.
+- **`published_conventions` gives 0.45 because it imposes the OBR's 0.45.** It holds the published year-0 value through the first four quarters, so it lands on the benchmark by construction. It says nothing about the model.
 
 ## How to read the tables
 
-- **Source.** `results/evaluation_variants.json`, written by `scripts/evaluation_variants.py`. The solves ran on GitHub Actions (run 51578989074, 24 December 2026), one job for each instrument.
+- **Source.** `results/evaluation_variants.json`, written by `scripts/evaluation_variants.py`. The solves ran on GitHub Actions (run 51595412609, 24 December 2026), one job for each instrument.
 - **Experiments.** The same as the evaluation rows: Bank Rate +1 point for four quarters, government consumption +£1,250m a quarter, and income tax +£1,725m a quarter, from 2025Q1 on the October 2026 Economic and fiscal outlook (EFO).
 - **"Closer" and "further"** compare the distance to the benchmark with the default run's distance. They are not a verdict.
 - **"Not usable"** means that no quarter of the run converged, so the value is a difference between two unfinished solves. All of these runs have the nominal-GDP pin off, a known property of the published closure ([nominal-GDP pin](nominal_gdp_pin.md)).
@@ -108,7 +108,7 @@ So the zero is a missing channel, not an estimate that Bank Rate has no effect o
 ## Government consumption, first year
 
 <!-- table:gov_consumption_multiplier_y1 -->
-Benchmark: 0.6.
+Benchmark: 0.45.
 
 | Run | Value | Against the benchmark |
 |---|--:|---|
@@ -116,7 +116,7 @@ Benchmark: 0.6.
 | Imports respond | 0.9112 | Closer |
 | Employment responds | 1.0168 | Closer |
 | Debt interest responds | 1.0184 | No change |
-| OBR published conventions | 0.555 | Imposed, not a model result |
+| OBR published conventions | 0.45 | Imposed, not a model result |
 | Investment closure | 1 | Closer |
 | Nominal-GDP pin off | 1 | Not usable: no convergence |
 | Cash legs switched | 1.0201 | Further |
@@ -124,23 +124,23 @@ Benchmark: 0.6.
 | Imports respond + Cash legs switched | 0.9124 | Closer |
 | Employment responds + Cash legs switched | 1.0185 | Further |
 | Debt interest responds + Cash legs switched | 1.0201 | Further |
-| OBR published conventions + Nominal-GDP pin off | 0.555 | Not usable: no convergence |
-| OBR published conventions + Cash legs switched | 0.555 | Imposed, not a model result |
+| OBR published conventions + Nominal-GDP pin off | 0.45 | Not usable: no convergence |
+| OBR published conventions + Cash legs switched | 0.45 | Imposed, not a model result |
 | Investment closure + Cash legs switched | 0.9993 | Closer |
 | Nominal-GDP pin off + Cash legs switched | 1.0172 | Not usable: no convergence |
 | Imports respond + Employment responds + Cash legs switched | 0.9042 | Closer |
-| OBR published conventions + Nominal-GDP pin off + Cash legs switched | 0.555 | Not usable: no convergence |
+| OBR published conventions + Nominal-GDP pin off + Cash legs switched | 0.45 | Not usable: no convergence |
 <!-- /table:gov_consumption_multiplier_y1 -->
 
 **What is missing.**
 
 - **The first pound is accounting.** Spending is part of the GDP identity, so GDP rises by the shock itself. Consumption adds about 0.02.
-- **Imports.** Total imports `M` have no equation. With the overlay, imports take about a tenth of the shock, which closes about a quarter of the gap to 0.6. Just under a tenth of the gap (8%) closes on the listing's own equations. The rest of the quarter rests on the assumed goods elasticity of 1 (`results/demand_overlays.json`, which also has a run with that elasticity at 0).
-- **Everything that crowds spending out.** The OBR says its multipliers fade because of "changes in monetary policy, the exchange rate" and real wages ([November 2023 article](https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/)). None of these responds to spending here. No option adds them, so about three-quarters of the gap to 0.6 stays.
+- **Imports.** Total imports `M` have no equation. With the overlay, imports take about a tenth of the shock, which closes about a fifth of the gap to 0.45. Of the gap, 6% closes on the listing's own equations. The rest of that fifth rests on the assumed goods elasticity of 1 (`results/demand_overlays.json`, which also has a run with that elasticity at 0).
+- **Everything that crowds spending out.** The OBR says its multipliers fade because of "changes in monetary policy, the exchange rate" and real wages ([November 2023 article](https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/)). None of these responds to spending here. No option adds them, so about four-fifths of the gap to 0.45 stays.
 
-The value with `published_conventions` is below 0.6 because the fade starts in the first quarter ([medium-term convergence](medium_term_convergence.md)).
+The `published_conventions` value equals the benchmark because both are the OBR's year-0 figure ([medium-term convergence](medium_term_convergence.md)).
 
-The benchmark is the OBR's July 2015 value; its November 2023 table gives lower figures for public services, 0.45 in year 0 and 0.42 in year 1, and 0.33 and 0.30 for tax.
+The benchmark is the public services figure for year 0 in the OBR's November 2023 table; year 1 is 0.42. We match year 0 to the first four quarters because the shock starts in the first of them. The article does not define year 0. Until 24 December 2026 the benchmark was the July 2015 figure, 0.6. We changed it after seeing the result; the row fails on both.
 
 ## Government consumption, 12 quarters
 
@@ -153,7 +153,7 @@ Benchmark: 0.6 to 1.
 | Imports respond | 0.9138 | Inside the range |
 | Employment responds | 1.0314 | Further |
 | Debt interest responds | 1.029 | No change |
-| OBR published conventions | 0.435 | Imposed, not a model result |
+| OBR published conventions | 0.3867 | Imposed, not a model result |
 | Investment closure | 1 | Inside the range |
 | Nominal-GDP pin off | 1.001 | Not usable: no convergence |
 | Cash legs switched | 1.0332 | Further |
@@ -161,12 +161,12 @@ Benchmark: 0.6 to 1.
 | Imports respond + Cash legs switched | 0.9168 | Inside the range |
 | Employment responds + Cash legs switched | 1.0361 | Further |
 | Debt interest responds + Cash legs switched | 1.0332 | Further |
-| OBR published conventions + Nominal-GDP pin off | 0.435 | Not usable: no convergence |
-| OBR published conventions + Cash legs switched | 0.435 | Imposed, not a model result |
+| OBR published conventions + Nominal-GDP pin off | 0.3867 | Not usable: no convergence |
+| OBR published conventions + Cash legs switched | 0.3867 | Imposed, not a model result |
 | Investment closure + Cash legs switched | 0.9988 | Inside the range |
 | Nominal-GDP pin off + Cash legs switched | 1.0771 | Not usable: no convergence |
 | Imports respond + Employment responds + Cash legs switched | 0.9076 | Inside the range |
-| OBR published conventions + Nominal-GDP pin off + Cash legs switched | 0.435 | Not usable: no convergence |
+| OBR published conventions + Nominal-GDP pin off + Cash legs switched | 0.3867 | Not usable: no convergence |
 <!-- /table:gov_consumption_multiplier_vs_ramey -->
 
 - The default misses the top of the range by about 0.03, which is the consumption second round.
@@ -190,6 +190,8 @@ Benchmark: 0.3.
 | Nominal-GDP pin off | 0.0845 | Not usable: no convergence |
 | Imports respond + Employment responds | 0.1202 | Further |
 <!-- /table:income_tax_multiplier_y1 -->
+
+The benchmark is the November 2023 article's figure for income tax: "income tax changes have a multiplier of 0.3 in the year they are announced". The article's table has a single row for all tax, 0.33 in year 0. Against 0.33 the gap would be wider, and the row fails on both. The source moved from July 2015 to this article on 24 December 2026, with the value unchanged.
 
 **What is missing.**
 

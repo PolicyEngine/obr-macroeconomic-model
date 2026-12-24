@@ -33,7 +33,7 @@ ROLES = {
 BENCHMARKS = {
     "bank_rate_100bp_gdp_peak": (None, -0.35, -0.2),
     "bank_rate_100bp_inflation_peak": (None, -0.4, -0.2),
-    "gov_consumption_multiplier_y1": (0.6, None, None),
+    "gov_consumption_multiplier_y1": (0.45, None, None),
     "gov_consumption_multiplier_vs_ramey": (None, 0.6, 1.0),
     "income_tax_multiplier_y1": (0.3, None, None),
 }

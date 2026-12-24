@@ -44,17 +44,6 @@ BOE = dict(
         "1999/the-transmission-mechanism-of-monetary-policy.pdf"
     ),
 )
-OBR = dict(
-    source=(
-        "Office for Budget Responsibility, Economic and fiscal outlook, "
-        "July 2015 (Cm 9088)"
-    ),
-    locator="Box 3.2, p. 39",
-    url=(
-        "https://assets.publishing.service.gov.uk/media/"
-        "5a817be1ed915d74e6232833/July_2015_EFO.pdf"
-    ),
-)
 RAMEY = dict(
     source=(
         "Ramey, V. A. (2019), Ten Years after the Financial Crisis: What Have "
@@ -64,12 +53,17 @@ RAMEY = dict(
     locator="Abstract, p. 89",
     url="https://www.aeaweb.org/articles?id=10.1257/jep.33.2.89",
 )
-# The OBR's newer table. Not the benchmark (docs/decisions.md, 22 November 2026,
-# keeps the July 2015 set), but quoted in the notes: no verdict depends on it.
-OBR_2023 = (
-    "OBR, Dynamic scoring of policy measures in OBR forecasts, November 2023, "
-    "table 'OBR fiscal multipliers', "
-    "https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/"
+# The multipliers the OBR says it currently uses. Until 24 December 2026 both
+# OBR rows cited July 2015: 0.6 for spending, 0.3 for income tax
+# (docs/decisions.md).
+OBR_2023 = dict(
+    source=(
+        "Office for Budget Responsibility, Dynamic scoring of policy measures in "
+        "OBR forecasts, 9 November 2023"
+    ),
+    url=(
+        "https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/"
+    ),
 )
 # Quoted in the costing row's note only: the registry gives that row no benchmark.
 HMRC_BN = 6.9
@@ -249,19 +243,25 @@ def build():
             "real GDP per real pound, first-year total",
             _benchmark(
                 "point",
-                "0.6 per cent in the case of cuts to day to day public services",
-                value=0.6,
-                **OBR,
+                "Public services 0.45 0.42 0.29 0.13 0.04",
+                value=0.45,
+                locator="Table 'OBR fiscal multipliers', Public services, year 0",
+                **OBR_2023,
             ),
             DEMO,
             demo_test,
-            "The shock is a real one (+£1.25bn a quarter, chained volumes), so it "
-            "is set against the 0.6 the OBR applies to real spending. The OBR's "
-            "newer table gives 0.45 for public services in year 0 and 0.42 in "
-            f"year 1 ({OBR_2023}), further from this value. Spending enters the GDP "
-            "identity directly and imports do not respond, so about 1 is "
-            "accounting, not behaviour. The opt-in published_conventions run "
-            "imposes 0.6 and is not used here.",
+            "The benchmark is year 0 of the OBR's table. The shock starts in the "
+            "first of these four quarters, so year 0 is our match for them. The "
+            "article does not define year 0, though its text calls public "
+            "investment's year-0 value a first-year multiplier. Year 1 is 0.42. "
+            "The table does not say if the spending is real or cash; the shock "
+            "here is real (+£1.25bn a quarter, chained volumes). Until 24 "
+            "December 2026 the benchmark was the July 2015 figure, 0.6, and was "
+            "changed after this value was known; the row fails on both. Spending "
+            "enters the GDP identity directly and imports do not respond, so "
+            "about 1 is accounting, not behaviour. The opt-in "
+            "published_conventions run imposes the OBR's 0.45 "
+            "and is not used here.",
         ),
         _check(
             "gov_consumption_multiplier_vs_ramey",
@@ -292,9 +292,11 @@ def build():
             "current-price GDP lost per pound raised, first-year total",
             _benchmark(
                 "point",
-                "0.3 per cent for income tax and NICs increases",
+                "income tax changes have a multiplier of 0.3 in the year they are "
+                "announced",
                 value=0.3,
-                **OBR,
+                locator="Text above the table 'OBR fiscal multipliers'",
+                **OBR_2023,
             ),
             DEMO,
             "tests/test_tax_scenarios.py::"
@@ -302,9 +304,13 @@ def build():
             "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and "
             "revenue are both in current prices and prices do not move, which "
             "equals the real GDP change in per cent for a tax rise of 1% of GDP, "
-            "the OBR's basis. The OBR's newer table gives 0.33 for tax in "
-            f"year 0 and 0.30 in year 1 ({OBR_2023}). The profile also differs: the OBR's fades to zero over five "
-            "years, and this one keeps rising through quarter 12.",
+            "the OBR's basis. The 0.3 is the article's figure for income tax. "
+            "Its table has a single row for all tax, 0.33 in year 0; against "
+            "0.33 the gap would be wider, and the row fails on both. The source "
+            "moved from the OBR's July 2015 outlook to this article on 24 "
+            "December 2026, with the value unchanged. The profile also differs: "
+            "the OBR's fades to zero over five years, and this one keeps "
+            "rising through quarter 12.",
         ),
         _check(
             "basic_rate_1p_costing",

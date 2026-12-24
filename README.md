@@ -11,7 +11,7 @@ It is a research and teaching tool. It is not the OBR's forecast, and it does no
 - **The baseline matches the OBR's forecast by construction.** Add-factors are computed as forecast minus model and added back. GDP then tracks the October 2026 Economic and Fiscal Outlook (EFO) to 0.24% (2025Q1 to 2027Q4). That shows the anchoring works, not that the model forecasts well.
 - **Without the add-factors the model drifts.** On the same path, the free-running GDP error is 4.24%. That gap belongs to this emulator, not to the OBR: in the OBR's model GDP is an input, so their model cannot miss it.
 - **Several channels are accounting, not behaviour.**
-  - The government-consumption multiplier is about 1.0, against the OBR's published 0.6.
+  - The government-consumption multiplier is about 1.0, against the OBR's published 0.45 for public services in the first year.
   - Government investment does not reach GDP under the default closure.
   - Prices, unemployment and debt interest do not respond unless you switch on a labelled overlay.
 - **Every result is a point estimate.** There are no uncertainty bands.
