@@ -151,7 +151,6 @@ KNOWN_NONFINITE_EQUATIONS = frozenset(
         "PMSREL",
         "POP16",
         "PRMIP",
-        "PSAVEI",
         "PSFL",
         "PSGI",
         "PSND",

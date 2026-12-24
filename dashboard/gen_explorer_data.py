@@ -239,7 +239,7 @@ NOTE = (
     "OBR's published forecast. Under the demand closure the shock "
     "lands directly in the GDP identity and the behavioural second round is largely "
     "inactive, so the impact multiplier is ~1 by construction (the OBR's own published "
-    "impact multiplier for current spending is 0.6 in real terms, EFO July 2015 Box 3.2). "
+    "first-year multiplier for public services is 0.45, November 2023). "
     "Under this closure business investment is a residual, so its change in the "
     "spending and export scenarios is a price artefact, not a response of firms. "
     "Corporation-tax scenarios are not part of this explorer: they need the investment "

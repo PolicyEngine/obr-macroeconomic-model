@@ -130,19 +130,20 @@ def test_demand_closure_results_carry_passthrough_warning(spending_reforms):
     # The warning must name the published benchmark it FAILS, not a benchmark
     # it happens to match. (It previously claimed the impact quarter matched
     # "the OBR's ~1.0 multiplier for government consumption"; 1.0 is the OBR's
-    # CAPITAL-spending multiplier — its current-spending one is 0.6.)
-    assert df.attrs["obr_published_impact_multiplier"]["current_spending"] == 0.6
+    # public-investment multiplier — its public-services one is 0.45 in year
+    # 0 of the November 2023 table.)
+    assert df.attrs["obr_published_impact_multiplier"]["current_spending"] == 0.45
     # Only multipliers with a source in published_conventions.py may be quoted
     # as the OBR's. The unsourced 0.2 corporation-tax entry was dropped (#54).
     assert "corporation_tax" not in df.attrs["obr_published_impact_multiplier"]
-    assert "0.6" in df.attrs["multiplier_warning"]
+    assert "0.45" in df.attrs["multiplier_warning"]
 
 
 def test_government_consumption_multiplier_gap_vs_obr_is_pinned(spending_reforms):
     """THE model's most important weakness, measured rather than described.
 
-    The OBR's published impact multiplier for CURRENT spending is 0.6, decaying
-    to zero as the output gap closes. This model returns a flat accounting
+    The OBR's published multiplier for public services is 0.45 in year 0,
+    fading to zero by year 5 (November 2023 table). This model returns a flat accounting
     passthrough. Both facts are pinned here so neither can drift unnoticed: if
     a genuine behavioural channel is ever activated the multiplier will leave
     the passthrough band and this test will fail, which is the signal to
@@ -186,7 +187,9 @@ def test_government_consumption_multiplier_gap_vs_obr_is_pinned(spending_reforms
         "current_spending"
     ]
     overstatement = mult[0] / obr_current_spending
-    assert 1.6 < overstatement < 1.75, (
+    # The band is assertion 1's 1.00 to 1.03 divided by 0.45. (It was 1.6 to
+    # 1.75 against the July 2015 figure of 0.6; the model did not move.)
+    assert 2.2 < overstatement < 2.3, (
         f"impact multiplier is {overstatement:.2f}x the OBR's published "
         f"current-spending multiplier of {obr_current_spending}"
     )

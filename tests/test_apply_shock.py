@@ -964,11 +964,11 @@ def test_result_quotes_the_published_multipliers_from_the_table(monkeypatch):
     )
     quoted = df.attrs["obr_published_impact_multiplier"]
     assert quoted == {
-        "current_spending": 0.6,
+        "current_spending": 0.45,
         "capital_spending": 1.0,
         "welfare": 0.6,
-        "vat": 0.35,
-        "personal_tax_and_nics": 0.3,
+        "vat": 0.33,
+        "personal_tax_and_nics": 0.33,
     }
     table = {key: row.impact for key, row in PUBLISHED_MULTIPLIERS.items()}
     table["personal_tax_and_nics"] = table.pop("income_tax_and_nics")
@@ -977,4 +977,4 @@ def test_result_quotes_the_published_multipliers_from_the_table(monkeypatch):
     assert not any("corporation" in key for key in quoted)
     # A fresh dict per result: editing one result's attrs leaves the next alone.
     quoted["vat"] = 99.0
-    assert reform_analysis.published_impact_multipliers()["vat"] == 0.35
+    assert reform_analysis.published_impact_multipliers()["vat"] == 0.33

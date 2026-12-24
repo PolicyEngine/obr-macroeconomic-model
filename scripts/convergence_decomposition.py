@@ -12,7 +12,7 @@ quarters after it are both visible:
 * ``cgg_free``       -- the same shock with the add-factors off in both runs
   (a free-running pair), to measure what the add-factors do to the DELTA.
 * ``cgg_fade``       -- the same shock with ``published_conventions=True``:
-  the OBR's 0.6 impact multiplier and five-year taper, imposed.
+  the OBR's public services multipliers (0.45 in year 0, zero by year 5), imposed.
 * ``cgg_temporary``  -- the default run with the shock ending after 4
   quarters, to show what the equations do once a shock is withdrawn.
 * ``tax_default`` / ``tax_free`` -- a household tax rise of GBP 1,616m a
