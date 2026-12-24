@@ -1,0 +1,405 @@
+"""Write ``results/evaluation.json``: this model's rows of the evaluation page.
+
+The PolicyEngine Macro site fixes, for every check, its id, role and pass rule
+(``evaluation/registry.json`` in PolicyEngine/macro). This script supplies the
+values and the benchmarks. It works out no verdicts: the site does that.
+
+    uv run python scripts/build_evaluation.py           # write the file
+    uv run python scripts/build_evaluation.py --check   # fail if it is stale
+
+It runs no solve. Every value is computed from a file already in ``results/``:
+
+* ``demo_shocks.json`` -- the shock responses and the size of the costing;
+* ``site_figures.json`` -- the anchored baseline against the EFO;
+* ``calibration_scorecard.json`` -- the free-running emulator against the EFO.
+
+Benchmarks were opened on the date in ``opened``. A response is negative when
+the shock lowers the variable, so the Bank of England's falls are entered as
+negative ranges.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RESULTS = ROOT / "results"
+OUT = RESULTS / "evaluation.json"
+OPENED = "2026-12-24"
+
+DEMO = "results/demo_shocks.json"
+SITE = "results/site_figures.json"
+SCORECARD = "results/calibration_scorecard.json"
+
+BOE = dict(
+    source=(
+        "Bank of England, The transmission mechanism of monetary policy, "
+        "Quarterly Bulletin, May 1999"
+    ),
+    url=(
+        "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/"
+        "1999/the-transmission-mechanism-of-monetary-policy.pdf"
+    ),
+)
+OBR = dict(
+    source=(
+        "Office for Budget Responsibility, Economic and fiscal outlook, "
+        "July 2015 (Cm 9088)"
+    ),
+    locator="Box 3.2, p. 39",
+    url=(
+        "https://assets.publishing.service.gov.uk/media/"
+        "5a817be1ed915d74e6232833/July_2015_EFO.pdf"
+    ),
+)
+RAMEY = dict(
+    source=(
+        "Ramey, V. A. (2019), Ten Years after the Financial Crisis: What Have "
+        "We Learned from the Renaissance in Fiscal Research?, Journal of "
+        "Economic Perspectives 33(2), 89-114"
+    ),
+    locator="Abstract, p. 89",
+    url="https://www.aeaweb.org/articles?id=10.1257/jep.33.2.89",
+)
+# The OBR's newer table. Not the benchmark (docs/decisions.md, 22 November 2026,
+# keeps the July 2015 set), but quoted in the notes: no verdict depends on it.
+OBR_2023 = (
+    "OBR, Dynamic scoring of policy measures in OBR forecasts, November 2023, "
+    "table 'OBR fiscal multipliers', "
+    "https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/"
+)
+# Quoted in the costing row's note only: the registry gives that row no benchmark.
+HMRC_BN = 6.9
+HMRC = (
+    "HM Revenue & Customs, Direct effects of illustrative tax changes, June 2025, "
+    "section 5, Income Tax rates, basic rate row, 2026 to 2027 column, "
+    "https://www.gov.uk/government/statistics/"
+    "direct-effects-of-illustrative-tax-changes/"
+    "direct-effects-of-illustrative-tax-changes-bulletin-january-2025"
+)
+
+
+def _load(name):
+    return json.loads((RESULTS / name).read_text())
+
+
+def _r(x, places=4):
+    # "+ 0.0" turns a rounded -0.0 into 0.0
+    return round(float(x), places) + 0.0
+
+
+def _benchmark(kind, quote, value=None, low=None, high=None, **source):
+    return {
+        "kind": kind,
+        "value": value,
+        "low": low,
+        "high": high,
+        "source": source["source"],
+        "locator": source["locator"],
+        "url": source["url"],
+        "quote": quote,
+        "opened": OPENED,
+        "approx": False,
+    }
+
+
+NO_BENCHMARK = {
+    "kind": "none",
+    "value": None,
+    "low": None,
+    "high": None,
+    "source": None,
+    "locator": None,
+    "url": None,
+    "quote": None,
+    "opened": None,
+    "approx": False,
+}
+
+
+def peak(series):
+    """The entry largest in absolute size, with its sign."""
+    return max(series, key=abs)
+
+
+def bank_rate_gdp_peak(shock):
+    """Peak change in real GDP, % of baseline."""
+    pair = shock["pair"]
+    pct = [
+        100 * d / b
+        for d, b in zip(pair["deltas_m"]["GDPM"], pair["baseline_levels"]["GDPM"])
+    ]
+    return peak(pct)
+
+
+def bank_rate_inflation_peak(shock):
+    """Peak change in the annual CPI inflation rate, percentage points.
+
+    The file stores the change in the CPI index but not its baseline level.
+    An index that does not move in any quarter means no change in inflation;
+    anything else needs the level, so it stops here instead of guessing.
+    """
+    cpi = shock["pair"]["deltas_m"]["CPI"]
+    if any(cpi):
+        raise ValueError(
+            "CPI now responds to Bank Rate: store the baseline CPI level in "
+            "results/demo_shocks.json and compute the change in annual inflation"
+        )
+    return 0.0
+
+
+def spending_multiplier(shock, quarters):
+    """Cumulative real GDP per real pound of government consumption."""
+    if shock["shocked_quarters"] < quarters:
+        raise ValueError("the shock stops before the multiplier window ends")
+    return sum(shock["pair"]["deltas_m"]["GDPM"][:quarters]) / (
+        shock["shock"] * quarters
+    )
+
+
+def tax_multiplier(shock, quarters):
+    """Current-price GDP lost per pound of revenue raised, as a positive number."""
+    deltas = shock["pair"]["deltas_m"]
+    return -sum(deltas["GDPMPS"][:quarters]) / sum(deltas["PSCR"][:quarters])
+
+
+def _scorecard_error(scorecard, code):
+    row = next(
+        r for b in scorecard["blocks"] for r in b["rows"] if r["variable"] == code
+    )
+    if row["status"] != "computed" or row["metric"] != "lvl":
+        raise ValueError(f"{code} is not a computed level in the scorecard")
+    return row["error"]
+
+
+def _check(id_, role, value, unit, benchmark, path, test, note):
+    return {
+        "id": id_,
+        "role": role,
+        "value": _r(value),
+        "unit": unit,
+        "interval": None,
+        "benchmark": benchmark,
+        "evidence": {"path": path, "test": test},
+        "note": note,
+    }
+
+
+def build():
+    shocks = _load("demo_shocks.json")["shocks"]
+    anchored = _load("site_figures.json")["figures"]["anchored_horizon"]
+    scorecard = _load("calibration_scorecard.json")
+    rate, cgg = shocks["bank_rate"], shocks["cgg"]
+    costing_bn = shocks["household_costing"]["shock"] * 4 / 1000
+    costing_gap = 100 * (1 - costing_bn / HMRC_BN)
+    demo_test = "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
+    gate = "tests/test_model_invariants.py::"
+
+    checks = [
+        _check(
+            "bank_rate_100bp_gdp_peak",
+            "held_out",
+            bank_rate_gdp_peak(rate),
+            "% of baseline real GDP",
+            _benchmark(
+                "range",
+                "maximum fall of between 0.2% and 0.35% of GDP after around five quarters",
+                low=-0.35,
+                high=-0.2,
+                locator="p. 170 and Chart 1",
+                **BOE,
+            ),
+            DEMO,
+            demo_test,
+            "Same shock as the Bank's: +1pp held for one year, then back to "
+            "base. The peak here is in quarter 4. Bank Rate reaches GDP only "
+            "through household interest flows and consumption; investment, "
+            "sterling, house prices and gilt yields do not respond. The Bank's "
+            "simulation assumes a monetary policy rule (p. 170) and this one has "
+            "none. The opt-in "
+            "monetary_conditioning overlay is not used.",
+        ),
+        _check(
+            "bank_rate_100bp_inflation_peak",
+            "held_out",
+            bank_rate_inflation_peak(rate),
+            "percentage points, annual CPI inflation",
+            _benchmark(
+                "range",
+                "reduce inflation by around 0.2 percentage points to 0.4 percentage points",
+                low=-0.4,
+                high=-0.2,
+                locator="p. 162; path in Chart 2, p. 170",
+                **BOE,
+            ),
+            DEMO,
+            demo_test,
+            "Same run as the GDP row, over 12 quarters, so it covers the second "
+            "and third years where the Bank finds the peak. CPI is an input in "
+            "the published listing, so it cannot respond: the zero is a missing "
+            "channel, not an estimate of no effect.",
+        ),
+        _check(
+            "gov_consumption_multiplier_y1",
+            "held_out",
+            spending_multiplier(cgg, 4),
+            "real GDP per real pound, first-year total",
+            _benchmark(
+                "point",
+                "0.6 per cent in the case of cuts to day to day public services",
+                value=0.6,
+                **OBR,
+            ),
+            DEMO,
+            demo_test,
+            "The shock is a real one (+£1.25bn a quarter, chained volumes), so it "
+            "is set against the 0.6 the OBR applies to real spending. The OBR's "
+            "newer table gives 0.45 for public services in year 0 and 0.42 in "
+            f"year 1 ({OBR_2023}), further from this value. Spending enters the GDP "
+            "identity directly and imports do not respond, so about 1 is "
+            "accounting, not behaviour. The opt-in published_conventions run "
+            "imposes 0.6 and is not used here.",
+        ),
+        _check(
+            "gov_consumption_multiplier_vs_ramey",
+            "held_out",
+            spending_multiplier(cgg, 12),
+            "real GDP per real pound, cumulative over 12 quarters",
+            _benchmark(
+                "range",
+                "0.6 to 1 for spending multipliers",
+                low=0.6,
+                high=1.0,
+                **RAMEY,
+            ),
+            DEMO,
+            demo_test,
+            "Cumulative over the full 12-quarter run, the nearest match to the "
+            "average multipliers the paper surveys; the first-year figure is "
+            "above 1 too. Only the abstract was read. It prints this range "
+            "for average spending multipliers, but the match on "
+            "country, financing and monetary response was not checked. In this "
+            "run Bank Rate and taxes do not respond, and the spending is "
+            "borrowed.",
+        ),
+        _check(
+            "income_tax_multiplier_y1",
+            "held_out",
+            tax_multiplier(shocks["income_tax"], 4),
+            "current-price GDP lost per pound raised, first-year total",
+            _benchmark(
+                "point",
+                "0.3 per cent for income tax and NICs increases",
+                value=0.3,
+                **OBR,
+            ),
+            DEMO,
+            "tests/test_tax_scenarios.py::"
+            "test_income_tax_gdp_per_pound_raised_is_pinned",
+            "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and "
+            "revenue are both in current prices and prices do not move, which "
+            "equals the real GDP change in per cent for a tax rise of 1% of GDP, "
+            "the OBR's basis. The OBR's newer table gives 0.33 for tax in "
+            f"year 0 and 0.30 in year 1 ({OBR_2023}). The profile also differs: the OBR's fades to zero over five "
+            "years, and this one keeps rising through quarter 12.",
+        ),
+        _check(
+            "basic_rate_1p_costing",
+            "by_construction",
+            costing_bn,
+            "£bn a year, 2026-27",
+            NO_BENCHMARK,
+            DEMO,
+            gate + "test_basic_rate_costing_is_within_15pct_of_hmrc_reckoner",
+            "Not an output of this model. The figure is the PolicyEngine UK "
+            "microsimulation's static costing, which the emulator takes as given "
+            "as the size of a household-income shock. For comparison, HMRC gives "
+            f"£{HMRC_BN}bn for the same year ({HMRC}); this costing is "
+            f"{costing_gap:.1f}% lower. "
+            "HMRC's figure includes behavioural responses and this one does not. "
+            "Only 2026-27 is matched. In 2028-29 HMRC gives £8.2bn and the "
+            "costing, interpolated between its 2026 and 2030 values, is about "
+            "£6.9bn, so the gap is wider.",
+        ),
+        _check(
+            "anchored_baseline_gap_gdp",
+            "by_construction",
+            anchored["gdp_mape_pct_2025Q1_2027Q4"],
+            "% mean absolute gap, 2025Q1 to 2027Q4",
+            NO_BENCHMARK,
+            SITE,
+            gate + "test_anchored_reproduces_efo_published_aggregates",
+            "Against the October 2026 EFO. Add-factors hold the baseline on the "
+            "EFO path, so a small gap says nothing about accuracy.",
+        ),
+        _check(
+            "free_running_gap_gdp",
+            "regression_pin",
+            _scorecard_error(scorecard, "GDPM"),
+            "% mean absolute gap, 2025Q1 to 2027Q4",
+            NO_BENCHMARK,
+            SCORECARD,
+            gate + "test_raw_calibration_scorecard_does_not_regress",
+            "The emulator with add-factors off, against the October 2026 EFO. It "
+            "measures this emulator's closure and its unpublished inputs. It is "
+            "not an error in the OBR's forecast, and nothing here is compared "
+            "with outturn.",
+        ),
+        _check(
+            "free_running_gap_consumption",
+            "regression_pin",
+            _scorecard_error(scorecard, "CONS"),
+            "% mean absolute gap, 2025Q1 to 2027Q4",
+            NO_BENCHMARK,
+            SCORECARD,
+            gate + "test_raw_calibration_scorecard_does_not_regress",
+            "As for GDP. Consumption is the demand component the emulator solves "
+            "itself; exports, imports and total investment are held at the EFO's "
+            "values, so they show no gap.",
+        ),
+    ]
+    return {
+        "schema": 1,
+        "model_id": "obr-macro",
+        "generator": "scripts/build_evaluation.py",
+        "data_vintage": (
+            "OBR Economic and fiscal outlook, October 2026; "
+            "OBR model listing, October 2025"
+        ),
+        "checks": checks,
+    }
+
+
+def serialise(payload):
+    return json.dumps(payload, indent=1, ensure_ascii=False) + "\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="exit 1 if the committed file is not what this script writes",
+    )
+    args = parser.parse_args(argv)
+    text = serialise(build())
+    if args.check:
+        if not OUT.is_file() or OUT.read_text() != text:
+            print(
+                "results/evaluation.json is stale: run "
+                "`uv run python scripts/build_evaluation.py` and commit it",
+                file=sys.stderr,
+            )
+            return 1
+        print("results/evaluation.json is up to date")
+        return 0
+    OUT.write_text(text)
+    print(f"wrote {OUT.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

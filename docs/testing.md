@@ -37,7 +37,7 @@ uv run pytest -q --runslow tests/test_sign_conventions.py
 | Job | When | What it does |
 |---|---|---|
 | Lint & format | Every run | `ruff check` and `ruff format --check` on `obr_macro` and `tests`. |
-| Fast tests (hermetic) | Every run | `uv sync --locked --group chat`, then `uv run --group chat pytest -q`. No network, no solve. |
+| Fast tests (hermetic) | Every run | `uv sync --locked --group chat`, then `uv run --group chat pytest -q` and `scripts/build_evaluation.py --check`. No network, no solve. |
 | Wheel builds and ships its data assets | Every run | Builds the wheel, installs it in a clean environment outside the checkout, checks that every data file is in the installed package and that the listing parses to more than 300 equations. A hard gate. |
 | Structural invariants | Not on pull requests: pushes to `main`, nightly, weekly and manual runs | `pytest --runslow` on `test_model_invariants.py`, `test_stress.py`, `test_solver.py`, `test_nominal_gdp_pin.py` and `test_tax_scenarios.py`. A hard gate. Includes the HMRC ready-reckoner check on the basic-rate costing and the calibration-scorecard regression check. |
 | Committed outputs are fresh | Not on pull requests: pushes to `main`, nightly, weekly and manual runs | `pytest --runslow` on `test_forecast_docs.py`, `test_dashboard_fresh.py` and `test_demo_shocks_fresh.py`: reruns the forecast CLI, the dashboard generators and the demo battery's `run_reform` calls and compares them with the documented and committed figures. A hard gate. |
@@ -71,6 +71,8 @@ Each file in `results/` is written by one script in [`scripts/`](https://github.
 | `results/convergence_decomposition.json` | `scripts/convergence_decomposition.py` | `demo.yml` |
 | `results/demand_overlays.json` | `scripts/demand_overlays.py` | Locally |
 | `results/debt_interest_examples.json` | `scripts/debt_interest_examples.py` | Locally |
+| `results/calibration_scorecard.json` | `python -m obr_macro.calibration_score --out results/calibration_scorecard.json` | Locally |
+| `results/evaluation.json` | `scripts/build_evaluation.py` | Locally, in a second: it runs no solve and reads the files above |
 
 The dashboard data in `dashboard/public/data` (which the chat agent also reads) is written by three generators in `dashboard/`:
 
@@ -80,7 +82,7 @@ The dashboard data in `dashboard/public/data` (which the chat agent also reads) 
 | `explorer_data.json` | `uv run python dashboard/gen_explorer_data.py` | About four minutes (15 solves) |
 | `reform_grid.json` | `uv run python -m dashboard.gen_reform_grid` | About half a minute (10 solves) |
 
-Run any of them with `uv run python scripts/<name>.py`. Each file records the script that wrote it; all but `convergence_decomposition.json` also record the commit, machine and Python version. `scripts/unguarded_ibusx.py` prints the unguarded business-investment path quoted on [how it works](how-it-works.md#the-investment-closure); it writes no file. [Data and results](data.md) describes what each file contains.
+Run any of them with `uv run python scripts/<name>.py`. Each file records the script that wrote it; the shock and figure files, apart from `convergence_decomposition.json`, also record the commit, machine and Python version. `scripts/unguarded_ibusx.py` prints the unguarded business-investment path quoted on [how it works](how-it-works.md#the-investment-closure); it writes no file. [Data and results](data.md) describes what each file contains.
 
 ## :material-clipboard-check: What each test file checks { #what-each-test-file-checks }
 
@@ -134,6 +136,7 @@ Run any of them with `uv run python scripts/<name>.py`. Each file records the sc
 
 | File | Speed | What it checks |
 |---|---|---|
+| `test_evaluation.py` | Fast | `results/evaluation.json`, the rows for the evaluation page of the PolicyEngine Macro site: every registered check is present with its role, every benchmark has a source, and each value is recomputed from the committed results. |
 | `test_docs_numbers.py` | Fast | The figures quoted in `README.md`, `docs/demo.md`, `docs/examples.md` and `docs/limitations.md` equal the committed `results/*.json` at the quoted rounding; signs, one-for-one receipts and borrowing, and convergence in the committed demo battery. Reads files only. |
 | `test_efo_ground_truth.py` | Fast | The EFO loader against the publication itself: published identities hold, pinned spot values match, and the November 2025 and October 2026 vintages agree to revision size. |
 | `test_ons_pull.py` | Fast | Compound ONS series built from several CDIDs, including lags, with the network replaced by synthetic series. |

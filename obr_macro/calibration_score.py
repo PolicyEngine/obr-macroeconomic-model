@@ -18,16 +18,19 @@ Scores, over the horizon vs the EFO baseline:
   - rate/growth vars : mean absolute error in percentage points
 
     uv run python -m obr_macro.calibration_score
+    uv run python -m obr_macro.calibration_score --out results/calibration_scorecard.json
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
+
 import numpy as np
 
 from obr_macro.baseline import build
-from obr_macro.data import load_obr_data
+from obr_macro.data import input_fingerprint, load_obr_data
 from obr_macro.scoring import BAND_LEGEND, WORDS, band, var_error
 
 START, END = "2025Q1", "2027Q4"
@@ -193,6 +196,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="emit structured JSON")
     parser.add_argument(
+        "--out",
+        type=Path,
+        help="also write the structured JSON, with the fingerprint of the "
+        "input data it was solved from, to this file",
+    )
+    parser.add_argument(
         "--published-closure",
         action="store_true",
         help="score the published closure (l.688 live, PIF free) instead of "
@@ -200,6 +209,13 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     report = build_scorecard(nominal_gdp_pin=not args.published_closure)
+    if args.out:
+        payload = {
+            "source": "python -m obr_macro.calibration_score",
+            "inputs_sha256": input_fingerprint(),
+            **report,
+        }
+        args.out.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
     if args.json:
         print(json.dumps(report, indent=2))
         return

@@ -1,0 +1,245 @@
+{
+ "source": "python -m obr_macro.calibration_score",
+ "inputs_sha256": "49d44573d4bb4909fddbe413d9a109b5235883dd73ce9cb7eee71b3334835c70",
+ "model": "obr-macro",
+ "evaluation": "raw de-seeded model versus published OBR baseline",
+ "closure": "nominal GDP pinned (l.690)",
+ "period": {
+  "start": "2025Q1",
+  "end": "2027Q4"
+ },
+ "blocks": [
+  {
+   "block": "Demand (expenditure)",
+   "rows": [
+    {
+     "variable": "GDPM",
+     "label": "Real GDP",
+     "metric": "lvl",
+     "error": 4.240437101028172,
+     "band": "~",
+     "status": "computed",
+     "reading": "fair"
+    },
+    {
+     "variable": "CONS",
+     "label": "Consumption",
+     "metric": "lvl",
+     "error": 7.233197493442733,
+     "band": "~",
+     "status": "computed",
+     "reading": "fair"
+    },
+    {
+     "variable": "IF",
+     "label": "Total investment",
+     "metric": "lvl",
+     "error": 0.0,
+     "band": null,
+     "status": "passthrough (exogenous — held at OBR value)",
+     "reading": "passthrough (exogenous — held at OBR value)"
+    },
+    {
+     "variable": "IBUS",
+     "label": "Business investment",
+     "metric": "lvl",
+     "error": 7.337710555911113,
+     "band": "~",
+     "status": "computed",
+     "reading": "fair"
+    },
+    {
+     "variable": "X",
+     "label": "Exports",
+     "metric": "lvl",
+     "error": 0.0,
+     "band": null,
+     "status": "passthrough (exogenous — held at OBR value)",
+     "reading": "passthrough (exogenous — held at OBR value)"
+    },
+    {
+     "variable": "M",
+     "label": "Imports",
+     "metric": "lvl",
+     "error": 0.0,
+     "band": null,
+     "status": "passthrough (exogenous — held at OBR value)",
+     "reading": "passthrough (exogenous — held at OBR value)"
+    }
+   ]
+  },
+  {
+   "block": "Labour market",
+   "rows": [
+    {
+     "variable": "ETLFS",
+     "label": "Employment",
+     "metric": "lvl",
+     "error": 4.687395292143606e-08,
+     "band": "OK",
+     "status": "computed",
+     "reading": "good"
+    },
+    {
+     "variable": "EEES",
+     "label": "Employees",
+     "metric": "lvl",
+     "error": 0.0,
+     "band": null,
+     "status": "passthrough (exogenous — held at OBR value)",
+     "reading": "passthrough (exogenous — held at OBR value)"
+    },
+    {
+     "variable": "LFSUR",
+     "label": "Unemployment rate",
+     "metric": "pp",
+     "error": 0.6209520946504278,
+     "band": "~",
+     "status": "computed",
+     "reading": "fair"
+    },
+    {
+     "variable": "AWEI",
+     "label": "Average earnings",
+     "metric": "lvl",
+     "error": 0.0,
+     "band": null,
+     "status": "passthrough (exogenous — held at OBR value)",
+     "reading": "passthrough (exogenous — held at OBR value)"
+    }
+   ]
+  },
+  {
+   "block": "Prices & wages",
+   "rows": [
+    {
+     "variable": "CPI",
+     "label": "CPI index",
+     "metric": "lvl",
+     "error": 0.0,
+     "band": null,
+     "status": "passthrough (exogenous — held at OBR value)",
+     "reading": "passthrough (exogenous — held at OBR value)"
+    },
+    {
+     "variable": "RPI",
+     "label": "RPI inflation",
+     "metric": "pp",
+     "error": 2.3205063411437195,
+     "band": "!",
+     "status": "computed",
+     "reading": "poor"
+    },
+    {
+     "variable": "CPIGR",
+     "label": "CPI inflation",
+     "metric": "pp",
+     "error": 0.0,
+     "band": null,
+     "status": "passthrough (exogenous — held at OBR value)",
+     "reading": "passthrough (exogenous — held at OBR value)"
+    },
+    {
+     "variable": "PGDP",
+     "label": "GDP deflator",
+     "metric": "lvl",
+     "error": 0.0,
+     "band": null,
+     "status": "passthrough (exogenous — held at OBR value)",
+     "reading": "passthrough (exogenous — held at OBR value)"
+    },
+    {
+     "variable": "WFP",
+     "label": "Wages & salaries",
+     "metric": "lvl",
+     "error": 0.0,
+     "band": null,
+     "status": "passthrough (equation dead — held at OBR value)",
+     "reading": "passthrough (equation dead — held at OBR value)"
+    }
+   ]
+  },
+  {
+   "block": "Incomes",
+   "rows": [
+    {
+     "variable": "HHDI",
+     "label": "Household income",
+     "metric": "lvl",
+     "error": 3.095902608045158,
+     "band": "~",
+     "status": "computed",
+     "reading": "fair"
+    },
+    {
+     "variable": "COMP",
+     "label": "Compensation",
+     "metric": "lvl",
+     "error": 0.0,
+     "band": null,
+     "status": "passthrough (exogenous — held at OBR value)",
+     "reading": "passthrough (exogenous — held at OBR value)"
+    },
+    {
+     "variable": "RHHDI",
+     "label": "Real household income",
+     "metric": "lvl",
+     "error": 3.3044599383813904,
+     "band": "~",
+     "status": "computed",
+     "reading": "fair"
+    },
+    {
+     "variable": "FYCPR",
+     "label": "Company profits",
+     "metric": "lvl",
+     "error": 12.880698821424664,
+     "band": "!",
+     "status": "computed",
+     "reading": "poor"
+    }
+   ]
+  },
+  {
+   "block": "External",
+   "rows": [
+    {
+     "variable": "CB",
+     "label": "Current account",
+     "metric": "gdp",
+     "error": 0.9144645610763389,
+     "band": "~",
+     "status": "computed",
+     "reading": "fair"
+    },
+    {
+     "variable": "TB",
+     "label": "Trade balance",
+     "metric": "gdp",
+     "error": 0.407019262295135,
+     "band": "OK",
+     "status": "computed",
+     "reading": "good"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "headline_variables": 21,
+  "computed_variables": 11,
+  "passthrough_variables": 10,
+  "within_band": 9,
+  "within_band_share": 0.8181818181818182,
+  "band_counts": {
+   "OK": 2,
+   "~": 7,
+   "!": 2,
+   "X": 0
+  }
+ },
+ "limitations": [
+  "This is not a historical-vintage forecast backtest.",
+  "The comparison target is the OBR baseline, not first-release outturn data.",
+  "Anchored results are intentionally excluded because they are true by construction."
+ ]
+}
