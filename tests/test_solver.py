@@ -201,8 +201,9 @@ def test_welfare_shock_raises_borrowing_and_household_income_one_for_one():
     np.testing.assert_allclose(df["delta_gdp_m"], paid["GDPM"], atol=1e-6)
 
 
-def _borrowing_deltas(var, nominal_consistent, size=1000.0):
-    """Shocked minus baseline for the borrowing accounts, default closure."""
+def _borrowing_deltas(var, nominal_consistent, size=1000.0, investment_closure=False):
+    """Shocked minus baseline for the borrowing accounts, default closure
+    unless ``investment_closure``."""
     import warnings
 
     from obr_macro.reform_analysis import (
@@ -214,7 +215,9 @@ def _borrowing_deltas(var, nominal_consistent, size=1000.0):
     start, end = "2025Q1", "2027Q4"
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        template = _build_reform_template(var, start, end, False, True)
+        template = _build_reform_template(
+            var, start, end, investment_closure, not investment_closure
+        )
         assert template.eq_for_var["LANB"] is LANB_EQ
         base = template.clone()
         base.solve(start, end)
@@ -227,13 +230,16 @@ def _borrowing_deltas(var, nominal_consistent, size=1000.0):
     assert "LANB" not in base.last_solve_report["dropped"]
     t0, t1 = base.period_idx(start), base.period_idx(end)
     # The restored identity re-levels onto the data path: no baseline change.
-    assert (
-        abs(
-            base.data["LANB"].iloc[t0 : t1 + 1]
-            - template.baseline["LANB"].iloc[t0 : t1 + 1]
-        ).max()
-        < 1e-6
-    )
+    # Checked on the default closure only: under the investment closure LANB
+    # sits up to 8e-6 (£m) from its data.
+    if not investment_closure:
+        assert (
+            abs(
+                base.data["LANB"].iloc[t0 : t1 + 1]
+                - template.baseline["LANB"].iloc[t0 : t1 + 1]
+            ).max()
+            < 1e-6
+        )
     series = (
         "GDPM CGNB LANB GGNB TDEF PSNBNSA TME PSCE PSNI CGSUBP CGP CGWS LAWS "
         "PSCR CB HHDI FYCPR PSCB DEP BPAPS TPRODPS"
@@ -265,6 +271,7 @@ def test_local_authority_lines_raise_local_and_general_government_borrowing():
             np.testing.assert_allclose(paid[series], size, atol=1e-6, err_msg=series)
         for series in ("CGNB", "CGSUBP", "CGP", "PSCR", "PSNI"):
             np.testing.assert_allclose(paid[series], 0.0, atol=1e-6, err_msg=series)
+        np.testing.assert_allclose(paid["PSCB"], -size, atol=1e-6)
 
         # With the totals held, the old wrong sign is still there for CGNB,
         # but the local authority account now carries its own line, so
@@ -348,6 +355,11 @@ def test_other_cash_lines_of_current_spending_reach_borrowing(
     moves["GGNB"] = moves["CGNB"] + moves.get("LANB", 0)
     _check_accounts(held, moves, size)
 
+    if var in ("EUVAT", "GNP4"):  # transfer debits (l.485)
+        np.testing.assert_allclose(
+            paid["CB"][at], (-1000.0, -1015.0, -1056.4), atol=0.5, rtol=0
+        )
+
     # Who feels it. The residual takes the shock from companies; a subsidy
     # line gives it to them, and with PSCE held the two cancel.
     for d, sign in ((paid, gdp_sign), (held, held_gdp_sign)):
@@ -412,7 +424,7 @@ def test_public_investment_reaches_public_sector_net_borrowing():
     paid = _borrowing_deltas("CGIPS", True)
     for series in ("CGNB", "GGNB", "PSNBNSA", "TME", "PSNI"):
         np.testing.assert_allclose(paid[series], size, atol=1e-6, err_msg=series)
-    for series in ("LANB", "PSCE", "CGSUBP", "PSCR"):
+    for series in ("LANB", "PSCE", "CGSUBP", "PSCR", "PSCB"):
         np.testing.assert_allclose(paid[series], 0.0, atol=1e-6, err_msg=series)
 
     held = _borrowing_deltas("CGIPS", False)
@@ -426,7 +438,8 @@ def test_public_investment_reaches_public_sector_net_borrowing():
     local = _borrowing_deltas("LAIPS", True)
     for series in ("LANB", "GGNB", "PSNBNSA", "TME"):
         np.testing.assert_allclose(local[series], size, atol=1e-6, err_msg=series)
-    np.testing.assert_allclose(local["CGNB"], 0.0, atol=1e-6)
+    for series in ("CGNB", "PSCB"):
+        np.testing.assert_allclose(local[series], 0.0, atol=1e-6, err_msg=series)
 
 
 def test_investment_closure_keeps_psni_held_unless_asked():
@@ -469,6 +482,14 @@ def test_investment_closure_keeps_psni_held_unless_asked():
         atol=0.5,
         rtol=0,
     )
+
+
+@pytest.mark.parametrize("var, payer", [("CGIPS", "CGNB"), ("LAIPS", "LANB")])
+def test_investment_closure_default_borrowing_accounts(var, payer):
+    """With PSNI held, the default there, the payer's account and general
+    government borrowing move; no public sector aggregate does (#100)."""
+    d = _borrowing_deltas(var, False, investment_closure=True)
+    _check_accounts(d, {payer: 1, "GGNB": 1}, 1000.0)
 
 
 def test_grants_abroad_move_borrowing_and_the_current_account():
@@ -520,7 +541,8 @@ def test_employer_nics_lower_general_government_borrowing_by_the_receipts():
 
     size = 1000.0
     d = _borrowing_deltas("EMPNIC", False)
-    np.testing.assert_allclose(d["PSCR"], size, atol=1e-6)
+    for series in ("PSCR", "PSCB"):
+        np.testing.assert_allclose(d[series], size, atol=1e-6, err_msg=series)
     for series in ("GGNB", "TDEF", "PSNBNSA"):
         np.testing.assert_allclose(d[series], -size, atol=1e-6, err_msg=series)
     assert (d["LAWS"] > 50).all() and (d["CGWS"] > 100).all()

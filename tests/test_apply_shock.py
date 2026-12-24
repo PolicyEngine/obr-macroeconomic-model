@@ -656,9 +656,13 @@ def test_each_psce_leg_line_is_booked_to_a_payer_in_the_listing():
 
     def added(lhs):
         (line,) = [ln for ln in listing if re.match(rf"{lhs}\s+=", ln)]
-        rhs = re.sub(r"\(([A-Z0-9 +]+)\)", r"\1", line.split("=", 1)[1])
-        return set(re.findall(r"(?:^|\+)\s*\(?\s*([A-Z][A-Z0-9]*)", rhs))
+        # Drop subtracted groups, then read the terms with a plus sign.
+        rhs = re.sub(r"-\s*\([^()]*\)", " ", line.split("=", 1)[1])
+        rhs = "+" + re.sub(r"[()]", " ", rhs)
+        return set(re.findall(r"\+\s*([A-Z][A-Z0-9]*)", rhs))
 
+    assert not {"EENIC", "EMPNIC", "TYPCO", "CGIN"} & added("CGNB")
+    assert {"CGP", "CGWS"} <= added("CGNB") and "LAPR" in added("LANB")
     # CGNB carries subsidies as CGTSUB = CGSUBP + CGSUBPR (l.387).
     assert "CGTSUB" in added("CGNB") and "CGSUBPR" in added("CGTSUB")
     payers = {
