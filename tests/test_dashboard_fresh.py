@@ -129,6 +129,47 @@ def test_explorer_scenarios_and_note_are_the_generators():
     ]
 
 
+def _result(name):
+    return json.loads((ROOT / "results" / f"{name}.json").read_text())
+
+
+def test_explorer_equals_run_reform_where_the_experiment_is_the_same():
+    """Issue #92: the explorer is scored around run_reform's anchored baseline.
+
+    The spending scenario is the demo battery's real-only CGG shock in every
+    quarter. The Bank Rate scenario holds the rise for 12 quarters and the
+    demo for 4, so those two agree for the first four; the site figures hold
+    it for 12. The explorer stores GBP bn to four places, GBP 0.1m.
+    """
+    explorer = {
+        sc["id"]: sc["series"] for sc in _load("explorer_data.json")["scenarios"]
+    }
+    demo = _result("demo_shocks")["shocks"]
+    half_a_unit = 0.0501  # GBP m
+
+    def same(got_bn, want_m):
+        assert [1000 * x for x in got_bn] == pytest.approx(want_m, abs=half_a_unit)
+
+    for scenario, key, quarters in (
+        ("gov_spend", "cgg_real_only", 12),
+        ("rate_rise", "bank_rate", 4),
+    ):
+        run = demo[key]["run_reform"]
+        for code, column in (("GDPM", "delta_gdp_m"), ("CONS", "delta_cons_m")):
+            same(explorer[scenario][code][:quarters], run[column][:quarters])
+
+    sustained = _result("site_figures")["figures"]["bank_rate"]["plus_100bp_gdp_m"]
+    rate = explorer["rate_rise"]["GDPM"]
+    same(
+        [rate[q] for q in (0, 3, 7, 11)],
+        [sustained[k] for k in ("q1", "q4", "q8", "q12")],
+    )
+
+    # The figures recorded in the issue, GBP m at q1 and q4.
+    same([explorer["gov_spend"]["GDPM"][q] for q in (0, 3)], [1266.840, 1283.282])
+    same([rate[q] for q in (0, 3)], [-128.392, -406.305])
+
+
 def test_reform_grid_levers_and_note_are_the_generators():
     gen = _generator("gen_reform_grid")
     data = _load("reform_grid.json")

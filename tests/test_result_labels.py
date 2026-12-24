@@ -40,3 +40,8 @@ def test_income_tax_run_carries_its_own_note_not_the_passthrough_warning():
     assert df.attrs["mechanical_passthrough"] is False
     assert "multiplier_warning" not in df.attrs
     assert "consumption equation" in df.attrs["transmission_note"]
+    # What imports_note tells the reader: nothing leaks into imports.
+    assert "Imports do not respond" in df.attrs["imports_note"]
+    assert df["delta_gdp_m"].tolist() == pytest.approx(
+        df["delta_cons_m"].tolist(), abs=1e-3
+    )

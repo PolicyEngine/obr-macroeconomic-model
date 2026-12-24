@@ -932,6 +932,23 @@ def test_rate_instrument_cannot_leave_its_usable_domain_fast():
     _check_instrument_domain(s, "CGG", [1e9], "2025Q1")
 
 
+def test_result_says_that_imports_are_held(monkeypatch):
+    """With import_response off, the default, total imports have no equation, so
+    a household tax or Bank Rate run reports a GDP change equal to its
+    consumption change. The result must tell the reader why."""
+    from obr_macro import reform_analysis
+
+    monkeypatch.setattr(
+        reform_analysis, "_build_reform_template", lambda *a, **k: _FakeTemplate()
+    )
+    df = reform_analysis.run_reform(
+        name="any", var="GDPM", shock=1.0, start="2025Q1", end="2025Q4", periods=4
+    )
+    assert df.attrs["import_response"] is False
+    assert "Imports do not respond" in df.attrs["imports_note"]
+    assert "import_response=True" in df.attrs["imports_note"]
+
+
 def test_result_quotes_the_published_multipliers_from_the_table(monkeypatch):
     """df.attrs["obr_published_impact_multiplier"] is read from the encoded
     OBR table, not typed in a second time, and has the VAT and welfare rows

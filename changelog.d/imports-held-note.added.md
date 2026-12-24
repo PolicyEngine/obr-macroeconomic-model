@@ -1,0 +1,1 @@
+Results of `run_reform` now carry `imports_note` in `df.attrs` when `import_response` is off, saying that imports are held at baseline and that this overstates the GDP effect of a change in demand. No default and no number changes.

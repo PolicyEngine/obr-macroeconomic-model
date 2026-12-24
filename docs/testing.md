@@ -152,7 +152,7 @@ Run any of them with `uv run python scripts/<name>.py`. Each file records the sc
 |---|---|---|
 | `test_chat_agent.py` | Fast | The chat agent's tool loop, with a mock HTTP transport (no API key, no network). Skipped without the `chat` dependency group. |
 | `test_dashboard_data.py` | Fast | The committed dashboard data is finite, internally consistent and sensible in sign and size. |
-| `test_dashboard_fresh.py` | Mixed | The committed dashboard data matches the model in the tree. Fast: the glossary is rebuilt and compared byte for byte, and the explorer and the reform grid record the fingerprint of the current input data and the generators' current labels. Slow: every scenario and the grid are solved again and compared. |
+| `test_dashboard_fresh.py` | Mixed | The committed dashboard data matches the model in the tree. Fast: the glossary is rebuilt and compared byte for byte, and the explorer and the reform grid record the fingerprint of the current input data and the generators' current labels, and the explorer equals `results/` where the experiment is the same (issue #92). Slow: every scenario and the grid are solved again and compared. |
 
 ### Documented and committed outputs
 

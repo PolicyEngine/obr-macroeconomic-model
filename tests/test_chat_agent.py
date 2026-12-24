@@ -10,6 +10,7 @@ import importlib
 import itertools
 import json
 from collections import defaultdict, deque
+from pathlib import Path
 
 import pytest
 
@@ -412,3 +413,17 @@ def test_refusal_never_drops_a_tool_result_turn(api):
     reply, messages = agent.respond(list(history))
     assert messages == history
     assert "removed from the conversation" not in reply
+
+
+def test_the_agent_quotes_the_committed_results():
+    """The chat reads the explorer file, which must agree with results/ (#92)."""
+    demo = json.loads(
+        (Path(__file__).resolve().parents[1] / "results/demo_shocks.json").read_text()
+    )["shocks"]
+    for scenario, key in (("gov_spend", "cgg_real_only"), ("rate_rise", "bank_rate")):
+        impact = agent.scenario_impact(scenario, "GDPM")
+        assert impact["unit"] == "£bn"
+        want = demo[key]["run_reform"]["delta_gdp_m"]
+        for q in (0, 3):
+            quoted_m = 1000 * impact["delta_vs_baseline"][q]
+            assert quoted_m == pytest.approx(want[q], abs=0.0501)

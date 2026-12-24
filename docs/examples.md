@@ -133,7 +133,7 @@ df = run_reform(name="1p basic rate", var="HHDI_ADDFACTOR", shock=1616, periods=
 | Real GDP per £ of revenue (`gdp_per_revenue_real`) | 0.093 | 0.194 | 0.328 |
 | Household disposable income (`HHDI`), £m | −1,637 | −1,657 | −1,681 |
 
-**What it means.** This is the model's one channel with real behaviour: the published consumption equation responds to real household income. Compare the current-price ratio with the OBR's 0.3 impact multiplier for income tax and NICs; the real-basis ratio mixes two bases ([Limits](limitations.md)). The order of magnitude is right but the profile builds where the OBR's fades. This instrument moves household income only: receipts and borrowing do not move (`CGNB` change 0 in every quarter).
+**What it means.** This is the model's one channel with real behaviour: the published consumption equation responds to real household income. Compare the current-price ratio with the OBR's 0.3 impact multiplier for income tax and NICs; the real-basis ratio mixes two bases ([Limits](limitations.md)). The order of magnitude is right but the profile builds where the OBR's fades. Imports are held at baseline by default, so the real GDP change equals the consumption change (`df.attrs["imports_note"]`). This instrument moves household income only: receipts and borrowing do not move (`CGNB` change 0 in every quarter).
 
 A per-quarter path is accepted too; its length overrides `periods`:
 

@@ -37,35 +37,32 @@ and a mirror shock each). `gen_reform_grid.py` solves the two ends of each
 slider against a held-add-factor baseline. The chat agent in `chat/` reads
 `model_data.json` and `explorer_data.json`; it has no data of its own.
 
-**Vintage.** All three files were regenerated on 26 Nov 2026 against the
-October 2026 EFO. The explorer and the grid had last been generated on 6 Nov
-2026 against the March 2026 EFO; the regeneration moved GDP by up to £2.3m in
-the spending and export scenarios and by up to £22m in the Bank Rate scenario
-(first quarter −£143m before, −£133m now).
+**Vintage.** All three files are on the October 2026 EFO. The glossary and the
+grid were regenerated on 26 Nov 2026, the explorer on 24 Dec 2026.
 
-The explorer and `results/demo_shocks.json` differ for a known reason.
-`run_reform` scores a shock around the baseline anchored to the EFO
-(`freeze_anchoring` and `_anchor_published_levels` in
-`obr_macro/reform_analysis.py`); the explorer builds the model without those
-two steps, so it scores the same shock around the free-running model. With
-them added, the explorer reproduces `run_reform` exactly (run on 26 Nov 2026):
+**Same baseline as `run_reform`.** The explorer builds each scenario from the
+template `run_reform` uses, so a shock is scored around the baseline anchored to
+the EFO. Until 24 Dec 2026 it scored shocks around the free-running model, and
+its figures differed a little from `results/demo_shocks.json` (issue #92):
 
-| Real GDP change, £m (q1 / q4) | Explorer as shipped | Explorer with the anchoring | `results/demo_shocks.json` |
+| Real GDP change, £m (q1 / q4) | Explorer before | Explorer now | `results/demo_shocks.json` |
 |---|--:|--:|--:|
 | `CGG` +1,250 a quarter, real only | +1,267.9 / +1,285.8 | +1,266.8 / +1,283.3 | +1,266.8 / +1,283.3 (`cgg_real_only`) |
 | Bank Rate +1pp | −133.2 / −401.3 | −128.4 / −406.3 | −128.4 / −406.3 (`bank_rate`) |
 
-Two further differences are by design: the explorer's spending shock carries
-no nominal legs (the demo's default `cgg` row does), and it holds the Bank
-Rate rise for 12 quarters where the demo holds it for 4. `results/` is the
-source of record for figures quoted in the docs. Issue #92 tracks moving the
-explorer onto the anchored baseline.
+Two differences are by design. The explorer's spending shock carries no nominal
+legs (the demo's default `cgg` row does), and it holds the Bank Rate rise for 12
+quarters where the demo holds it for 4. `results/` is the source of record for
+figures quoted in the docs. The reform grid is a different experiment: it uses
+the held-add-factor baseline over 2026Q1 to 2027Q4.
 
 **Staleness checks** (`tests/test_dashboard_fresh.py`). On every test run:
 `model_data.json` and its packaged copy are rebuilt and compared byte for
 byte, and the explorer and the grid must record the fingerprint of the input
 data now in `obr_macro/_data` and `obr_macro/seeds` (`meta.inputs_sha256`),
-along with the generators' current scenario lists, labels and notes. Nightly
+along with the generators' current scenario lists, labels and notes. The
+explorer's spending and Bank Rate scenarios must also equal the committed
+`results/` files. Nightly
 (`--runslow`): every scenario and the whole grid are solved again and compared
 with the committed numbers. If a check fails, run the three commands above and
 commit the result.

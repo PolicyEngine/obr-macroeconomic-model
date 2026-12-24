@@ -1,8 +1,13 @@
 """Generate real solver output for the dashboard's interactive explorer.
 
-Replays each of the five reform scenarios (matching reform_analysis.run_five_reforms)
-and captures the baseline-vs-shock delta for a panel of variables across the full
+Solves five scenarios (government consumption, exports and Bank Rate) and
+captures the baseline-vs-shock delta for a panel of variables across the full
 horizon, then writes a compact JSON the dashboard embeds.
+
+Every scenario is built from the template ``run_reform`` uses
+(``_build_reform_template``), so it is scored around the baseline anchored to
+the EFO and agrees with ``results/`` where the experiment is the same
+(issue #92; tests/test_dashboard_fresh.py checks it).
 
     uv run python dashboard/gen_explorer_data.py
 
@@ -18,15 +23,7 @@ from pathlib import Path
 import numpy as np
 
 from obr_macro.data import input_fingerprint
-from obr_macro.full_solver import FullOBRSolver
-from obr_macro.reform_analysis import (
-    GDPM_EQ,
-    IBUS_EQ,
-    IF_EQ,
-    IBUSX_EQ,
-    _ensure_ibusx_inputs,
-    apply_nominal_gdp_pin,
-)
+from obr_macro.reform_analysis import _build_reform_template
 
 START, END = "2025Q1", "2027Q4"
 OUT = Path(__file__).resolve().parent / "public" / "data" / "explorer_data.json"
@@ -38,7 +35,7 @@ OUT = Path(__file__).resolve().parent / "public" / "data" / "explorer_data.json"
 # until the re-estimated response has a sourced benchmark to be checked
 # against (the multiplier table this repo encodes from EFO July 2015 Box 3.2,
 # obr_macro/published_conventions.py, has no corporation-tax row) — the same status as gen_reform_grid's TCPRO
-# lever. The £10bn-government-investment scenario is excluded because
+# lever. The government-investment scenario (CGIPS +£3bn a quarter) is excluded because
 # under the standard closure IF is a given input (CGIPS -> GGIPS -> GGI never
 # reaches GDP), so it is structurally unable to move anything.
 SCENARIOS = [
@@ -105,21 +102,6 @@ VARS = [
     ("CPI", "Consumer prices (CPI)", "% vs base", "pct"),
     ("RHHDI", "Real household income", "£bn", "money"),
 ]
-
-
-def build(closure):
-    s = FullOBRSolver(verbose=False)
-    s.swap_closure("DINV", GDPM_EQ)
-    if not closure:
-        # The repo default since #42: close nominal GDP with the OBR's l.690.
-        # The investment closure holds PIF instead, so it keeps l.688.
-        apply_nominal_gdp_pin(s)
-    if closure:
-        _ensure_ibusx_inputs(s)
-        s.swap_closure("IBUSX", IBUSX_EQ)
-        s.swap_closure("IBUS", IBUS_EQ)
-        s.swap_closure("IF_PLACEHOLDER", IF_EQ)
-    return s
 
 
 def disp(kind, base, shock):
@@ -193,21 +175,22 @@ def _delta_series(bdat, sdat, t0, t1):
 
 
 def run_scenario(sc):
-    # Baseline and shocked runs share one build and the same structure (the
-    # instrument exogenous in both): the delta then isolates the shock instead
-    # of being contaminated by the baseline re-solving the instrument
-    # endogenously and drifting off the databank.
-    base = build(sc["closure"])
-    base.make_exogenous(sc["var"])
-    base._shock_active = True
+    # Baseline and shocked runs are clones of run_reform's own template: the
+    # same closures, the instrument exogenous in both, and the add-factors that
+    # hold the baseline on the EFO path frozen into both. The delta then
+    # isolates the shock.
+    template = _build_reform_template(sc["var"], START, END, sc["closure"])
+    base = template.clone()
 
-    shock = base.clone()
+    # apply_shock moves the instrument alone. For CGG that is the real-only
+    # shock (run_reform's nominal_consistent=False).
+    shock = template.clone()
     shock.apply_shock(sc["var"], sc["shock"], START, periods=sc["periods"])
 
     # Mirror run (same magnitude, opposite sign) purely for the symmetry
     # guard: channels whose ± responses do not roughly mirror are dominated
     # by non-converged-equation noise, not economics, and are dropped.
-    mirror = base.clone()
+    mirror = template.clone()
     mirror.apply_shock(sc["var"], -sc["shock"], START, periods=sc["periods"])
 
     base.solve(START, END)
@@ -252,7 +235,8 @@ def run_scenario(sc):
 
 NOTE = (
     "Emulator output (15 Oct 2025 OBR model code). Deltas are shocked-minus-control "
-    "with identical model structure in both runs. Under the demand closure the shock "
+    "with identical model structure in both runs, around a baseline anchored to the "
+    "OBR's published forecast. Under the demand closure the shock "
     "lands directly in the GDP identity and the behavioural second round is largely "
     "inactive, so the impact multiplier is ~1 by construction (the OBR's own published "
     "impact multiplier for current spending is 0.6 in real terms, EFO July 2015 Box 3.2). "
