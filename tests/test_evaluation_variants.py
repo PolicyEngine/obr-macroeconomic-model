@@ -137,11 +137,10 @@ def test_the_page_splits_the_import_effect_as_the_overlay_runs_do(page):
     default = year_one("default")
     listing = default - year_one("import_response_goods_elasticity_0")
     full = default - year_one("import_response")
-    assert (
-        f"Just under a tenth of the gap ({100 * listing / (default - 0.6):.0f}%)"
-        in page
-    )
-    assert 0.23 < full / (default - 0.6) < 0.27  # "about a quarter"
+    gap = default - 0.45
+    share = f"{100 * listing / gap:.0f}%"
+    assert f"Of the gap, {share} closes on the listing's own equations" in page
+    assert 0.17 < full / gap < 0.22  # "about a fifth"
 
 
 @pytest.mark.slow

@@ -78,7 +78,7 @@ Same shock, with the overlay. £m a quarter.
 
 ### What it is not
 
-- Not the OBR's current-spending multiplier (0.6, fading). Leakage of 9% to 12% takes the figure to 0.90 to 0.93, and nothing makes it fade.
+- Not the OBR's public services multiplier (0.45 in year 0, fading). Leakage of 9% to 12% takes the figure to 0.90 to 0.93, and nothing makes it fade.
 - Import prices and exports do not respond. Relative prices are held at baseline in l.223.
 - Non-oil goods imports jump at q1 and fall back at q2 (+482, then +272). Oil imports respond with a one-quarter lag (l.353), so in q1 the whole goods response lands on non-oil goods. The goods total is smooth.
 - The services leg and the inverted identity rest on the listing alone. The goods leg rests on the unit-elasticity assumption and carries about two-thirds of the response (£482m to £539m of £723m to £850m).

@@ -256,7 +256,7 @@ add-factor has no feedback. Under the pin it does: real GDP sets nominal GDP
 (l.690), profits take the change, part reaches household income and
 consumption responds (l.4), and consumption is in GDPM. Each £1 of add-factor
 moved GDP by about £1.014, so the one-shot add-factor delivered 0.594 where
-the convention says 0.6 (742.9 against 750 in the first quarter of a
+the convention used then said 0.6 (742.9 against 750 in the first quarter of a
 +£1.25bn CGG shock). The add-factor is now iterated until every quarter is
 within £0.5m of multiplier × shock (3 solves; 749.999 against 750), and the
 run raises if it cannot get there. Consumption is not overridden: under the

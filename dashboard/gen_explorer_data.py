@@ -33,7 +33,7 @@ OUT = Path(__file__).resolve().parent / "public" / "data" / "explorer_data.json"
 # 2026-08 (log-space anchoring gives it a steady state — see
 # reform_analysis._stabilise_investment_closure), but the scenarios stay out
 # until the re-estimated response has a sourced benchmark to be checked
-# against (the multiplier table this repo encodes from EFO July 2015 Box 3.2,
+# against (the multiplier table this repo encodes from the OBR's November 2023 article,
 # obr_macro/published_conventions.py, has no corporation-tax row) — the same status as gen_reform_grid's TCPRO
 # lever. The government-investment scenario (CGIPS +£3bn a quarter) is excluded because
 # under the standard closure IF is a given input (CGIPS -> GGIPS -> GGI never

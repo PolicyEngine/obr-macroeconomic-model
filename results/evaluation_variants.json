@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "source": "scripts/evaluation_variants.py",
- "model_commit": "41835a0d2b216da5948769f7ce8ebc66b8bca8df",
+ "model_commit": "e2886ef27ab3ee795540f7cdac5f0d4356868ea3",
  "machine": "Linux x86_64",
  "python": "3.14.4",
  "inputs_sha256": "49d44573d4bb4909fddbe413d9a109b5235883dd73ce9cb7eee71b3334835c70",
@@ -221,7 +221,7 @@
    "unit": "real GDP per real pound, first-year total",
    "benchmark": {
     "kind": "point",
-    "value": 0.6,
+    "value": 0.45,
     "low": null,
     "high": null
    },
@@ -261,7 +261,7 @@
      "switches": [
       "published_conventions"
      ],
-     "value": 0.555,
+     "value": 0.45,
      "reading": "imposed, not a model result",
      "converged": true
     },
@@ -330,7 +330,7 @@
       "published_conventions",
       "nominal_gdp_pin"
      ],
-     "value": 0.555,
+     "value": 0.45,
      "reading": "not usable: no convergence",
      "converged": false
     },
@@ -339,7 +339,7 @@
       "published_conventions",
       "nominal_consistent"
      ],
-     "value": 0.555,
+     "value": 0.45,
      "reading": "imposed, not a model result",
      "converged": true
     },
@@ -377,7 +377,7 @@
       "nominal_gdp_pin",
       "nominal_consistent"
      ],
-     "value": 0.555,
+     "value": 0.45,
      "reading": "not usable: no convergence",
      "converged": false
     }
@@ -428,7 +428,7 @@
      "switches": [
       "published_conventions"
      ],
-     "value": 0.435,
+     "value": 0.3867,
      "reading": "imposed, not a model result",
      "converged": true
     },
@@ -497,7 +497,7 @@
       "published_conventions",
       "nominal_gdp_pin"
      ],
-     "value": 0.435,
+     "value": 0.3867,
      "reading": "not usable: no convergence",
      "converged": false
     },
@@ -506,7 +506,7 @@
       "published_conventions",
       "nominal_consistent"
      ],
-     "value": 0.435,
+     "value": 0.3867,
      "reading": "imposed, not a model result",
      "converged": true
     },
@@ -544,7 +544,7 @@
       "nominal_gdp_pin",
       "nominal_consistent"
      ],
-     "value": 0.435,
+     "value": 0.3867,
      "reading": "not usable: no convergence",
      "converged": false
     }
@@ -876,7 +876,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 30.8
+   "runtime_s": 31.0
   },
   {
    "var": "R",
@@ -1130,7 +1130,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 37.2
+   "runtime_s": 36.9
   },
   {
    "var": "R",
@@ -1384,7 +1384,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 35.7
+   "runtime_s": 35.6
   },
   {
    "var": "R",
@@ -1638,7 +1638,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 15.3
+   "runtime_s": 15.0
   },
   {
    "var": "R",
@@ -2146,7 +2146,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 14.7
+   "runtime_s": 14.5
   },
   {
    "var": "R",
@@ -2400,7 +2400,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 34.3
+   "runtime_s": 34.5
   },
   {
    "var": "R",
@@ -2667,7 +2667,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 26.9
+   "runtime_s": 26.8
   },
   {
    "var": "R",
@@ -2923,7 +2923,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 37.7
+   "runtime_s": 37.5
   },
   {
    "var": "R",
@@ -3698,7 +3698,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 30.7
+   "runtime_s": 30.3
   },
   {
    "var": "CGG",
@@ -3952,7 +3952,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 37.5
+   "runtime_s": 37.3
   },
   {
    "var": "CGG",
@@ -4206,7 +4206,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 35.0
+   "runtime_s": 34.5
   },
   {
    "var": "CGG",
@@ -4460,7 +4460,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 15.6
+   "runtime_s": 15.4
   },
   {
    "var": "CGG",
@@ -4471,49 +4471,49 @@
     "published_conventions": true
    },
    "nonconverged_quarters": [],
-   "published_conventions_note": "delta_gdp follows the OBR's published multiplier convention, not model dynamics: impact multiplier 0.6 for current (day-to-day) departmental spending (OBR, Economic and fiscal outlook, July 2015, Box 3.2 'Fiscal multipliers' (obr.uk/box/fiscal-multipliers); taper restated in OBR, 'Dynamic scoring of policy measures in OBR forecasts' (articles.obr.uk)), fading linearly to zero over 20 quarters from the shock start. The linear path shape is this repo's choice \u2014 the OBR publishes the impact value and the zero endpoint, not the path. Imposed as a GDPM add-factor on the shocked run only; the model's own channel for this instrument is an accounting identity (1.0-flat passthrough) and cannot produce this profile. Component deltas (delta_cons_m, delta_if_m) are NOT overridden \u2014 they are what the model's own equations give in the imposed run, so e.g. delta_if_m stays exactly zero for a capital-spending shock even though delta_gdp follows the convention. Under the nominal-GDP pin (l.690) delta_cons_m is the income channel's response to the imposed GDP path (nominal GDP -> profits -> household income -> consumption), a few per cent of the GDP delta; the add-factor absorbs it, so the GDP total is still exactly the convention.",
+   "published_conventions_note": "delta_gdp follows the OBR's published multiplier convention, not model dynamics: public services, 0.45, 0.42, 0.29, 0.13, 0.04, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/). Imposed as a GDPM add-factor on the shocked run only; the model's own channel for this instrument is an accounting identity (1.0-flat passthrough) and cannot produce this profile. Component deltas (delta_cons_m, delta_if_m) are NOT overridden \u2014 they are what the model's own equations give in the imposed run, so e.g. delta_if_m stays exactly zero for a capital-spending shock even though delta_gdp follows the convention. Under the nominal-GDP pin (l.690) delta_cons_m is the income channel's response to the imposed GDP path (nominal GDP -> profits -> household income -> consumption), a few per cent of the GDP delta; the add-factor absorbs it, so the GDP total is still exactly the convention.",
    "deltas_m": {
     "GDPM": [
-     749.999,
-     712.497,
-     674.996,
-     637.493,
-     599.991,
-     562.488,
-     524.984,
-     487.48,
-     449.976,
-     412.472,
-     374.967,
-     337.462
+     562.498,
+     562.497,
+     562.495,
+     562.492,
+     524.988,
+     524.985,
+     524.981,
+     524.977,
+     362.472,
+     362.468,
+     362.463,
+     362.457
     ],
     "GDPMPS": [
-     797.249,
-     764.51,
-     730.346,
-     693.593,
-     659.99,
-     620.986,
-     583.411,
-     545.098,
-     505.707,
-     466.22,
-     425.656,
-     384.851
+     597.936,
+     603.559,
+     608.619,
+     611.991,
+     577.487,
+     579.583,
+     583.407,
+     587.027,
+     407.365,
+     409.7,
+     411.461,
+     413.356
     ],
     "CONS": [
-     9.155,
-     11.2,
-     12.733,
-     14.399,
-     15.353,
-     15.84,
-     16.031,
-     15.898,
-     15.508,
-     14.897,
-     14.103,
-     13.128
+     6.662,
+     8.344,
+     9.754,
+     11.447,
+     12.215,
+     13.007,
+     13.682,
+     14.194,
+     12.656,
+     12.268,
+     11.861,
+     11.422
     ],
     "IF": [
      0.0,
@@ -4530,18 +4530,18 @@
      0.0
     ],
     "IBUSX": [
-     -123.11,
-     -72.905,
-     -81.444,
-     -106.221,
-     -157.054,
-     -118.217,
+     -167.484,
+     -91.97,
+     -96.328,
+     -118.178,
+     -174.036,
      -123.866,
-     -130.203,
-     -135.801,
-     -139.876,
-     -145.558,
-     -150.715
+     -123.454,
+     -123.777,
+     -149.832,
+     -147.525,
+     -147.211,
+     -146.318
     ],
     "M": [
      0.0,
@@ -4572,32 +4572,32 @@
      0.0
     ],
     "HHDI": [
-     103.327,
-     91.848,
-     83.44,
-     84.115,
-     77.556,
-     71.507,
-     66.466,
-     61.609,
-     56.538,
-     51.534,
-     46.542,
-     41.52
+     77.495,
+     72.512,
+     69.533,
+     74.219,
+     67.861,
+     66.739,
+     66.465,
+     66.347,
+     45.544,
+     45.287,
+     44.99,
+     44.595
     ],
     "FYCPR": [
-     785.812,
-     753.558,
-     719.755,
-     683.417,
-     650.715,
-     612.327,
-     575.35,
-     537.628,
-     498.826,
-     459.93,
-     419.953,
-     379.739
+     589.358,
+     594.913,
+     599.793,
+     603.012,
+     569.372,
+     571.501,
+     575.347,
+     578.982,
+     401.823,
+     404.173,
+     405.949,
+     407.865
     ],
     "PSCR": [
      0.0,
@@ -4714,7 +4714,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 36.3
+   "runtime_s": 36.1
   },
   {
    "var": "CGG",
@@ -4968,7 +4968,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 33.8
+   "runtime_s": 34.0
   },
   {
    "var": "CGG",
@@ -5235,7 +5235,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 26.6
+   "runtime_s": 26.2
   },
   {
    "var": "CGG",
@@ -5489,7 +5489,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 14.6
+   "runtime_s": 14.4
   },
   {
    "var": "CGG",
@@ -5745,7 +5745,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 37.6
+   "runtime_s": 37.2
   },
   {
    "var": "CGG",
@@ -6001,7 +6001,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 36.8
+   "runtime_s": 36.3
   },
   {
    "var": "CGG",
@@ -6257,7 +6257,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 34.7
+   "runtime_s": 34.2
   },
   {
    "var": "CGG",
@@ -6513,7 +6513,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 15.1
+   "runtime_s": 14.9
   },
   {
    "var": "CGG",
@@ -6539,49 +6539,49 @@
     "2027Q3",
     "2027Q4"
    ],
-   "published_conventions_note": "delta_gdp follows the OBR's published multiplier convention, not model dynamics: impact multiplier 0.6 for current (day-to-day) departmental spending (OBR, Economic and fiscal outlook, July 2015, Box 3.2 'Fiscal multipliers' (obr.uk/box/fiscal-multipliers); taper restated in OBR, 'Dynamic scoring of policy measures in OBR forecasts' (articles.obr.uk)), fading linearly to zero over 20 quarters from the shock start. The linear path shape is this repo's choice \u2014 the OBR publishes the impact value and the zero endpoint, not the path. Imposed as a GDPM add-factor on the shocked run only; the model's own channel for this instrument is an accounting identity (1.0-flat passthrough) and cannot produce this profile. Component deltas (delta_cons_m, delta_if_m) are NOT overridden \u2014 they are what the model's own equations give in the imposed run, so e.g. delta_if_m stays exactly zero for a capital-spending shock even though delta_gdp follows the convention.",
+   "published_conventions_note": "delta_gdp follows the OBR's published multiplier convention, not model dynamics: public services, 0.45, 0.42, 0.29, 0.13, 0.04, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/). Imposed as a GDPM add-factor on the shocked run only; the model's own channel for this instrument is an accounting identity (1.0-flat passthrough) and cannot produce this profile. Component deltas (delta_cons_m, delta_if_m) are NOT overridden \u2014 they are what the model's own equations give in the imposed run, so e.g. delta_if_m stays exactly zero for a capital-spending shock even though delta_gdp follows the convention.",
    "deltas_m": {
     "GDPM": [
-     750.0,
-     712.5,
-     675.0,
-     637.5,
-     600.0,
+     562.5,
+     562.5,
+     562.5,
      562.5,
      525.0,
-     487.5,
-     450.0,
-     412.5,
-     375.0,
-     337.5
+     525.0,
+     525.0,
+     525.0,
+     362.5,
+     362.5,
+     362.5,
+     362.5
     ],
     "GDPMPS": [
      0.0,
-     -2.158,
-     -1.314,
-     -2.358,
-     -1.932,
-     -2.512,
-     5.869,
-     -0.879,
-     5.087,
-     -0.024,
-     0.395,
-     0.655
+     -1.618,
+     -1.051,
+     -1.971,
+     -1.718,
+     -2.197,
+     5.504,
+     -1.025,
+     5.445,
+     0.083,
+     0.243,
+     0.411
     ],
     "CONS": [
      0.0,
-     -0.023,
-     0.037,
-     0.123,
-     0.298,
-     0.496,
-     0.822,
-     0.977,
-     1.192,
-     1.329,
-     1.486,
-     1.634
+     -0.017,
+     0.027,
+     0.092,
+     0.23,
+     0.392,
+     0.67,
+     0.785,
+     0.982,
+     1.081,
+     1.2,
+     1.317
     ],
     "IF": [
      0.0,
@@ -6599,17 +6599,17 @@
     ],
     "IBUSX": [
      0.0,
-     -1.036,
-     -2.249,
-     -4.256,
-     -8.331,
-     -7.269,
-     -7.782,
-     -7.613,
-     -7.793,
-     -7.699,
-     -7.793,
-     -7.667
+     -0.777,
+     -1.727,
+     -3.36,
+     -6.724,
+     -5.964,
+     -6.39,
+     -6.286,
+     -6.455,
+     -6.103,
+     -6.225,
+     -6.216
     ],
     "M": [
      0.0,
@@ -6641,31 +6641,31 @@
     ],
     "HHDI": [
      0.0,
-     0.977,
-     1.835,
-     3.051,
-     4.166,
-     5.44,
-     5.933,
-     5.943,
-     5.976,
-     5.953,
-     6.051,
-     6.026
+     0.733,
+     1.411,
+     2.413,
+     3.371,
+     4.47,
+     4.874,
+     4.919,
+     4.948,
+     4.723,
+     4.842,
+     4.891
     ],
     "FYCPR": [
      0.0,
-     -2.127,
-     -1.295,
-     -2.323,
-     -1.904,
-     -2.477,
-     5.788,
-     -0.867,
-     5.018,
-     -0.023,
-     0.39,
-     0.647
+     -1.595,
+     -1.036,
+     -1.942,
+     -1.694,
+     -2.167,
+     5.428,
+     -1.011,
+     5.371,
+     0.082,
+     0.24,
+     0.406
     ],
     "PSCR": [
      0.0,
@@ -6782,7 +6782,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 23.2
+   "runtime_s": 22.7
   },
   {
    "var": "CGG",
@@ -6795,49 +6795,49 @@
     "nominal_consistent": false
    },
    "nonconverged_quarters": [],
-   "published_conventions_note": "delta_gdp follows the OBR's published multiplier convention, not model dynamics: impact multiplier 0.6 for current (day-to-day) departmental spending (OBR, Economic and fiscal outlook, July 2015, Box 3.2 'Fiscal multipliers' (obr.uk/box/fiscal-multipliers); taper restated in OBR, 'Dynamic scoring of policy measures in OBR forecasts' (articles.obr.uk)), fading linearly to zero over 20 quarters from the shock start. The linear path shape is this repo's choice \u2014 the OBR publishes the impact value and the zero endpoint, not the path. Imposed as a GDPM add-factor on the shocked run only; the model's own channel for this instrument is an accounting identity (1.0-flat passthrough) and cannot produce this profile. Component deltas (delta_cons_m, delta_if_m) are NOT overridden \u2014 they are what the model's own equations give in the imposed run, so e.g. delta_if_m stays exactly zero for a capital-spending shock even though delta_gdp follows the convention. Under the nominal-GDP pin (l.690) delta_cons_m is the income channel's response to the imposed GDP path (nominal GDP -> profits -> household income -> consumption), a few per cent of the GDP delta; the add-factor absorbs it, so the GDP total is still exactly the convention.",
+   "published_conventions_note": "delta_gdp follows the OBR's published multiplier convention, not model dynamics: public services, 0.45, 0.42, 0.29, 0.13, 0.04, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/). Imposed as a GDPM add-factor on the shocked run only; the model's own channel for this instrument is an accounting identity (1.0-flat passthrough) and cannot produce this profile. Component deltas (delta_cons_m, delta_if_m) are NOT overridden \u2014 they are what the model's own equations give in the imposed run, so e.g. delta_if_m stays exactly zero for a capital-spending shock even though delta_gdp follows the convention. Under the nominal-GDP pin (l.690) delta_cons_m is the income channel's response to the imposed GDP path (nominal GDP -> profits -> household income -> consumption), a few per cent of the GDP delta; the add-factor absorbs it, so the GDP total is still exactly the convention.",
    "deltas_m": {
     "GDPM": [
-     749.999,
-     712.497,
-     674.996,
-     637.493,
-     599.991,
-     562.488,
-     524.984,
-     487.48,
-     449.976,
-     412.472,
-     374.967,
-     337.462
+     562.498,
+     562.497,
+     562.495,
+     562.492,
+     524.988,
+     524.985,
+     524.981,
+     524.977,
+     362.472,
+     362.468,
+     362.462,
+     362.457
     ],
     "GDPMPS": [
-     797.249,
-     764.51,
-     730.345,
-     693.593,
-     659.99,
-     620.986,
-     583.411,
-     545.098,
-     505.707,
-     466.22,
-     425.655,
-     384.85
+     597.936,
+     603.559,
+     608.619,
+     611.991,
+     577.487,
+     579.583,
+     583.407,
+     587.027,
+     407.365,
+     409.7,
+     411.46,
+     413.356
     ],
     "CONS": [
-     9.971,
-     12.825,
-     15.169,
-     17.605,
-     19.336,
-     20.585,
-     21.529,
-     22.136,
-     22.48,
-     22.588,
-     22.516,
-     22.265
+     7.478,
+     9.97,
+     12.189,
+     14.653,
+     16.198,
+     17.752,
+     19.18,
+     20.433,
+     19.628,
+     19.958,
+     20.273,
+     20.559
     ],
     "IF": [
      0.0,
@@ -6854,18 +6854,18 @@
      0.0
     ],
     "IBUSX": [
-     174.994,
-     89.555,
-     88.545,
-     101.771,
-     135.234,
-     87.715,
-     80.718,
-     74.803,
-     69.007,
-     62.656,
-     56.766,
-     50.646
+     131.421,
+     70.828,
+     73.922,
+     90.023,
+     118.54,
+     82.163,
+     81.124,
+     81.12,
+     55.214,
+     55.136,
+     55.141,
+     54.97
     ],
     "M": [
      0.0,
@@ -6896,32 +6896,32 @@
      0.0
     ],
     "HHDI": [
-     103.327,
-     91.848,
-     83.44,
-     84.115,
-     77.556,
-     71.507,
-     66.466,
-     61.608,
-     56.538,
-     51.534,
-     46.542,
-     41.52
+     77.495,
+     72.512,
+     69.533,
+     74.219,
+     67.861,
+     66.739,
+     66.465,
+     66.347,
+     45.544,
+     45.287,
+     44.99,
+     44.595
     ],
     "FYCPR": [
-     785.812,
-     753.558,
-     719.755,
-     683.417,
-     650.715,
-     612.327,
-     575.35,
-     537.627,
-     498.826,
-     459.93,
-     419.953,
-     379.738
+     589.358,
+     594.913,
+     599.793,
+     603.012,
+     569.372,
+     571.501,
+     575.347,
+     578.981,
+     401.823,
+     404.172,
+     405.948,
+     407.865
     ],
     "PSCR": [
      0.0,
@@ -7038,7 +7038,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 36.2
+   "runtime_s": 35.4
   },
   {
    "var": "CGG",
@@ -7294,7 +7294,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 9.0
+   "runtime_s": 8.8
   },
   {
    "var": "CGG",
@@ -7563,7 +7563,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 11.8
+   "runtime_s": 11.5
   },
   {
    "var": "CGG",
@@ -7821,7 +7821,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 37.2
+   "runtime_s": 36.8
   },
   {
    "var": "CGG",
@@ -7849,49 +7849,49 @@
     "2027Q3",
     "2027Q4"
    ],
-   "published_conventions_note": "delta_gdp follows the OBR's published multiplier convention, not model dynamics: impact multiplier 0.6 for current (day-to-day) departmental spending (OBR, Economic and fiscal outlook, July 2015, Box 3.2 'Fiscal multipliers' (obr.uk/box/fiscal-multipliers); taper restated in OBR, 'Dynamic scoring of policy measures in OBR forecasts' (articles.obr.uk)), fading linearly to zero over 20 quarters from the shock start. The linear path shape is this repo's choice \u2014 the OBR publishes the impact value and the zero endpoint, not the path. Imposed as a GDPM add-factor on the shocked run only; the model's own channel for this instrument is an accounting identity (1.0-flat passthrough) and cannot produce this profile. Component deltas (delta_cons_m, delta_if_m) are NOT overridden \u2014 they are what the model's own equations give in the imposed run, so e.g. delta_if_m stays exactly zero for a capital-spending shock even though delta_gdp follows the convention.",
+   "published_conventions_note": "delta_gdp follows the OBR's published multiplier convention, not model dynamics: public services, 0.45, 0.42, 0.29, 0.13, 0.04, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/). Imposed as a GDPM add-factor on the shocked run only; the model's own channel for this instrument is an accounting identity (1.0-flat passthrough) and cannot produce this profile. Component deltas (delta_cons_m, delta_if_m) are NOT overridden \u2014 they are what the model's own equations give in the imposed run, so e.g. delta_if_m stays exactly zero for a capital-spending shock even though delta_gdp follows the convention.",
    "deltas_m": {
     "GDPM": [
-     750.0,
-     712.5,
-     675.0,
-     637.5,
-     600.0,
+     562.5,
+     562.5,
+     562.5,
      562.5,
      525.0,
-     487.5,
-     450.0,
-     412.5,
-     375.0,
-     337.5
+     525.0,
+     525.0,
+     525.0,
+     362.5,
+     362.5,
+     362.5,
+     362.5
     ],
     "GDPMPS": [
      -418.424,
-     1663.596,
-     1592.86,
-     1845.812,
-     -1590.783,
-     2016.629,
-     -677.421,
-     -9421.041,
-     -88.449,
-     -12497.974,
-     -12936.98,
-     -13066.028
+     1664.137,
+     1593.122,
+     1846.195,
+     -1591.372,
+     2016.917,
+     -677.769,
+     -9421.042,
+     -88.08,
+     -12499.329,
+     -12937.365,
+     -13066.16
     ],
     "CONS": [
      -4.651,
-     28.102,
-     32.842,
-     29.836,
-     -28.369,
-     8.689,
-     -25.486,
-     -115.488,
-     73.972,
-     78.285,
-     329.839,
-     745.202
+     28.108,
+     32.832,
+     29.805,
+     -28.442,
+     8.594,
+     -25.617,
+     -115.643,
+     73.795,
+     78.06,
+     329.6,
+     744.946
     ],
     "IF": [
      0.0,
@@ -7909,17 +7909,17 @@
     ],
     "IBUSX": [
      -367.492,
-     -244.978,
-     -10.853,
-     313.425,
-     300.209,
-     -13.778,
-     27.65,
-     -1767.174,
-     -3918.373,
-     -6482.838,
-     -11648.787,
-     -17155.712
+     -244.716,
+     -10.33,
+     314.309,
+     301.629,
+     -12.747,
+     28.756,
+     -1766.04,
+     -3917.112,
+     -6481.416,
+     -11647.496,
+     -17154.33
     ],
     "M": [
      0.0,
@@ -7951,31 +7951,31 @@
     ],
     "HHDI": [
      219.855,
-     233.816,
-     9.67,
-     -235.015,
-     -143.12,
-     -14.46,
-     -31.472,
-     1344.19,
-     2768.54,
-     4691.151,
-     8329.815,
-     12223.049
+     233.567,
+     9.245,
+     -235.643,
+     -143.812,
+     -15.219,
+     -32.304,
+     1343.323,
+     2767.593,
+     4690.086,
+     8328.852,
+     12222.022
     ],
     "FYCPR": [
      -412.422,
-     1639.764,
-     1569.762,
-     1818.732,
-     -1568.429,
-     1988.508,
-     -668.061,
+     1640.298,
+     1570.02,
+     1819.108,
+     -1569.01,
+     1988.792,
+     -668.404,
      -9291.92,
-     -87.246,
-     -12329.349,
-     -12763.669,
-     -12892.476
+     -86.882,
+     -12330.686,
+     -12764.048,
+     -12892.607
     ],
     "PSCR": [
      0.0,
@@ -8092,7 +8092,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 24.0
+   "runtime_s": 23.4
   },
   {
    "var": "TYEM",
@@ -8342,7 +8342,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 16.7
+   "runtime_s": 31.3
   },
   {
    "var": "TYEM",
@@ -8596,7 +8596,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 23.1
+   "runtime_s": 38.1
   },
   {
    "var": "TYEM",
@@ -8850,7 +8850,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 21.6
+   "runtime_s": 35.9
   },
   {
    "var": "TYEM",
@@ -9104,7 +9104,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 8.0
+   "runtime_s": 15.8
   },
   {
    "var": "TYEM",
@@ -9358,7 +9358,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 7.5
+   "runtime_s": 14.9
   },
   {
    "var": "TYEM",
@@ -9612,7 +9612,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 18.9
+   "runtime_s": 35.0
   },
   {
    "var": "TYEM",
@@ -9879,7 +9879,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 15.0
+   "runtime_s": 27.7
   },
   {
    "var": "TYEM",
@@ -10135,7 +10135,7 @@
     0.0,
     0.0
    ],
-   "runtime_s": 23.6
+   "runtime_s": 38.9
   }
  ]
 }
