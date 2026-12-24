@@ -77,7 +77,7 @@ Set when they apply:
 | `solver_warning`, `horizon_warning` | Some quarters did not converge, or the shock runs past `end` |
 | `mechanical_passthrough`, `multiplier_warning` | The shocked variable enters the GDP identity directly, so the GDP change is accounting, not a multiplier |
 | `dead_channel`, `dead_channel_warning` | The instrument has no route to GDP (government investment under the default closure) |
-| `imports_note` | `import_response` is off (the default): imports are held at baseline, so the whole change in demand falls on UK output and the GDP effect is overstated |
+| `imports_note` | `import_response` is off (the default) and the shock is not to an import line itself: imports are held at baseline, so the whole change in demand falls on UK output and the GDP effect is overstated |
 | `transmission_note`, `obr_published_impact_multiplier` | How the instrument reaches GDP, and the OBR's published multipliers for comparison |
 | `costing_sign_convention`, `delta_hhdi_m`, `delta_rhhdi_m`, `delta_gdpmps_m`, `gdp_deflator`, `gdp_per_revenue_current_price`, `gdp_per_revenue_real`, `gdp_per_revenue_basis_note` | `var="HHDI_ADDFACTOR"`: the sign convention, the household income change and GDP per pound of revenue on both bases |
 | `investment_closure_plateau_fraction` and other `investment_closure_...` keys | `investment_closure=True`: how far the response has got towards its long-run level |

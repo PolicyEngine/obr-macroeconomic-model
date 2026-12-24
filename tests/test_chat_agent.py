@@ -427,3 +427,14 @@ def test_the_agent_quotes_the_committed_results():
         for q in (0, 3):
             quoted_m = 1000 * impact["delta_vs_baseline"][q]
             assert quoted_m == pytest.approx(want[q], abs=0.0501)
+
+
+def test_the_agent_passes_on_the_explorer_note():
+    """The caveats written by the generator must reach the chat user."""
+    note = agent.execute_tool("scenario_impact", {"scenario_id": "export_rise"})["note"]
+    explorer = Path(__file__).resolve().parents[1] / (
+        "dashboard/public/data/explorer_data.json"
+    )
+    assert note == json.loads(explorer.read_text())["meta"]["note"]
+    assert "business investment is a residual" in note
+    assert "not an OBR forecast" in note

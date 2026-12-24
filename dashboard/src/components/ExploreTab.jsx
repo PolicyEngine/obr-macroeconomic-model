@@ -425,6 +425,9 @@ export default function ExploreTab({ explorer, embedded = false }) {
             )}
           </ResponsiveContainer>
         </div>
+        {meta && meta.note ? (
+          <p className="m-0 text-xs leading-5 text-slate-500">{meta.note}</p>
+        ) : null}
       </div>
 
       {/* Description card */}

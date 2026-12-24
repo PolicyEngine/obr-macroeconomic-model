@@ -208,16 +208,12 @@ def test_government_investment_channel_is_dead_and_says_so():
         "CGIPS now reaches total investment — the channel is alive; delete "
         "this test and benchmark it against the OBR's 1.0 capital multiplier"
     )
-    # The GDP residue is solver residue, not a channel, so pin its mechanism
-    # rather than only its size. All of it is consumption: a one-quarter
-    # FYCPR spike on a stalled Gauss-Seidel quarter is locked in by the ratio
-    # recursion WYQC/WYQC(-1) = FYCPR/FYCPR(-1) (WYQC ends ~5% low while
-    # FYCPR is back within 0.2%), and WYQC -> PIRHH -> HHDI -> CONS carries it
-    # to GDP. The same spike occurs when the reform baseline runs free; it is
-    # larger in GBP since 2026-10 only because WYQC now sits at its EFO-level
-    # ~GBP 20bn. Measured: -GBP 0.32bn at q12 (11% of the shock), up from
-    # -0.14bn. It is non-monotone in the shock (a GBP 1.5bn or 6bn shock
-    # leaves < GBP 0.02bn), which is what residue looks like.
+    # The GDP change is not an investment channel, so pin its mechanism rather
+    # than only its size: all of it is consumption. In the committed size sweep
+    # (results/site_figures.json, cgips_size_sweep: 8 quarters from 2026Q1,
+    # not this test's 12 from 2025Q1) a GBP 3bn shock lowers GDP by GBP 2m in
+    # the first quarter and GBP 15m in the eighth. It is proportional to the
+    # shock: GBP 1.5bn gives half of that and GBP 6bn twice.
     np.testing.assert_allclose(
         df["delta_gdp_m"].to_numpy(), df["delta_cons_m"].to_numpy(), atol=1e-6
     )

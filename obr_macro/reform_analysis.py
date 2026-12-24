@@ -247,10 +247,10 @@ def _check_instrument_domain(template, var, values, start: str) -> None:
 # `IF` has no live equation in the published model (both IF identities are
 # commented out), so it stays at its EFO value and the government-investment
 # chain CGIPS -> GGIPS -> GGI -> IF never reaches the GDP identity. Measured on
-# a sustained +GBP 3bn/quarter CGIPS shock over 12 quarters: delta_IF is
+# a sustained +GBP 3bn/quarter CGIPS shock (8 quarters from 2026Q1;
+# results/site_figures.json, cgips_size_sweep, key 3000): delta_IF is
 # EXACTLY 0.0 in every quarter and delta_GDP is small and
-# NEGATIVE (-GBP 2m at q1 to -GBP 21m at q12, default closure, October 2026
-# EFO) — i.e. a GBP 12bn/year public investment programme
+# NEGATIVE (-GBP 2m in the first quarter to -GBP 15m in the eighth) — i.e. a GBP 12bn/year public investment programme
 # reads as a small GDP *contraction*. That residue is deflator noise, not a
 # crowding-out result, and it is the wrong sign to report either way.
 # tests/test_stress.py already excludes CGIPS from its instrument list for this
@@ -2252,8 +2252,8 @@ def run_five_reforms():
     #
     # KNOWN DEAD: the chain stops at GGI. IF has no live equation under the
     # demand closure, so GGI never reaches the GDP identity — delta_IF is
-    # exactly zero and delta_GDP is -£2m at q1 to -£21m at q12 (deflator
-    # noise). run_reform emits a dead_channel warning for it. Kept in the
+    # exactly zero and delta_GDP is -£2m to -£15m over 8 quarters from 2026Q1
+    # (results/site_figures.json, cgips_size_sweep, key 3000). run_reform emits a dead_channel warning for it. Kept in the
     # demo so the defect is visible rather than quietly dropped; do not quote
     # this row as a public-investment multiplier.
     print(
