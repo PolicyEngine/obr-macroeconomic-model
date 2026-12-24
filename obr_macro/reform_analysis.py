@@ -251,7 +251,11 @@ def _check_instrument_domain(template, var, values, start: str) -> None:
 # results/site_figures.json, cgips_size_sweep, key 3000): delta_IF is
 # EXACTLY 0.0 in every quarter and delta_GDP is small and
 # NEGATIVE (-GBP 2m in the first quarter to -GBP 15m in the eighth) — i.e. a GBP 12bn/year public investment programme
-# reads as a small GDP *contraction*. That residue is deflator noise, not a
+# reads as a small GDP *contraction*. It is proportional to the shock and
+# negative in every quarter. It is a side effect of holding IF: measured
+# business investment IBUS, the residual, falls by nearly the shock; the listing
+# books part of IBUS as household investment (IHHPS, l.122), which builds
+# housing wealth GPW (l.831), and consumption falls with that wealth (l.4). Not a
 # crowding-out result, and it is the wrong sign to report either way.
 # tests/test_stress.py already excludes CGIPS from its instrument list for this
 # reason; the warning makes the same fact visible to anyone calling
@@ -952,9 +956,9 @@ def _impose_published_convention(
     do NOT cancel — the non-cancelling difference IS the convention. The
     add-factor for each quarter starts at (convention target - measured raw
     delta) and is then corrected until the imposed run lands on the target,
-    including the removal of the raw run's deflator noise (the wrong-signed
-    residue a dead CGIPS shock leaves in GDP is part of what is being
-    overridden).
+    including the removal of the small GDP fall that a dead CGIPS shock
+    leaves in the raw run (a side effect of holding IF; it is part of what is
+    being overridden).
 
     Why the correction passes. The one-shot add-factor is exact only when the
     GDPM add-factor has no feedback onto GDPM. That holds under the published
@@ -2078,8 +2082,11 @@ def run_reform(
                 "path to GDP under the demand closure: IF has no live equation "
                 "in the published model, so the CGIPS -> GGIPS -> GGI -> IF "
                 "chain never reaches the GDP identity. delta_IF is exactly "
-                "zero and the small GDP residue is deflator noise of "
-                "indeterminate sign. This result is not a public-investment "
+                "zero. GDP still falls a little, in proportion to the shock. "
+                "That is a side effect of holding IF: business investment, the "
+                "residual, falls by nearly the shock, the listing counts part of "
+                "it as household investment, so housing wealth and consumption "
+                "slip. It is not crowding out. This result is not a public-investment "
                 "multiplier and must not be reported as one. Two labelled "
                 "routes give it a path: investment_closure=True switches on "
                 "the listing's commented-out IF identity (l.86), so GDP moves "

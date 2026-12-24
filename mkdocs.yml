@@ -129,6 +129,7 @@ nav:
   - Validation:
       - Testing: testing.md
       - Calibration scorecard: calibration_scorecard.md
+      - Why the benchmarked checks fail: evaluation_variants.md
       - Review of the published model: published_model_review.md
   - Reference:
       - Data and results: data.md

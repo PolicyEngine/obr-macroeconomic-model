@@ -45,6 +45,8 @@ jobs:
         run: uv run --group chat pytest -q
       - name: Evaluation rows match the committed results
         run: uv run python scripts/build_evaluation.py --check
+      - name: Evaluation diagnosis matches its stored runs
+        run: uv run python scripts/evaluation_variants.py --check
 
   wheel:
     name: Wheel builds and ships its data assets (HARD GATE)
@@ -154,6 +156,7 @@ jobs:
           tests/test_forecast_docs.py
           tests/test_dashboard_fresh.py
           tests/test_demo_shocks_fresh.py
+          tests/test_evaluation_variants.py
 
   calibration-report:
     name: Calibration scorecard (report only — never gates)
