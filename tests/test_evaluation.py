@@ -28,13 +28,19 @@ ROLES = {
     "free_running_gap_gdp": "regression_pin",
     "free_running_gap_consumption": "regression_pin",
 }
-RANGES = {
-    "bank_rate_100bp_gdp_peak",
-    "bank_rate_100bp_inflation_peak",
-    "gov_consumption_multiplier_vs_ramey",
+# The registry's benchmark numbers: (value, low, high). The site's build fails
+# on a number that differs from the registry.
+BENCHMARKS = {
+    "bank_rate_100bp_gdp_peak": (None, -0.35, -0.2),
+    "bank_rate_100bp_inflation_peak": (None, -0.4, -0.2),
+    "gov_consumption_multiplier_y1": (0.6, None, None),
+    "gov_consumption_multiplier_vs_ramey": (None, 0.6, 1.0),
+    "income_tax_multiplier_y1": (0.3, None, None),
 }
-# The calibration gaps are measured against the EFO itself.
+# The costing is an input, and the calibration gaps are measured against the
+# EFO itself, so the registry gives these no benchmark.
 NO_BENCHMARK = {
+    "basic_rate_1p_costing",
     "anchored_baseline_gap_gdp",
     "free_running_gap_gdp",
     "free_running_gap_consumption",
@@ -98,17 +104,15 @@ def test_benchmarks_are_sourced(checks):
         bench = checks[id_]["benchmark"]
         if id_ in NO_BENCHMARK:
             assert bench["kind"] == "none"
+            assert (bench["value"], bench["low"], bench["high"]) == (None,) * 3
             continue
-        assert bench["kind"] == ("range" if id_ in RANGES else "point")
+        numbers = (bench["value"], bench["low"], bench["high"])
+        assert numbers == BENCHMARKS[id_], id_
+        assert bench["kind"] == ("range" if numbers[0] is None else "point")
         for field in ("source", "locator", "url", "quote", "opened"):
             assert bench[field], f"{id_}: benchmark has no {field}"
         assert bench["url"].startswith("https://")
         assert len(bench["quote"].split()) <= 15
-        if bench["kind"] == "range":
-            assert bench["value"] is None and bench["low"] < bench["high"]
-        else:
-            assert bench["low"] is None and bench["high"] is None
-            assert bench["value"] > 0
 
 
 def test_evidence_files_and_tests_exist(checks):
@@ -170,11 +174,10 @@ def test_multiplier_rows(checks, shocks):
 def test_costing_and_calibration_rows(checks, shocks):
     costing = checks["basic_rate_1p_costing"]["value"]
     assert costing == pytest.approx(4 * shocks["household_costing"]["shock"] / 1000)
-    hmrc = checks["basic_rate_1p_costing"]["benchmark"]["value"]
-    assert (
-        f"{100 * (1 - costing / hmrc):.1f}% lower"
-        in (checks["basic_rate_1p_costing"]["note"])
-    )
+    hmrc = 6.9  # £bn, 2026-27; quoted in the note, not a benchmark
+    note = checks["basic_rate_1p_costing"]["note"]
+    assert f"HMRC gives £{hmrc}bn" in note
+    assert f"{100 * (1 - costing / hmrc):.1f}% lower" in note
 
     anchored = _results("site_figures")["figures"]["anchored_horizon"]
     assert (

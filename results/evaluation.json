@@ -26,7 +26,7 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
    },
-   "note": "Same experiment as the Bank's: +1pp held for one year, then back to base. The peak here is in quarter 4. Bank Rate reaches GDP only through household interest flows and consumption; investment, sterling, house prices and gilt yields do not respond. The Bank's model has a policy rule and this one does not. The opt-in monetary_conditioning overlay is not used."
+   "note": "Same shock as the Bank's: +1pp held for one year, then back to base. The peak here is in quarter 4. Bank Rate reaches GDP only through household interest flows and consumption; investment, sterling, house prices and gilt yields do not respond. The Bank's simulation assumes a monetary policy rule (p. 170) and this one has none. The opt-in monetary_conditioning overlay is not used."
   },
   {
    "id": "bank_rate_100bp_inflation_peak",
@@ -120,7 +120,7 @@
    },
    "evidence": {
     "path": "results/demo_shocks.json",
-    "test": "tests/test_tax_scenarios.py"
+    "test": "tests/test_tax_scenarios.py::test_income_tax_gdp_per_pound_raised_is_pinned"
    },
    "note": "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and revenue are both in current prices and prices do not move, which equals the real GDP change in per cent for a tax rise of 1% of GDP, the OBR's basis. The OBR's newer table gives 0.33 for tax in year 0 and 0.30 in year 1 (OBR, Dynamic scoring of policy measures in OBR forecasts, November 2023, table 'OBR fiscal multipliers', https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/). The profile also differs: the OBR's fades to zero over five years, and this one keeps rising through quarter 12."
   },
@@ -131,22 +131,22 @@
    "unit": "£bn a year, 2026-27",
    "interval": null,
    "benchmark": {
-    "kind": "point",
-    "value": 6.9,
+    "kind": "none",
+    "value": null,
     "low": null,
     "high": null,
-    "source": "HM Revenue & Customs, Direct effects of illustrative tax changes, June 2025",
-    "locator": "Section 5, Income Tax rates, basic rate row, 2026 to 2027 column",
-    "url": "https://www.gov.uk/government/statistics/direct-effects-of-illustrative-tax-changes/direct-effects-of-illustrative-tax-changes-bulletin-january-2025",
-    "quote": "Change basic rate by 1p 6900",
-    "opened": "2026-12-24",
+    "source": null,
+    "locator": null,
+    "url": null,
+    "quote": null,
+    "opened": null,
     "approx": false
    },
    "evidence": {
     "path": "results/demo_shocks.json",
     "test": "tests/test_model_invariants.py::test_basic_rate_costing_is_within_15pct_of_hmrc_reckoner"
    },
-   "note": "Not an output of this model. The figure is the PolicyEngine UK microsimulation's static costing, which the emulator takes as given as the size of a household-income shock. For comparison, HMRC gives £6.9bn for the same year; this costing is 6.3% lower. HMRC's figure includes behavioural responses and this one does not. Only 2026-27 is matched; the gap is wider in 2028-29."
+   "note": "Not an output of this model. The figure is the PolicyEngine UK microsimulation's static costing, which the emulator takes as given as the size of a household-income shock. For comparison, HMRC gives £6.9bn for the same year (HM Revenue & Customs, Direct effects of illustrative tax changes, June 2025, section 5, Income Tax rates, basic rate row, 2026 to 2027 column, https://www.gov.uk/government/statistics/direct-effects-of-illustrative-tax-changes/direct-effects-of-illustrative-tax-changes-bulletin-january-2025); this costing is 6.3% lower. HMRC's figure includes behavioural responses and this one does not. Only 2026-27 is matched. In 2028-29 HMRC gives £8.2bn and the costing, interpolated between its 2026 and 2030 values, is about £6.9bn, so the gap is wider."
   },
   {
    "id": "anchored_baseline_gap_gdp",

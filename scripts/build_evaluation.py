@@ -71,16 +71,14 @@ OBR_2023 = (
     "table 'OBR fiscal multipliers', "
     "https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/"
 )
-HMRC = dict(
-    source=(
-        "HM Revenue & Customs, Direct effects of illustrative tax changes, June 2025"
-    ),
-    locator="Section 5, Income Tax rates, basic rate row, 2026 to 2027 column",
-    url=(
-        "https://www.gov.uk/government/statistics/"
-        "direct-effects-of-illustrative-tax-changes/"
-        "direct-effects-of-illustrative-tax-changes-bulletin-january-2025"
-    ),
+# Quoted in the costing row's note only: the registry gives that row no benchmark.
+HMRC_BN = 6.9
+HMRC = (
+    "HM Revenue & Customs, Direct effects of illustrative tax changes, June 2025, "
+    "section 5, Income Tax rates, basic rate row, 2026 to 2027 column, "
+    "https://www.gov.uk/government/statistics/"
+    "direct-effects-of-illustrative-tax-changes/"
+    "direct-effects-of-illustrative-tax-changes-bulletin-january-2025"
 )
 
 
@@ -196,7 +194,7 @@ def build():
     scorecard = _load("calibration_scorecard.json")
     rate, cgg = shocks["bank_rate"], shocks["cgg"]
     costing_bn = shocks["household_costing"]["shock"] * 4 / 1000
-    costing_gap = 100 * (1 - costing_bn / 6.9)
+    costing_gap = 100 * (1 - costing_bn / HMRC_BN)
     demo_test = "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
     gate = "tests/test_model_invariants.py::"
 
@@ -216,11 +214,12 @@ def build():
             ),
             DEMO,
             demo_test,
-            "Same experiment as the Bank's: +1pp held for one year, then back to "
+            "Same shock as the Bank's: +1pp held for one year, then back to "
             "base. The peak here is in quarter 4. Bank Rate reaches GDP only "
             "through household interest flows and consumption; investment, "
             "sterling, house prices and gilt yields do not respond. The Bank's "
-            "model has a policy rule and this one does not. The opt-in "
+            "simulation assumes a monetary policy rule (p. 170) and this one has "
+            "none. The opt-in "
             "monetary_conditioning overlay is not used.",
         ),
         _check(
@@ -298,7 +297,8 @@ def build():
                 **OBR,
             ),
             DEMO,
-            "tests/test_tax_scenarios.py",
+            "tests/test_tax_scenarios.py::"
+            "test_income_tax_gdp_per_pound_raised_is_pinned",
             "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and "
             "revenue are both in current prices and prices do not move, which "
             "equals the real GDP change in per cent for a tax rise of 1% of GDP, "
@@ -311,20 +311,18 @@ def build():
             "by_construction",
             costing_bn,
             "£bn a year, 2026-27",
-            _benchmark(
-                "point",
-                "Change basic rate by 1p 6900",
-                value=6.9,
-                **HMRC,
-            ),
+            NO_BENCHMARK,
             DEMO,
             gate + "test_basic_rate_costing_is_within_15pct_of_hmrc_reckoner",
             "Not an output of this model. The figure is the PolicyEngine UK "
             "microsimulation's static costing, which the emulator takes as given "
             "as the size of a household-income shock. For comparison, HMRC gives "
-            f"£6.9bn for the same year; this costing is {costing_gap:.1f}% lower. "
+            f"£{HMRC_BN}bn for the same year ({HMRC}); this costing is "
+            f"{costing_gap:.1f}% lower. "
             "HMRC's figure includes behavioural responses and this one does not. "
-            "Only 2026-27 is matched; the gap is wider in 2028-29.",
+            "Only 2026-27 is matched. In 2028-29 HMRC gives £8.2bn and the "
+            "costing, interpolated between its 2026 and 2030 values, is about "
+            "£6.9bn, so the gap is wider.",
         ),
         _check(
             "anchored_baseline_gap_gdp",
