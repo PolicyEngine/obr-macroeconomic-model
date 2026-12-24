@@ -24,7 +24,7 @@ Five rows of `results/evaluation.json` have a benchmark, and the default run fai
 - **No option brings all five rows to their benchmarks.** Leaving out the imposed convention, only the 12-quarter spending multiplier ever lands in its range. No option moves inflation at all.
 - **Letting imports respond is the only modelled channel that lowers the spending multiplier much.** It closes about a quarter of the first-year gap to 0.6. It also makes the Bank Rate and income tax effects smaller, which moves both further from their benchmarks.
 - **Moving the mortgage rate with Bank Rate is the largest step on the Bank Rate row.** The GDP peak goes from −0.06% to −0.15%, still short of −0.2%.
-- **`published_conventions` lands near 0.6 because it imposes 0.6.** It says nothing about the model.
+- **`published_conventions` gives 0.555 because it imposes the OBR's 0.6**, fading in a straight line to zero over five years from the first quarter. 0.555 is the average of 0.60, 0.57, 0.54 and 0.51. The straight line is our choice. It says nothing about the model.
 
 ## How to read the tables
 
@@ -101,7 +101,7 @@ Benchmark: −0.4 to −0.2.
 - The consumer spending deflator follows CPI (l.333), so it does not move either.
 - The output gap (l.743) is computed but no other equation uses it.
 - The mortgage rate reaches mortgage interest payments (l.316) and through them the retail prices index (RPI), not CPI.
-- With employment responding, unemployment enters the earnings equation (l.232), but earnings do not feed CPI.
+- Average earnings (l.232) do evaluate and move a little, but they do not feed CPI, and the wage bill (l.589) is dropped, so they do not reach household income either.
 
 So the zero is a missing channel, not an estimate that Bank Rate has no effect on prices.
 
@@ -135,10 +135,12 @@ Benchmark: 0.6.
 **What is missing.**
 
 - **The first pound is accounting.** Spending is part of the GDP identity, so GDP rises by the shock itself. Consumption adds about 0.02.
-- **Imports.** Total imports `M` have no equation. With the overlay, imports take about a tenth of the shock. About two-thirds of that rests on an assumed goods elasticity of 1; the rest is the listing's own services equation (l.223).
+- **Imports.** Total imports `M` have no equation. With the overlay, imports take about a tenth of the shock, which closes about a quarter of the gap to 0.6. Just under a tenth of the gap (8%) closes on the listing's own equations. The rest of the quarter rests on the assumed goods elasticity of 1 (`results/demand_overlays.json`, which also has a run with that elasticity at 0).
 - **Everything that crowds spending out.** The OBR says its multipliers fade because of "changes in monetary policy, the exchange rate" and real wages ([November 2023 article](https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/)). None of these responds to spending here. No option adds them, so about three-quarters of the gap to 0.6 stays.
 
 The value with `published_conventions` is below 0.6 because the fade starts in the first quarter ([medium-term convergence](medium_term_convergence.md)).
+
+The benchmark is the OBR's July 2015 value; its November 2023 table gives lower figures for public services, 0.45 in year 0 and 0.42 in year 1, and 0.33 and 0.30 for tax.
 
 ## Government consumption, 12 quarters
 
@@ -192,7 +194,7 @@ Benchmark: 0.3.
 **What is missing.**
 
 - **Speed.** Household income falls by the whole tax at once, but consumption takes up only 9% of the loss in quarter 1 and 19% in quarter 4. The short-run elasticity of consumption to income is 0.10 and the long-run one is 0.44 (l.4). In this run GDP lost per pound raised passes 0.3 in quarter 8, while the OBR's multiplier is falling by then.
-- **Second-round effects.** Total investment is held, and the wage bill (l.589) does not evaluate, so lower demand does not cut pay or investment.
+- **Second-round effects.** Total investment is held, and the wage bill (l.589) does not evaluate, so lower demand does not cut household pay or investment.
 - **Employment** adds a little. **Imports** take some away, because part of the lost consumption was imported. The gap is therefore not explained by the missing import channel; it is wider once that is added.
 
 ## Should any option become the default?

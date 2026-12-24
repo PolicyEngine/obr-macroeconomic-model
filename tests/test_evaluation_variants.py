@@ -126,6 +126,24 @@ def test_the_page_states_its_purpose_and_quotes_the_runs(payload, page):
     assert f"{ratio:.1f} times larger" in page
 
 
+def test_the_page_splits_the_import_effect_as_the_overlay_runs_do(page):
+    shock = json.loads((ROOT / "results" / "demand_overlays.json").read_text())[
+        "shocks"
+    ]["cgg_1pct_gdp"]
+
+    def year_one(run):
+        return sum(shock[run]["gdp_per_pound"][:4]) / 4
+
+    default = year_one("default")
+    listing = default - year_one("import_response_goods_elasticity_0")
+    full = default - year_one("import_response")
+    assert (
+        f"Just under a tenth of the gap ({100 * listing / (default - 0.6):.0f}%)"
+        in page
+    )
+    assert 0.23 < full / (default - 0.6) < 0.27  # "about a quarter"
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize(
     "var, switches",

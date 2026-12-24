@@ -250,7 +250,23 @@ def test_government_investment_lowers_gdp_through_housing_wealth():
     assert delta("IF") == 0.0
     cash_ibus = [level(s, "PIBUS") * level(s, "IBUS") / 100 for s in (base, shocked)]
     assert cash_ibus[1] - cash_ibus[0] == pytest.approx(-3000.0, abs=1.0)
-    assert delta("IHHPS") < -100
+
+    # l.122: IHHPS grows with this basket. The quarter before is history, the
+    # same in both runs, so the ratio of the two runs is the basket's ratio.
+    def basket(solver):
+        return (
+            0.8456 * level(solver, "IHPS")
+            + 0.5674 * level(solver, "IPRLPS")
+            + 0.0803 * level(solver, "PIBUS") / 100 * level(solver, "IBUS")
+        )
+
+    for code in ("IHHPS", "IHPS", "IPRLPS", "PIBUS", "IBUS"):
+        before = [float(s.data[code].iloc[t - 1]) for s in (base, shocked)]
+        assert np.isfinite(before[0]) and before[0] == before[1], code
+    assert level(shocked, "IHHPS") / level(base, "IHHPS") == pytest.approx(
+        basket(shocked) / basket(base), rel=1e-6
+    )
+    assert delta("IHHPS") < 0
     assert delta("GPW") == pytest.approx(delta("IHHPS") / 1000, rel=1e-3)
     # l.4's impact coefficient on real housing wealth is 0.1269445.
     wealth_effect = (
@@ -260,6 +276,28 @@ def test_government_investment_lowers_gdp_through_housing_wealth():
     )
     assert delta("CONS") == pytest.approx(wealth_effect, rel=0.05)
     assert delta("GDPM") == pytest.approx(delta("CONS"), abs=1e-3)
+
+
+def test_earnings_evaluate_but_the_wage_bill_does_not():
+    """Quoted in docs/evaluation_variants.md, docs/price_passthrough.md and
+    docs/medium_term_convergence.md: average earnings PSAVEI (l.232) solve and
+    respond, but the wage bill WFP (l.589) is dropped for missing ADJW, so
+    earnings do not reach household income. CPI is an input."""
+    from obr_macro.reform_analysis import _build_reform_template
+
+    start = end = "2025Q1"
+    template = _build_reform_template("CGG", start, end, False, None)
+    base, shocked = template.clone(), template.clone()
+    shocked.apply_shock("CGG", 1250.0, start, 1)
+    base.solve(start, end)
+    shocked.solve(start, end)
+    t = base.period_idx(start)
+    for solver in (base, shocked):
+        assert "PSAVEI" not in solver.last_solve_report["dropped"]
+        assert "WFP" in solver.last_solve_report["dropped"]
+    delta = shocked.data.iloc[t] - base.data.iloc[t]
+    assert abs(delta["PSAVEI"]) > 1e-3
+    assert delta["WFP"] == 0.0 and delta["CPI"] == 0.0
 
 
 def test_opposite_shocks_are_antisymmetric(spending_reforms):

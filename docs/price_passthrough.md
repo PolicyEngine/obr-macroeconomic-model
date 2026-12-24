@@ -35,7 +35,7 @@ Terms used below:
 | `RPCOST`, `SCOST`, `CCOST`, `UTCOST`, `MCOST` (cost indices, l.262–l.270) | Live identities; they carry unit labour costs, import prices and indirect taxes | Dropped: their 2009 bases are unpublished |
 | `MKR` (retail markup, l.284), `MKGW` (wholesale markup, l.280) | Solved backwards from the imposed `CPI` and `PPIY`, so the markup is whatever is left over | Dropped with the cost indices |
 | `CPIX` (l.288: cost × markup) | Live | Dropped |
-| `PSAVEI` (average earnings, l.232) | Has a term in `CPI` | Dropped, and so is the wage bill `WFP` (l.589). Wages and salaries stay on their data path |
+| `PSAVEI` (average earnings, l.232) | Has a term in `CPI` | Live, and moves a little with a shock. The wage bill `WFP` (l.589), which would carry it to household income, is dropped because `ADJW` has no data, so wages and salaries stay on their data path |
 | `PR`, `RPI` (retail prices, l.319 and l.321) | Built from `PRXMIP`, which has no equation, and mortgage payments (`PRMIP`, l.316); `CPI` does not enter | Do not follow `CPI` |
 | `PIF` (investment deflator, l.337) | The residual of current-price GDP | Live. Under the default closure it absorbs any gap between pinned current-price GDP and its components |
 | `PXNOG`, `PMNOG` (export and import prices of non-oil goods, l.323 and l.327) | Follow producer prices, world prices and sterling | Live, but none of their inputs responds to a domestic shock |
