@@ -12,6 +12,15 @@ Generated from the docstrings in `obr_macro`. The main entry point is `run_refor
 
 ::: obr_macro.reform_analysis.run_five_reforms
 
+## Public borrowing labels
+
+::: obr_macro.borrowing
+    options:
+      show_root_heading: false
+      members:
+        - classify
+        - attach_borrowing
+
 ## The solver
 
 ::: obr_macro.full_solver.FullOBRSolver

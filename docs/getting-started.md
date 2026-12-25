@@ -49,8 +49,10 @@ Each `run_reform` call builds and solves the model twice over 12 quarters. The f
 | `pct_gdp` | The change as a percentage of baseline GDP in that quarter |
 | `delta_cons_m` | Change in real household consumption (`CONS`), £m |
 | `delta_if_m` | Change in real total investment (`IF`), £m |
+| `delta_psnb_m` and eight more | Change in public borrowing, spending and receipts, £m, current prices. **Positive borrowing means more borrowing** ([Public borrowing](borrowing.md)) |
+| `borrowing_label`, `borrowing_reason`, `borrowing_split_label`, `borrowing_split_reason` | What those figures are worth, and why. Do not quote a figure labelled `artefact` |
 
-Every delta is shocked run minus baseline in the same quarter, so positive means the variable is higher than it would otherwise be. Values are per quarter, not cumulative.
+Every delta is shocked run minus baseline in the same quarter, so positive means the variable is higher than it would otherwise be. A borrowing figure the model cannot give is missing, not zero. Values are per quarter, not cumulative.
 
 ### Reading `df.attrs`
 
