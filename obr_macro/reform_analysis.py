@@ -325,7 +325,8 @@ TRANSMISSION_NOTES = {
         "surplus, and households lose the quasi-corporation withdrawals "
         "(WYQC, l.641) that scale with profits. CPI is exogenous in the "
         "listing (l.314 commented out), so there is no price channel; the "
-        "response is about a tenth of the OBR's 0.35 VAT convention (#60)."
+        "response is about a tenth of the OBR's figures: 0.33 for any tax "
+        "in the first year (November 2023) and 0.35 for VAT (July 2015) (#60)."
     ),
     "TXFUEL": (
         "Receipts reach PSCR and CGNB one for one. GDP moves only through "
@@ -430,7 +431,8 @@ PRICE_PASSTHROUGH_NOTE = (
     "unpublished shares (linearised at base). The GDP deflator PGDP stays at "
     "its EFO path under the nominal-GDP pin. Nothing in the published "
     "equations makes the consumption response fade, so later quarters can "
-    "exceed the OBR's tapering 0.35 convention."
+    "exceed the OBR's tapering figures: 0.33 for any tax in the first year "
+    "(November 2023) and 0.35 for VAT (July 2015)."
 )
 
 MONETARY_CONDITIONING = {

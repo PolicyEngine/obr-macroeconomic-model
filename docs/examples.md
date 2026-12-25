@@ -165,7 +165,7 @@ df = run_reform(name="VAT +1pp", var="VREC", shock=2200, periods=12)
 
 **Result** (`results/demo_shocks.json`, key `vat`): GDP −27 / −52 / −82 £m at q1 / q4 / q12; current-price ratio 0.013 / 0.026 / 0.043 ([demo.md](demo.md)). `PSCR` +2,200 and `CGNB` −2,200 every quarter.
 
-**What it means.** CPI is exogenous in the published listing, so the tax cannot reach prices. It lands on profits, and only the part of profits that households draw from their businesses reaches consumption. The OBR's VAT multiplier is 0.35, fading.
+**What it means.** CPI is exogenous in the published listing, so the tax cannot reach prices. It lands on profits, and only the part of profits that households draw from their businesses reaches consumption. The OBR's multiplier is 0.33 for any tax in year 0 (November 2023) and was 0.35 for VAT (July 2015), both fading.
 
 ### With `price_passthrough=True`
 
@@ -178,7 +178,7 @@ df = run_reform(name="VAT +1pp, pass-through", var="VREC", shock=2200,
 
 **Result** (`results/demo_shocks.json`, key `vat_passthrough`): GDP −363 / −697 / −1,231 £m; current-price ratio 0.175 / 0.345 / 0.638 at q1 / q4 / q12 ([demo.md](demo.md)). CPI is 0.41% higher in q1 (`price_passthrough_detail.cpi_pct_delta`, first value 0.4078).
 
-**What it means.** The overlay passes the tax into CPI through the listing's own cost-push weights, with the retail markup held at baseline. That is a labelled judgement overlay, not the shipped listing. The q4 ratio is close to the OBR's 0.35, but the response keeps building because nothing in the published equations makes consumption fade. See [price pass-through](price_passthrough.md). Fuel duty (`TXFUEL`) accepts the same option.
+**What it means.** The overlay passes the tax into CPI through the listing's own cost-push weights, with the retail markup held at baseline. That is a labelled judgement overlay, not the shipped listing. The q4 ratio is close to the OBR's 0.33 (November 2023, all tax) and 0.35 (July 2015, VAT), but the response keeps building because nothing in the published equations makes consumption fade. See [price pass-through](price_passthrough.md). Fuel duty (`TXFUEL`) accepts the same option.
 
 ## :material-factory: Corporation tax { #corporation-tax }
 
