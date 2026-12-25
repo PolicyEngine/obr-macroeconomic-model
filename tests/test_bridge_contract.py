@@ -89,6 +89,9 @@ EXPECTED_RUN_REFORM_KWARGS = [
     # Added 21 Nov 2026, after the two above and defaulting to False: the
     # debt-interest overlay (obr_macro/debt_interest.py).
     "debt_interest",
+    # Added 26 Dec 2026, last and defaulting to False: the cyclical effect on
+    # borrowing (obr_macro/borrowing.py).
+    "cyclical_borrowing",
 ]
 
 
@@ -141,6 +144,7 @@ def test_run_reform_defaults_are_stable():
     assert sig.parameters["employment_response"].default is False
     # The debt-interest overlay is strictly opt-in.
     assert sig.parameters["debt_interest"].default is False
+    assert sig.parameters["cyclical_borrowing"].default is False
 
 
 # What obr_macro/borrowing.py reads.
