@@ -66,8 +66,10 @@ def test_every_option_of_run_reform_is_considered(script):
     from obr_macro import run_reform
 
     experiment = {"name", "var", "shock", "start", "end", "periods"}
-    assert set(inspect.signature(run_reform).parameters) - experiment == set(
-        script.SWITCHES
+    # Only appends two borrowing columns, and every row here scores GDP or prices.
+    cannot_move_a_row = {"cyclical_borrowing"}
+    assert set(inspect.signature(run_reform).parameters) - experiment == (
+        set(script.SWITCHES) | cannot_move_a_row
     )
 
 
