@@ -17,6 +17,9 @@ What it does not check: the equations the solver replaces or drops after
 parsing, the data, or whether an equation is good economics. One reading is
 shared on purpose: in ``@dateval("2008:07")`` a number above 4 is a month.
 EViews' manual is not in the repo, so that rests on the listing's own use.
+Two forms that programs read differently, ``a^b^c`` and ``-a^b``, do not occur
+in the listing; the parser refuses them, so a new listing cannot bring one in
+unseen.
 
 The method follows an audit of 24 December 2026, which compared 296 equations
 on the model's data. Made-up data reaches the ones whose inputs are missing.
@@ -118,6 +121,9 @@ class Parser:
         if self.peek()[1] in ("+", "-"):
             sign = self.take()
             node = self.signed()
+            if node[:2] == ("bin", "^"):
+                # Programs differ on whether -a^b is -(a^b). The listing has none.
+                raise SyntaxError("a sign in front of a power")
             return ("neg", node) if sign == "-" else node
         return self.power()
 
@@ -392,3 +398,9 @@ def test_the_check_would_catch_a_misreading(reference, package, find, replace):
     finally:
         package.equations = original
     assert wrong and all(w.startswith(f"l.{reference[i][0]} ") for w in wrong)
+
+
+@pytest.mark.parametrize("text", ["X = A^B^C", "X = -A^B", "X = 2 * -A(-1)^B"])
+def test_the_parser_refuses_powers_that_programs_read_differently(text):
+    with pytest.raises(SyntaxError):
+        Parser(tokenise(text)).equation()
