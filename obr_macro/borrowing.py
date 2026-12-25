@@ -85,6 +85,11 @@ _ENTERED = (
     "Borrowing moves by the amount entered, and nothing else in the listing moves."
 )
 
+_ABROAD = (
+    "Paid abroad. Borrowing moves by the amount entered, and nothing else in "
+    "the public accounts moves. The current account does."
+)
+
 # Shocks to a receipts line: the revenue is the input, not a result.
 _RECEIPTS_LINES = ("TYEM", "EENIC", "VREC", "TXFUEL", "EMPNIC")
 _RECEIPTS_REASON = (
@@ -93,15 +98,14 @@ _RECEIPTS_REASON = (
 )
 # Payments with no route to income or activity in the listing.
 _COMPLETE_LINES = {
-    "TROD": "Paid abroad. "
-    + _ENTERED.replace("listing moves", "public accounts moves"),
+    "TROD": _ABROAD,
     "CGNCGA": "Paid abroad. " + _ENTERED,
     "LANCGA": "Paid abroad or to other sectors. " + _ENTERED,
     "DICGOP": _ENTERED + " The listing pays the interest to nobody.",
     "DILAPR": _ENTERED + " The listing pays the interest to nobody.",
     "DIPCOP": _ENTERED + " The listing pays the interest to nobody.",
-    "EUVAT": _ENTERED + " The payment ended and is zero in the baseline.",
-    "GNP4": _ENTERED + " The payment ended and is zero in the baseline.",
+    "EUVAT": _ABROAD + " The payment ended and is zero in the baseline.",
+    "GNP4": _ABROAD + " The payment ended and is zero in the baseline.",
     "NNSCTP": (
         "The revenue is the amount entered, not something the model works out. "
         "Corporation tax receipts move no activity in the listing."
@@ -182,6 +186,11 @@ _RL_OFF = (
 _RL_ON = (
     "Extra interest on new gilts from the debt_interest overlay only. " + _NO_RECEIPTS
 )
+_CGG_DEBT_INTEREST = (
+    "The cash cost of the spending, plus interest on the extra borrowing from "
+    "the debt_interest overlay. " + _NO_RECEIPTS
+)
+_LA_NOT_SOLVED = "Local authority borrowing could not be solved in this window."
 _EMPNIC_SPLIT = (
     "General government borrowing is right. The split is not: local authority pay "
     "rises with the contribution and the listing books it as a central government "
@@ -204,8 +213,32 @@ def classify(
     The first pair is for the public sector figures, the second for general,
     central and local government borrowing. The overlays that change activity
     only (conventions, price pass-through, import and employment responses)
-    do not change a label: receipts do not respond with them either.
+    do not change a label: receipts do not respond with them either. The
+    debt-interest overlay does change borrowing, and was solved with ``CGG``
+    and ``RL`` only, so any other shock with it is not assessed.
     """
+    label, reason, split_label, split_reason = _classify(
+        var,
+        nominal_consistent,
+        nominal_gdp_pin,
+        investment_closure,
+        debt_interest,
+        converged,
+    )
+    if not la_live and split_label not in WITHHELD:
+        split_label, split_reason = NOT_ASSESSED, _LA_NOT_SOLVED
+    return label, reason, split_label, split_reason
+
+
+def _classify(
+    var,
+    nominal_consistent,
+    nominal_gdp_pin,
+    investment_closure,
+    debt_interest,
+    converged,
+):
+    """``classify`` before the check on the local authority identity."""
     if var in _NOT_MODELLED_LINES:
         reason = _NOT_MODELLED_LINES[var]
         return NOT_MODELLED, reason, NOT_MODELLED, reason
@@ -222,6 +255,8 @@ def classify(
         return nothing("Not checked for this shock under the investment closure.")
     if not nominal_gdp_pin and not investment_closure:
         return nothing("Not checked under the published closure.")
+    if debt_interest and var not in ("RL", "CGG"):
+        return nothing("Not checked for this shock with debt_interest=True.")
 
     if var == "RL":
         label, reason = ACCOUNTING, _RL_ON
@@ -245,6 +280,8 @@ def classify(
             label, reason = COMPLETE, _COMPLETE_LINES[var]
         elif investment and investment_closure:
             label, reason = ACCOUNTING, "The cash cost only. " + _NO_RECEIPTS
+        elif debt_interest:  # CGG, by the check above
+            label, reason = ACCOUNTING, _CGG_DEBT_INTEREST
         else:
             label, reason = ACCOUNTING, _ACCOUNTING_LINES[var]
     else:
@@ -252,13 +289,6 @@ def classify(
 
     if var == "EMPNIC":
         return label, reason, ARTEFACT, _EMPNIC_SPLIT
-    if not la_live:
-        return (
-            label,
-            reason,
-            NOT_ASSESSED,
-            "Local authority borrowing could not be solved in this window.",
-        )
     if var == "DIPCOP":
         return (
             label,

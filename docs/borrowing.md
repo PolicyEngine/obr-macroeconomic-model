@@ -51,7 +51,7 @@ First-year change in public sector net borrowing (2025Q1 to 2025Q4), £m, from s
 | Household costing (`HHDI_ADDFACTOR`) | £1,616m raised | `not_modelled` | none | Takes money from household income but not into receipts. The costing entered is the first-round borrowing effect |
 | Income tax receipts (`TYEM`) | £1,725m | `accounting_only` | −6,900 | |
 | Employee NICs (`EENIC`) | £1,337.5m | `accounting_only` | −5,350 | |
-| Employer NICs (`EMPNIC`) | £1,000m | `accounting_only`; split `artefact` | −4,000 | General government is right. Central −4,288 and local +288 are not |
+| Employer NICs (`EMPNIC`) | £1,000m | `accounting_only`; split `artefact` | −4,000 | General government is right. Central −4,293 and local +293 are not |
 | VAT (`VREC`) | £2,200m | `accounting_only` | −8,800 | The same with `price_passthrough=True` |
 | Fuel duty (`TXFUEL`) | £300m | `accounting_only` | −1,200 | |
 | Corporation tax receipts (`NNSCTP`) | £900m | `complete_within_listing` | −3,600 | Moves no activity in the listing |
@@ -70,7 +70,9 @@ First-year change in public sector net borrowing (2025Q1 to 2025Q4), £m, from s
 | Grants abroad and ended EU payments (`TROD`, `CGNCGA`, `LANCGA`, `EUVAT`, `GNP4`) | £1,000m | `complete_within_listing` | 4,000 | |
 | Pay, imputed items, `ECNET`, `CGP` | £1,000m | `artefact` | 0 | [Why](limitations.md) |
 
-Any other shock, and any other combination with the published or investment closure, returns `not_assessed`.
+Any other shock returns `not_assessed`. So does any other combination with the published closure, the investment closure or `debt_interest=True`.
+
+The overlays that change activity only (published conventions, price pass-through, import and employment responses) keep the label. They were solved with government consumption, VAT or public investment, not with every shock. The label rests on the listing: no receipts line reads activity.
 
 ## No independent benchmark
 

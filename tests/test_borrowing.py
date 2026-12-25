@@ -124,8 +124,25 @@ def test_unchecked_runs_return_no_label_that_vouches_for_them():
     assert classify("CGG", **IC)[0] == NOT_ASSESSED
     assert classify("VREC", **IC)[0] == NOT_ASSESSED
     # Local authority borrowing not solved: the public sector figure stands.
-    label, _, split, _ = classify("CGSB", la_live=False, **ON)
-    assert (label, split) == (ACCOUNTING, NOT_ASSESSED)
+    for var, options, want in (
+        ("CGSB", ON, ACCOUNTING),
+        ("EMPNIC", {}, ACCOUNTING),
+        ("DIPCOP", ON, COMPLETE),
+        ("CGIPS", {}, ARTEFACT),
+        ("LAWS", {}, ARTEFACT),
+    ):
+        label, _, split, _ = classify(var, la_live=False, **options)
+        assert (label, split) == (want, NOT_ASSESSED), var
+
+
+def test_the_debt_interest_overlay_is_never_called_complete():
+    """It adds interest to the amount entered, and was solved for two shocks."""
+    label, reason, *_ = classify("CGG", debt_interest=True, **ON)
+    assert label == ACCOUNTING and "interest on the extra borrowing" in reason
+    assert classify("RL", debt_interest=True)[0] == ACCOUNTING
+    for var in borrowing._COMPLETE_LINES:
+        assert classify(var, debt_interest=True, **ON)[0] == NOT_ASSESSED, var
+    assert classify("VREC", debt_interest=True)[0] == NOT_ASSESSED
 
 
 def test_no_receipts_line_reads_activity():
@@ -201,7 +218,7 @@ CASES = [
     ("TXFUEL", 300.0, {}, ACCOUNTING, ACCOUNTING, -1200, -1200, 0),
     ("TYEM", 1725.0, {}, ACCOUNTING, ACCOUNTING, -6900, -6900, 0),
     ("EENIC", 1337.5, {}, ACCOUNTING, ACCOUNTING, -5350, -5350, 0),
-    ("EMPNIC", 1000.0, {}, ACCOUNTING, ARTEFACT, -4000, -4288.0, 288.0),
+    ("EMPNIC", 1000.0, {}, ACCOUNTING, ARTEFACT, -4000, -4293.4, 293.4),
     ("NNSCTP", 900.0, {}, COMPLETE, COMPLETE, -3600, -3600, 0),
     ("CGIPS", 1000.0, {}, ACCOUNTING, ACCOUNTING, 4000, 4000, 0),
     ("LAIPS", 1000.0, {}, ACCOUNTING, ACCOUNTING, 4000, 0, 4000),
@@ -232,7 +249,7 @@ CASES = [
     ("DIPCOP", 1000.0, {}, COMPLETE, COMPLETE, 4000, 0, 0),
     ("ECNET", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -4000, 0),
     ("LAWS", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -4000, 4000),
-    ("CGWS", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -56.4, 56.4),
+    ("CGWS", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -56.3, 56.3),
     ("RCGIM", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -4000, 0),
     ("RLAIM", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -4000, 0),
     ("CGP", 1000.0, {}, ARTEFACT, ARTEFACT, 0, 0, 0),
