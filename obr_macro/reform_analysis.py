@@ -2348,8 +2348,8 @@ def run_reform(
         converged=out.attrs.get("solver_converged", True),
         la_live=la_live,
     )
-    out.attrs["cyclical_borrowing"] = bool(cyclical_borrowing)
     if cyclical_borrowing:
+        out.attrs["cyclical_borrowing"] = True
         attach_cyclical_borrowing(out, baseline_data, t_start, t_end)
         out.attrs["cyclical_borrowing_note"] = CYCLICAL_NOTE
     return out
