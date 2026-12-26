@@ -92,6 +92,9 @@ EXPECTED_RUN_REFORM_KWARGS = [
     # Added 26 Dec 2026, last and defaulting to False: the cyclical effect on
     # borrowing (obr_macro/borrowing.py).
     "cyclical_borrowing",
+    # Added 26 Dec 2026, last and defaulting to False: the OBR's small model
+    # alongside a Bank Rate shock (obr_macro/small_model.py).
+    "small_model",
 ]
 
 
@@ -145,6 +148,7 @@ def test_run_reform_defaults_are_stable():
     # The debt-interest overlay is strictly opt-in.
     assert sig.parameters["debt_interest"].default is False
     assert sig.parameters["cyclical_borrowing"].default is False
+    assert sig.parameters["small_model"].default is False
 
 
 # What obr_macro/borrowing.py reads.

@@ -72,6 +72,8 @@ Raised in review (November 2026): the Bank Rate response here is below Bank of E
 - **What would narrow it.** Sourced pass-throughs from Bank Rate to the deposit rate, gilt yields, sterling and house prices, and a live cost-of-capital chain. Round 3's illustrative run with unsourced pass-throughs gave −0.25%, inside the range; it is not adopted (above).
 - **The BoE SVAR replication** (`PolicyEngine/boe-var-model`) is a different experiment: an identified policy surprise, not a rate path held for four quarters. Its figures are not reproduced in this repository. The PolicyEngine Macro site sets the benchmark and both models side by side (`/models/compare`, the 100bp question).
 
+- **The OBR's own small model** gives a much larger effect for the same shock: output falls 1.0% and inflation 0.3 points at the peak. `small_model=True` reports it next to this model's result ([The OBR's small model](small_model.md)).
+
 ## Audit: the retail-rate income effect
 
 Round 3 found that moving retail rates 1:1 with Bank Rate cut real household income by 1.06% at the peak, and flagged this for audit. The audit found the following:

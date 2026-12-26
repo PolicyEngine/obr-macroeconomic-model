@@ -31,7 +31,7 @@ from obr_macro.published_conventions import (
     target_gdp_delta,
 )
 from obr_macro.transpiler import ParsedEquation, EViewsTranspiler
-from obr_macro import demand_overlays
+from obr_macro import demand_overlays, small_model as small_model_module
 
 
 # Standard equations for closure swaps
@@ -1694,6 +1694,7 @@ def run_reform(
     employment_response: bool = False,
     debt_interest: bool = False,
     cyclical_borrowing: bool = False,
+    small_model: bool = False,
 ):
     """Run a reform scenario and return results DataFrame.
 
@@ -1813,6 +1814,12 @@ def run_reform(
             coefficients. Nothing is solved again and no other column changes.
             Not with debt_interest. A labelled judgement overlay. Default
             False (unchanged). See docs/borrowing.md.
+        small_model: Only for ``var="R"`` (Bank Rate) held for up to four
+            quarters. If True, append ``small_model_gdp_pct``,
+            ``small_model_inflation_pp`` and ``small_model_bank_rate_pp``: the
+            response of the OBR's separate small economic model to the same
+            shock. Nothing is solved again and no other column changes. Default
+            False (unchanged). See docs/small_model.md.
     """
     _check_demand_overlays(
         var,
@@ -1829,6 +1836,12 @@ def run_reform(
             "monetary_conditioning applies only to a Bank Rate shock (var='R'); "
             f"got var={var!r}."
         )
+    if small_model:
+        if var != "R":
+            raise ValueError(
+                f"small_model applies only to a Bank Rate shock (var='R'); got var={var!r}."
+            )
+        small_model_module.check_path(shock_path(shock, periods))
     if price_passthrough and var not in PRICE_PASSTHROUGH_VARS:
         raise ValueError(
             "price_passthrough applies only to an indirect-tax shock "
@@ -2352,6 +2365,8 @@ def run_reform(
         out.attrs["cyclical_borrowing"] = True
         attach_cyclical_borrowing(out, baseline_data, t_start, t_end)
         out.attrs["cyclical_borrowing_note"] = CYCLICAL_NOTE
+    if small_model:
+        small_model_module.attach_small_model(out, shock_path(shock, periods))
     return out
 
 

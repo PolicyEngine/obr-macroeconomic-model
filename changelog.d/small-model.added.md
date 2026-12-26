@@ -1,0 +1,1 @@
+`run_reform(..., "R", ..., small_model=True)` appends the response of the OBR's separate small economic model (July 2026 article) to a Bank Rate shock of up to four quarters: GDP, inflation and Bank Rate. Off by default; no existing column or committed result changes. See `docs/small_model.md`.
