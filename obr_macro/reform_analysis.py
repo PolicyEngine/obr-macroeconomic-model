@@ -1578,6 +1578,46 @@ def apply_spending_shock(
     return list(legs)
 
 
+def import_response_default(
+    var,
+    *,
+    investment_closure=False,
+    published_conventions=False,
+    nominal_gdp_pin=None,
+    monetary_conditioning=False,
+    price_passthrough=False,
+    debt_interest=False,
+) -> "str | None":
+    """Why ``import_response`` defaults to off for a run, or None if it is on.
+
+    The default is on wherever the overlay was measured. It is off for the
+    shocks and options :func:`_check_demand_overlays` refuses, so choosing one
+    of those options never raises because of a default.
+    """
+    if var in demand_overlays.IMPORT_RESPONSE_EXCLUDED_VARS:
+        return f"the shock is to {var}, an import line itself"
+    for chosen, name in (
+        (investment_closure, "investment_closure"),
+        (published_conventions, "published_conventions"),
+        (nominal_gdp_pin is False, "nominal_gdp_pin=False"),
+        (monetary_conditioning, "monetary_conditioning"),
+        (price_passthrough, "price_passthrough"),
+        (debt_interest, "debt_interest"),
+    ):
+        if chosen:
+            return f"it was not measured together with {name}"
+    return None
+
+
+def resolve_small_model(small_model, var, shock, periods) -> bool:
+    """Resolve the ``small_model`` default: on for Bank Rate held up to four quarters."""
+    if small_model is not None:
+        return bool(small_model)
+    if var != "R":
+        return False
+    return len(shock_path(shock, periods)) <= small_model_module.MAX_QUARTERS
+
+
 def _check_demand_overlays(
     var,
     import_response,
@@ -1644,9 +1684,17 @@ def _attach_demand_overlay_labels(
     shocked_data,
     t_start,
     t_end,
+    import_response_off_reason=None,
 ) -> None:
     """Record the demand overlays (on or off) in ``out.attrs``."""
     out.attrs["import_response"] = bool(import_response)
+    if import_response_off_reason:
+        out.attrs["import_response_off_reason"] = (
+            "import_response is on by default but off in this run: "
+            f"{import_response_off_reason}. Do not read the difference between "
+            "this run and a default run as the effect of the option alone; "
+            "compare it with a run that sets import_response=False."
+        )
     if not import_response and var not in demand_overlays.IMPORT_RESPONSE_EXCLUDED_VARS:
         out.attrs["imports_note"] = demand_overlays.IMPORTS_HELD_NOTE
     if import_response:
@@ -1659,7 +1707,7 @@ def _attach_demand_overlay_labels(
             out.attrs["mechanical_passthrough"] = False
         if "multiplier_warning" in out.attrs:
             out.attrs["multiplier_warning"] += (
-                " import_response=True is on in this run: imports respond "
+                " import_response is on in this run (the default): imports respond "
                 "through a labelled overlay (see import_response_note), so "
                 "the GDP delta is below the passthrough figures quoted above."
             )
@@ -1690,11 +1738,11 @@ def run_reform(
     monetary_conditioning: bool = False,
     price_passthrough: bool = False,
     nominal_consistent: "bool | None" = None,
-    import_response: bool = False,
+    import_response: "bool | None" = None,
     employment_response: bool = False,
     debt_interest: bool = False,
     cyclical_borrowing: bool = False,
-    small_model: bool = False,
+    small_model: "bool | None" = None,
 ):
     """Run a reform scenario and return results DataFrame.
 
@@ -1787,8 +1835,10 @@ def run_reform(
             total less the listing's oil imports, and total imports as the
             sum. A labelled judgement overlay, not the shipped listing
             (which holds total imports exogenous). Demand closure only; not
-            with price_passthrough or monetary_conditioning. Default False
-            (unchanged). See obr_macro/demand_overlays.py.
+            with price_passthrough or monetary_conditioning. Default None: on
+            wherever it can be combined with the other options, else off (see
+            resolve_import_response). False gives the listing as published.
+            See obr_macro/demand_overlays.py.
         employment_response: If True, the change in market sector employment
             from the listing's own l.145 is passed one for one to total
             employment on the shocked run, so unemployment responds. A
@@ -1819,8 +1869,25 @@ def run_reform(
             ``small_model_inflation_pp`` and ``small_model_bank_rate_pp``: the
             response of the OBR's separate small economic model to the same
             shock. Nothing is solved again and no other column changes. Default
-            False (unchanged). See docs/small_model.md.
+            None: on for a Bank Rate shock of up to four quarters, else off.
+            These columns are the answer to quote for Bank Rate; the
+            ``delta_*`` columns leave out most of its effect. See
+            docs/small_model.md.
     """
+    import_response_by_default = import_response is None
+    import_response_off_reason = None
+    if import_response_by_default:
+        import_response_off_reason = import_response_default(
+            var,
+            investment_closure=investment_closure,
+            published_conventions=published_conventions,
+            nominal_gdp_pin=nominal_gdp_pin,
+            monetary_conditioning=monetary_conditioning,
+            price_passthrough=price_passthrough,
+            debt_interest=debt_interest,
+        )
+        import_response = import_response_off_reason is None
+    small_model = resolve_small_model(small_model, var, shock, periods)
     _check_demand_overlays(
         var,
         import_response,
@@ -1931,19 +1998,51 @@ def run_reform(
     # reported", never a crash.
     baseline_report = getattr(baseline, "last_solve_report", None)
     baseline_data = baseline.data.copy()
+    held = None
     if import_response:
-        demand_overlays.apply_import_response(
-            shocked, baseline_data, baseline.period_idx(start), baseline.period_idx(end)
-        )
+        if import_response_by_default:
+            held = shocked.clone()
+        try:
+            demand_overlays.apply_import_response(
+                shocked,
+                baseline_data,
+                baseline.period_idx(start),
+                baseline.period_idx(end),
+            )
+        except demand_overlays.OverlayUnavailable as error:
+            # A default must not stop a run that solves without it. The result
+            # says why imports were held; asking for the overlay still raises.
+            if held is None:
+                raise
+            shocked, import_response = held, False
+            import_response_off_reason = str(error)
     if employment_response:
         demand_overlays.apply_employment_response(
             shocked, baseline_data, baseline.period_idx(start), baseline.period_idx(end)
         )
     shocked.solve(start, end)
     shocked_report = getattr(shocked, "last_solve_report", None)
-    demand_overlays.require_overlay_equations_live(
-        shocked_report, import_response, employment_response
-    )
+    try:
+        demand_overlays.require_overlay_equations_live(
+            shocked_report, import_response, employment_response
+        )
+    except demand_overlays.OverlayUnavailable as error:
+        if held is None or not import_response:
+            raise
+        shocked, import_response = held, False
+        import_response_off_reason = str(error)
+        if employment_response:
+            demand_overlays.apply_employment_response(
+                shocked,
+                baseline_data,
+                baseline.period_idx(start),
+                baseline.period_idx(end),
+            )
+        shocked.solve(start, end)
+        shocked_report = getattr(shocked, "last_solve_report", None)
+        demand_overlays.require_overlay_equations_live(
+            shocked_report, False, employment_response
+        )
     shocked_data = shocked.data.copy()
 
     # Build results
@@ -2327,6 +2426,7 @@ def run_reform(
         shocked_data,
         t_start,
         t_end,
+        import_response_off_reason,
     )
     out.attrs["debt_interest"] = bool(debt_interest)
     if debt_interest_detail is not None:
@@ -2367,6 +2467,9 @@ def run_reform(
         out.attrs["cyclical_borrowing_note"] = CYCLICAL_NOTE
     if small_model:
         small_model_module.attach_small_model(out, shock_path(shock, periods))
+    elif var == "R":
+        out.attrs["small_model"] = False
+        out.attrs["small_model_note"] = small_model_module.OFF_NOTE
     return out
 
 

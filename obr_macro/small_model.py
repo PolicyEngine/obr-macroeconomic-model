@@ -56,7 +56,16 @@ NOTE = (
     "rebuilt from its July 2026 article without the exchange rate. Bank Rate "
     "follows the shock while it lasts and the small model's policy rule after "
     "that. Do not add them to delta_gdp_m: both contain the effect on "
-    "consumption. Source: " + SOURCE + "."
+    "consumption. For a Bank Rate question quote these columns: the large "
+    "model has no route from Bank Rate to prices or business investment. "
+    "Source: " + SOURCE + "."
+)
+# Attached to a Bank Rate result without the columns above.
+OFF_NOTE = (
+    "The OBR's small economic model is not in this result, so the effect shown "
+    "leaves out most of what Bank Rate does and has no effect on inflation. "
+    f"It covers rises held for up to {MAX_QUARTERS} quarters, the length the "
+    f"OBR charts: pass periods={MAX_QUARTERS} or less to get it."
 )
 
 

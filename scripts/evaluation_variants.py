@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import importlib.util
+import inspect
 import json
 import platform
 import subprocess
@@ -62,7 +63,8 @@ ROW_INSTRUMENT = {
 # Every option of run_reform, set away from its default. For CGG the default of
 # nominal_consistent depends on the closure, so its switch flips that default.
 SWITCHES = {
-    "import_response": True,
+    "small_model": False,
+    "import_response": False,
     "employment_response": True,
     "debt_interest": True,
     "published_conventions": True,
@@ -111,15 +113,36 @@ def refusal(var, kwargs):
     raise AssertionError("run_reform returned without building a template")
 
 
+def imports_already_off(var, kwargs):
+    """The other options already turn the import response off by themselves."""
+    options = {
+        k: v
+        for k, v in kwargs.items()
+        if k in inspect.signature(ra.import_response_default).parameters
+    }
+    return ra.import_response_default(var, **options) is not None
+
+
 def variants(var):
-    """Every distinct set of switches run_reform accepts for this instrument."""
-    out = []
-    for size in range(len(SWITCHES) + 1):
-        for switches in combinations(SWITCHES, size):
+    """Every distinct set of switches run_reform accepts for this instrument.
+
+    The Bank Rate rows quote the small model, which no other option changes, so
+    every other Bank Rate variant is of the large model: small_model off.
+    """
+    out = [()] if var == "R" else []
+    first = ("small_model",) if var == "R" else ()
+    others = [name for name in SWITCHES if name != "small_model"]
+    for size in range(len(others) + 1):
+        for chosen in combinations(others, size):
+            switches = first + chosen
             # The investment closure already turns the pin off.
             if {"investment_closure", "nominal_gdp_pin"} <= set(switches):
                 continue
-            if size > 1 and any((var, name) in NO_OP for name in switches):
+            if "import_response" in chosen and imports_already_off(
+                var, kwargs_for(var, chosen)
+            ):
+                continue
+            if size > 1 and any((var, name) in NO_OP for name in chosen):
                 continue
             if refusal(var, kwargs_for(var, switches)) is None:
                 out.append(switches)
@@ -184,6 +207,12 @@ def solve(var, switches):
         "var": var,
         "switches": list(switches),
         "kwargs": kwargs,
+        "import_response": bool(frame.attrs["import_response"]),
+        "small_model": {
+            c: _round(frame[c], 4)
+            for c in ("small_model_gdp_pct", "small_model_inflation_pp")
+            if c in frame
+        },
         "nonconverged_quarters": [
             str(q) for q in frame.attrs["solver_nonconverged_periods"]
         ],
@@ -210,6 +239,7 @@ def row_value(row_id, run):
     shock = {
         "shock": exp["shock"],
         "shocked_quarters": exp["periods"],
+        "run_reform": run["small_model"],
         "pair": {
             "deltas_m": run["deltas_m"],
             "baseline_levels": run["baseline_levels"],
@@ -218,7 +248,8 @@ def row_value(row_id, run):
     value = {
         "bank_rate_100bp_gdp_peak": lambda: ev.bank_rate_gdp_peak(shock),
         "bank_rate_100bp_inflation_peak": lambda: ev.peak(
-            run["delta_annual_cpi_inflation_pp"]
+            run["small_model"].get("small_model_inflation_pp")
+            or run["delta_annual_cpi_inflation_pp"]
         ),
         "gov_consumption_multiplier_y1": lambda: ev.spending_multiplier(shock, 4),
         "gov_consumption_multiplier_vs_ramey": lambda: ev.spending_multiplier(
@@ -319,7 +350,8 @@ def merge(parts):
 
 
 LABELS = {
-    "import_response": "Imports respond",
+    "small_model": "Large model",
+    "import_response": "Imports held",
     "employment_response": "Employment responds",
     "debt_interest": "Debt interest responds",
     "published_conventions": "OBR published conventions",
@@ -331,24 +363,28 @@ LABELS = {
 # One plain sentence a row: the missing or switched-off channel behind the gap.
 WHY = {
     "bank_rate_100bp_gdp_peak": (
-        "Bank Rate reaches GDP only through household interest and consumption: "
-        "investment, house prices, gilt yields and the volume of trade do not respond."
+        "The default quotes the OBR's small model, whose output equation is close to a "
+        "unit root, so its fall is large. In the large model Bank Rate reaches GDP only "
+        "through household interest and consumption."
     ),
     "bank_rate_100bp_inflation_peak": (
-        "No option can move it: the CPI equation (l.314) is commented out in the "
-        "published listing, and no equation takes the output gap (l.743) to prices."
+        "The default quotes the OBR's small model. No option moves the large model's "
+        "zero: its CPI equation (l.314) is commented out in the published listing, and "
+        "no equation takes the output gap (l.743) to prices."
     ),
     "gov_consumption_multiplier_y1": (
-        "Spending enters the GDP identity one for one, total imports have no equation, "
-        "and nothing (interest rates, sterling or real wages) crowds it out."
+        "Spending enters the GDP identity one for one. About a tenth goes on imports, "
+        "and nothing else (interest rates, sterling or real wages) crowds it out."
     ),
     "gov_consumption_multiplier_vs_ramey": (
-        "Same causes; letting imports respond is enough to bring the value inside the "
-        "range, because the range reaches 1."
+        "Inside the range because imports respond. With imports held it is just above 1, "
+        "outside it. About two-thirds of the import response rests on an assumed goods "
+        "elasticity of 1."
     ),
     "income_tax_multiplier_y1": (
-        "Consumption follows income slowly (short-run elasticity 0.10, l.4), and "
-        "investment and the wage bill do not respond to the fall in demand."
+        "Consumption follows income slowly (short-run elasticity 0.10, l.4), part of the "
+        "fall in demand is a fall in imports, and investment and the wage bill do not "
+        "respond."
     ),
 }
 HEADINGS = {

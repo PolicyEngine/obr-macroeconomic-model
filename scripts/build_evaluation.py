@@ -120,7 +120,15 @@ def peak(series):
 
 
 def bank_rate_gdp_peak(shock):
-    """Peak change in real GDP, % of baseline."""
+    """Peak change in real GDP, % of baseline: the small model's, if it ran."""
+    small = shock.get("run_reform", {}).get("small_model_gdp_pct")
+    if small:
+        return peak(small)
+    return large_model_gdp_peak(shock)
+
+
+def large_model_gdp_peak(shock):
+    """Peak change in the large model's real GDP, % of baseline."""
     pair = shock["pair"]
     pct = [
         100 * d / b
@@ -135,7 +143,11 @@ def bank_rate_inflation_peak(shock):
     The file stores the change in the CPI index but not its baseline level.
     An index that does not move in any quarter means no change in inflation;
     anything else needs the level, so it stops here instead of guessing.
+    The small model gives inflation directly and is used if it ran.
     """
+    small = shock.get("run_reform", {}).get("small_model_inflation_pp")
+    if small:
+        return peak(small)
     cpi = shock["pair"]["deltas_m"]["CPI"]
     if any(cpi):
         raise ValueError(
@@ -143,6 +155,11 @@ def bank_rate_inflation_peak(shock):
             "results/demo_shocks.json and compute the change in annual inflation"
         )
     return 0.0
+
+
+def held(shock):
+    """The same shock with imports held."""
+    return {**shock, "pair": shock["pair_imports_held"]}
 
 
 def spending_multiplier(shock, quarters):
@@ -208,13 +225,14 @@ def build():
             ),
             DEMO,
             demo_test,
-            "Same shock as the Bank's: +1pp held for one year, then back to "
-            "base. The peak here is in quarter 4. Bank Rate reaches GDP only "
-            "through household interest flows and consumption; investment, "
-            "sterling, house prices and gilt yields do not respond. The Bank's "
-            "simulation assumes a monetary policy rule (p. 170) and this one has "
-            "none. The opt-in "
-            "monetary_conditioning overlay is not used.",
+            "The answer of the OBR's separate small model (July 2026), which is "
+            "what run_reform quotes for Bank Rate held for up to four quarters. "
+            "Same shock as the Bank's: +1pp for one year; after that Bank Rate "
+            "follows the small model's rule. It was rebuilt without the exchange "
+            f"rate. The large model alone gives {large_model_gdp_peak(rate):.2f}%, "
+            "through household interest and consumption only. The small model "
+            "became the default on 26 December 2026, after both values were "
+            "known; the row fails on both, now because the fall is too large.",
         ),
         _check(
             "bank_rate_100bp_inflation_peak",
@@ -231,10 +249,13 @@ def build():
             ),
             DEMO,
             demo_test,
-            "Same run as the GDP row, over 12 quarters, so it covers the second "
-            "and third years where the Bank finds the peak. CPI is an input in "
-            "the published listing, so it cannot respond: the zero is a missing "
-            "channel, not an estimate of no effect.",
+            "Same run as the GDP row: the OBR's separate small model, over 12 "
+            "quarters, so it covers the second and third years where the Bank "
+            "finds the peak. The large model gives zero, because CPI is an input "
+            "in its published listing; that is a missing channel, not an "
+            "estimate. The small model became the default on 26 December 2026, "
+            "after this value was known to be inside the range. The effect on "
+            "GDP behind it is about three times the Bank's.",
         ),
         _check(
             "gov_consumption_multiplier_y1",
@@ -258,8 +279,10 @@ def build():
             "here is real (+£1.25bn a quarter, chained volumes). Until 24 "
             "December 2026 the benchmark was the July 2015 figure, 0.6, and was "
             "changed after this value was known; the row fails on both. Spending "
-            "enters the GDP identity directly and imports do not respond, so "
-            "about 1 is accounting, not behaviour. The opt-in "
+            "enters the GDP identity directly, so a value near 1 is mostly "
+            "accounting, not behaviour. Imports respond by default since 26 "
+            "December 2026; with imports held the value is "
+            f"{spending_multiplier(held(cgg), 4):.2f}. The opt-in "
             "published_conventions run imposes the OBR's 0.45 "
             "and is not used here.",
         ),
@@ -278,8 +301,12 @@ def build():
             DEMO,
             demo_test,
             "Cumulative over the full 12-quarter run, the nearest match to the "
-            "average multipliers the paper surveys; the first-year figure is "
-            "above 1 too. Only the abstract was read. It prints this range "
+            "average multipliers the paper surveys. It is inside the range because "
+            "imports respond, the default since 26 December 2026, a change made "
+            "after this value was known. With imports held it is "
+            f"{spending_multiplier(held(cgg), 12):.2f}, outside. About two-thirds "
+            "of the import response rests on an assumed elasticity of 1 for goods "
+            "imports. Only the abstract was read. It prints this range "
             "for average spending multipliers, but the match on "
             "country, financing and monetary response was not checked. In this "
             "run Bank Rate and taxes do not respond, and the spending is "
@@ -308,7 +335,10 @@ def build():
             "Its table has a single row for all tax, 0.33 in year 0; against "
             "0.33 the gap would be wider, and the row fails on both. The source "
             "moved from the OBR's July 2015 outlook to this article on 24 "
-            "December 2026, with the value unchanged. The profile also differs: "
+            "December 2026, with the value unchanged. Imports respond by default "
+            "since 26 December 2026, which moves this row further from the 0.3: "
+            f"with imports held it is {tax_multiplier(held(shocks['income_tax']), 4):.2f}. "
+            "The profile also differs: "
             "the OBR's fades to zero over five years, and this one keeps "
             "rising through quarter 12.",
         ),

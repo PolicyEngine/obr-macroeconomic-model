@@ -56,9 +56,10 @@ from pathlib import Path
 
 import numpy as np
 
+from obr_macro import demand_overlays
 from obr_macro.baseline import build
 from obr_macro.data import load_obr_data
-from obr_macro.reform_analysis import _build_reform_template
+from obr_macro.reform_analysis import _build_reform_template, import_response_default
 
 warnings.filterwarnings("ignore")
 
@@ -107,11 +108,18 @@ def anchored_horizon(efo):
 
 
 def pair(var, shock, start, end, periods, investment_closure):
-    """Baseline/shocked pair from one template; per-quarter deltas."""
+    """Baseline/shocked pair from one template; per-quarter deltas.
+
+    Imports respond where they do by default in ``run_reform``."""
+    imports = import_response_default(var, investment_closure=investment_closure)
     template = _build_reform_template(var, start, end, investment_closure)
     base, shocked = template.clone(), template.clone()
     shocked.apply_shock(var, shock, start, periods=periods)
     base.solve(start, end)
+    if imports is None:
+        demand_overlays.apply_import_response(
+            shocked, base.data.copy(), base.period_idx(start), base.period_idx(end)
+        )
     shocked.solve(start, end)
     nonconv = set()
     for sv in (base, shocked):
@@ -123,6 +131,7 @@ def pair(var, shock, start, end, periods, investment_closure):
         "window": [start, end],
         "shocked_quarters": periods,
         "investment_closure": investment_closure,
+        "import_response": imports is None,
         "nonconverged_quarters": sorted(nonconv),
         "deltas_m": {},
     }

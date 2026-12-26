@@ -244,6 +244,15 @@ class _FakeTemplate:
         return c
 
 
+def _no_imports(monkeypatch):
+    """The stand-in has no import series, so the import response is off."""
+    from obr_macro import reform_analysis
+
+    monkeypatch.setattr(
+        reform_analysis, "import_response_default", lambda var, **k: "test stand-in"
+    )
+
+
 def test_run_reform_normalizes_paths_fast(monkeypatch):
     """run_reform's path normalization and results window, no model build."""
     from obr_macro import reform_analysis
@@ -251,6 +260,7 @@ def test_run_reform_normalizes_paths_fast(monkeypatch):
     monkeypatch.setattr(
         reform_analysis, "_build_reform_template", lambda *a, **k: _FakeTemplate()
     )
+    _no_imports(monkeypatch)
     df = reform_analysis.run_reform(
         name="path",
         var="GDPM",
@@ -890,6 +900,7 @@ def test_run_reform_labels_a_spending_line_the_subsidy_residual_absorbs(monkeypa
         "PSNI",
     ):
         template._proto.data[col] = 500.0
+    _no_imports(monkeypatch)
     monkeypatch.setattr(
         reform_analysis, "_build_reform_template", lambda *a, **k: template
     )
@@ -1031,7 +1042,7 @@ def test_rate_instrument_cannot_leave_its_usable_domain_fast():
 
 
 def test_result_says_that_imports_are_held(monkeypatch):
-    """With import_response off, the default, total imports have no equation, so
+    """With import_response off, total imports have no equation, so
     a household tax or Bank Rate run reports a GDP change equal to its
     consumption change. The result must tell the reader why."""
     from obr_macro import reform_analysis
@@ -1039,6 +1050,7 @@ def test_result_says_that_imports_are_held(monkeypatch):
     monkeypatch.setattr(
         reform_analysis, "_build_reform_template", lambda *a, **k: _FakeTemplate()
     )
+    _no_imports(monkeypatch)
     df = reform_analysis.run_reform(
         name="any", var="GDPM", shock=1.0, start="2025Q1", end="2025Q4", periods=4
     )
@@ -1057,6 +1069,7 @@ def test_result_quotes_the_published_multipliers_from_the_table(monkeypatch):
     monkeypatch.setattr(
         reform_analysis, "_build_reform_template", lambda *a, **k: _FakeTemplate()
     )
+    _no_imports(monkeypatch)
     df = reform_analysis.run_reform(
         name="any", var="GDPM", shock=1.0, start="2025Q1", end="2025Q4", periods=4
     )

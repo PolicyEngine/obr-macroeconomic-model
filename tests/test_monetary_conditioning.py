@@ -374,7 +374,9 @@ def test_run_reform_conditioning_moves_rmort_at_the_sourced_passthrough(monkeypa
 def test_run_reform_default_leaves_rmort_alone(monkeypatch):
     """Without the flag (the default) RMORT is untouched and the frame says so."""
     ra, clones = _rate_double(monkeypatch)
-    df = ra.run_reform("r", "R", 1.0, "2025Q1", "2025Q4", periods=4)
+    df = ra.run_reform(
+        "r", "R", 1.0, "2025Q1", "2025Q4", periods=4, import_response=False
+    )
     base, shocked = clones
     assert (shocked.data["RMORT"] == base.data["RMORT"]).all()
     assert df.attrs["monetary_conditioning"] is False
