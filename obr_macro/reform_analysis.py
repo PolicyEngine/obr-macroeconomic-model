@@ -1702,14 +1702,14 @@ def _attach_demand_overlay_labels(
             baseline_data, shocked_data, t_start, t_end
         )
         out.attrs["import_response_note"] = demand_overlays.IMPORT_RESPONSE_NOTE
-        if out.attrs.get("mechanical_passthrough"):
-            # No longer one for one: part of the shock leaks into imports.
-            out.attrs["mechanical_passthrough"] = False
+        # mechanical_passthrough stays as it was: the shock still enters the GDP
+        # identity one for one, and only the import part of it is a response.
         if "multiplier_warning" in out.attrs:
             out.attrs["multiplier_warning"] += (
                 " import_response is on in this run (the default): imports respond "
                 "through a labelled overlay (see import_response_note), so "
-                "the GDP delta is below the passthrough figures quoted above."
+                "the GDP delta is below the passthrough figures quoted above "
+                "(for CGG about 0.91 to 0.92). The rest is still passthrough."
             )
     out.attrs["employment_response"] = bool(employment_response)
     if employment_response:

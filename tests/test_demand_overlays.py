@@ -248,7 +248,8 @@ def test_import_response_measured_profile(import_run, shock):
         "import_response is on in this run (the default)"
         in import_run.attrs["multiplier_warning"]
     )
-    assert import_run.attrs["mechanical_passthrough"] is False
+    # Imports take about a tenth; the rest is still the accounting identity.
+    assert import_run.attrs["mechanical_passthrough"] is True
 
 
 @pytest.mark.slow
