@@ -1,9 +1,9 @@
 {
  "source": "scripts/demo_shocks.py",
- "model_commit": "269504d13b8133c1c21b999d14530f89cdb771fe",
+ "model_commit": "2b38280100847066c7e3d91bd7894ced090b6324",
  "machine": "Darwin arm64",
  "python": "3.14.7",
- "runtime_s": 411.8,
+ "runtime_s": 496.5,
  "window": [
   "2025Q1",
   "2027Q4"
@@ -134,7 +134,7 @@
      "shocked": 0
     },
     "published_conventions": false,
-    "mechanical_passthrough": false,
+    "mechanical_passthrough": true,
     "obr_published_impact_multiplier": {
      "current_spending": 0.45,
      "capital_spending": 1.0,
@@ -142,7 +142,7 @@
      "vat": 0.33,
      "personal_tax_and_nics": 0.33
     },
-    "multiplier_warning": "Demand-closure shock: GDP delta is mechanical passthrough via the expenditure identity (multiplier 1.0 under the published closure; under the default nominal-GDP pin about 1.01 on impact, drifting up to about 1.04 by q12 because the extra nominal GDP lands in profits and a small part reaches household income and consumption; no decay). Import leakage and crowding-out channels are structurally inert in the published model file/data. This does NOT match the OBR's published multiplier for public services (0.45 in year 0, fading to zero by year 5; November 2023) \u2014 it is more than twice that figure on impact and drifts up where the OBR's fades. Do not read the path as a multiplier profile. import_response is on in this run (the default): imports respond through a labelled overlay (see import_response_note), so the GDP delta is below the passthrough figures quoted above.",
+    "multiplier_warning": "Demand-closure shock: GDP delta is mechanical passthrough via the expenditure identity (multiplier 1.0 under the published closure; under the default nominal-GDP pin about 1.01 on impact, drifting up to about 1.04 by q12 because the extra nominal GDP lands in profits and a small part reaches household income and consumption; no decay). Import leakage and crowding-out channels are structurally inert in the published model file/data. This does NOT match the OBR's published multiplier for public services (0.45 in year 0, fading to zero by year 5; November 2023) \u2014 it is more than twice that figure on impact and drifts up where the OBR's fades. Do not read the path as a multiplier profile. import_response is on in this run (the default): imports respond through a labelled overlay (see import_response_note), so the GDP delta is below the passthrough figures quoted above (for CGG about 0.91 to 0.92). The rest is still passthrough.",
     "dead_channel": false,
     "price_passthrough": false,
     "import_response": true,
@@ -1050,7 +1050,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 32.0
+   "runtime_s": 31.9
   },
   "cgg_real_only": {
    "label": "Same, real-only (nominal spending held; the default before 18 Nov 2026)",
@@ -1176,7 +1176,7 @@
      "shocked": 0
     },
     "published_conventions": false,
-    "mechanical_passthrough": false,
+    "mechanical_passthrough": true,
     "obr_published_impact_multiplier": {
      "current_spending": 0.45,
      "capital_spending": 1.0,
@@ -1184,7 +1184,7 @@
      "vat": 0.33,
      "personal_tax_and_nics": 0.33
     },
-    "multiplier_warning": "Demand-closure shock: GDP delta is mechanical passthrough via the expenditure identity (multiplier 1.0 under the published closure; under the default nominal-GDP pin about 1.01 on impact, drifting up to about 1.04 by q12 because the extra nominal GDP lands in profits and a small part reaches household income and consumption; no decay). Import leakage and crowding-out channels are structurally inert in the published model file/data. This does NOT match the OBR's published multiplier for public services (0.45 in year 0, fading to zero by year 5; November 2023) \u2014 it is more than twice that figure on impact and drifts up where the OBR's fades. Do not read the path as a multiplier profile. import_response is on in this run (the default): imports respond through a labelled overlay (see import_response_note), so the GDP delta is below the passthrough figures quoted above.",
+    "multiplier_warning": "Demand-closure shock: GDP delta is mechanical passthrough via the expenditure identity (multiplier 1.0 under the published closure; under the default nominal-GDP pin about 1.01 on impact, drifting up to about 1.04 by q12 because the extra nominal GDP lands in profits and a small part reaches household income and consumption; no decay). Import leakage and crowding-out channels are structurally inert in the published model file/data. This does NOT match the OBR's published multiplier for public services (0.45 in year 0, fading to zero by year 5; November 2023) \u2014 it is more than twice that figure on impact and drifts up where the OBR's fades. Do not read the path as a multiplier profile. import_response is on in this run (the default): imports respond through a labelled overlay (see import_response_note), so the GDP delta is below the passthrough figures quoted above (for CGG about 0.91 to 0.92). The rest is still passthrough.",
     "dead_channel": false,
     "price_passthrough": false,
     "import_response": true,
@@ -2092,7 +2092,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 28.1
+   "runtime_s": 25.7
   },
   "cgg_conventions": {
    "label": "Same, OBR published conventions",
@@ -2293,7 +2293,7 @@
     "debt_interest": false,
     "monetary_conditioning": false
    },
-   "runtime_s": 9.7
+   "runtime_s": 8.9
   },
   "income_tax": {
    "label": "Income tax basic rate +1p (GBP 6.9bn/yr)",
@@ -3333,7 +3333,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 33.9
+   "runtime_s": 30.2
   },
   "household_costing": {
    "label": "Household costing path GBP 1,616m a quarter (README)",
@@ -4459,7 +4459,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 34.1
+   "runtime_s": 41.2
   },
   "employee_nics": {
    "label": "Employee NICs main rate +1pp (GBP 5.35bn/yr)",
@@ -5499,7 +5499,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 30.5
+   "runtime_s": 63.4
   },
   "vat": {
    "label": "VAT standard rate +1pp (GBP 8.8bn/yr)",
@@ -6539,7 +6539,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 29.9
+   "runtime_s": 66.3
   },
   "fuel_duty": {
    "label": "Fuel duty +5% (GBP 1.2bn/yr)",
@@ -7579,7 +7579,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 30.5
+   "runtime_s": 60.6
   },
   "corporation_tax_receipts": {
    "label": "Corporation tax +1pp as receipts (GBP 3.6bn/yr)",
@@ -8619,7 +8619,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 30.9
+   "runtime_s": 58.2
   },
   "corporation_tax_rate": {
    "label": "Corporation tax rate +5pp, investment closure (README)",
@@ -9175,7 +9175,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 12.8
+   "runtime_s": 18.6
   },
   "bank_rate": {
    "label": "Bank Rate +1pp for 4 quarters",
@@ -10261,7 +10261,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 40.6
+   "runtime_s": 38.6
   },
   "bank_rate_conditioned": {
    "label": "Bank Rate +1pp for 4 quarters, monetary_conditioning",
@@ -10464,7 +10464,7 @@
     "small_model": true,
     "small_model_note": "Not the large model's dynamics: small_model_* columns are the response of the OBR's separate small economic model to the same Bank Rate path, rebuilt from its July 2026 article without the exchange rate. Bank Rate follows the shock while it lasts and the small model's policy rule after that. Do not add them to delta_gdp_m: both contain the effect on consumption. For a Bank Rate question quote these columns: the large model has no route from Bank Rate to prices or business investment. Source: OBR, 'An update to the OBR's small economic model' (R. Gibbs, 23 July 2026), Technical annex and Table 1, latest specification."
    },
-   "runtime_s": 6.9
+   "runtime_s": 3.9
   },
   "vat_passthrough": {
    "label": "VAT standard rate +1pp, price_passthrough (#60)",
@@ -11044,7 +11044,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 30.0
+   "runtime_s": 17.7
   },
   "fuel_duty_passthrough": {
    "label": "Fuel duty +5%, price_passthrough (#60)",
@@ -11624,7 +11624,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 31.8
+   "runtime_s": 16.4
   },
   "cgips_investment_closure": {
    "label": "Government investment +GBP 3bn a quarter, investment closure",
@@ -12182,7 +12182,7 @@
     }
    },
    "pair_matches_run_reform_max_abs_m": 0.0,
-   "runtime_s": 29.9
+   "runtime_s": 14.9
   }
  }
 }
