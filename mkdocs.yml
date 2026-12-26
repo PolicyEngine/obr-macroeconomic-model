@@ -126,6 +126,7 @@ nav:
       - Demand overlays (imports, employment): demand_overlays.md
       - Price pass-through: price_passthrough.md
       - Monetary conditioning: monetary_conditioning.md
+      - The OBR's small model: small_model.md
       - Debt interest: debt_interest.md
   - Validation:
       - Testing: testing.md
