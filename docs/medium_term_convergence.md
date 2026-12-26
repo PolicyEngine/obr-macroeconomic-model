@@ -107,7 +107,7 @@ What each column shows:
   - No equation responds to the output gap (the gap between actual and potential output).
   - Bank Rate is an input with no policy rule.
   - Consumer prices and the GDP deflator are inputs.
-  - Total exports and total imports are inputs. The listing has an equation for imported services (l.223), but it does not evaluate in our default runs and total imports do not follow it. The opt-in `import_response` overlay uses it on the shocked run (`docs/demand_overlays.md`).
+  - Total exports and total imports are inputs. The listing has an equation for imported services (l.223), but it does not evaluate in our default runs and total imports do not follow it. The `import_response` overlay, on by default since 26 December 2026 but off in the runs on this page, uses it on the shocked run (`docs/demand_overlays.md`).
   - So nothing in our runs offsets a sustained demand shock.
 
 ## A temporary shock
@@ -148,7 +148,7 @@ A household tax rise of £1,616m a quarter (the 1p basic-rate costing on [Limits
 Not implemented. Each would be new behaviour and would need its own opt-in flag and evidence.
 
 - A monetary policy rule with a price response, so that Bank Rate leans against a demand shock.
-- Live trade equations, so that higher demand leaks into imports and the exchange rate matters for volumes (`import_response` is an opt-in, labelled first step for imports only).
+- Live trade equations, so that higher demand leaks into imports and the exchange rate matters for volumes (`import_response` is a labelled first step for imports only).
 - A link from the output gap to wages and prices.
 - A government budget constraint or fiscal rule that withdraws the stimulus.
 

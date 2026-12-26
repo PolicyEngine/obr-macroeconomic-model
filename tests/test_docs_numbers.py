@@ -219,16 +219,22 @@ def test_every_demo_solve_exited_on_tolerance(demo):
 
 
 def test_dropped_equation_count_matches_results(demo, demo_md):
-    """The docs say 82 equations are dropped (an input has no data) in the
-    default window, the same in every run of the battery."""
-    counts = {
-        entry["pair"]["status"][side]["dropped"]
-        for entry in demo.values()
-        if "pair" in entry
-        for side in ("baseline", "shocked")
-    }
+    """The docs say how many equations are dropped (an input has no data) in
+    the default window: the same in every run of the battery, except that a
+    run where imports respond has a value for the services-imports equation
+    (l.223), so its shocked side drops one fewer."""
+    counts, responding = set(), set()
+    for entry in demo.values():
+        for key in ("pair", "pair_imports_held"):
+            if key not in entry:
+                continue
+            status = entry[key]["status"]
+            counts.add(status["baseline"]["dropped"])
+            on = key == "pair" and "pair_imports_held" in entry
+            (responding if on else counts).add(status["shocked"]["dropped"])
     assert len(counts) == 1, counts
     (dropped,) = counts
+    assert responding == {dropped - 1}
     assert f"the same {dropped} equations are dropped" in demo_md
     assert f"{dropped} equations lack an input" in _doc("docs/index.md")
     assert f"{dropped} are skipped at solve time" in _doc("docs/ROADMAP.md")
@@ -334,18 +340,18 @@ def test_limitations_shock_figures_match_results(demo, limitations_md):
 
 
 def test_government_consumption_ratio_matches_results(demo, limitations_md):
-    """'1.01 on impact, drifting up to 1.04 by quarter 12', and the second
+    """'0.91 on impact, drifting to 0.92 by quarter 12', and the second
     round '+£16m to +£50m'."""
     per_pound = _per_pound(demo, "cgg", "GDPM")
     assert (
-        f"{per_pound[0]:.2f} on impact, drifting up to {per_pound[11]:.2f} by quarter 12"
+        f"{per_pound[0]:.2f} on impact, drifting to {per_pound[11]:.2f} by quarter 12"
     ) in limitations_md
     cons = demo["cgg"]["run_reform"]["delta_cons_m"]
     assert f"+£{cons[0]:.0f}m to +£{cons[11]:.0f}m" in limitations_md
-    # The convergence decomposition reports the same run.
+    # The convergence decomposition reports the same run with imports held.
     leg = _results("convergence_decomposition")["legs"]["cgg_default"]
     assert leg["deltas_m"]["GDPM"][:12] == pytest.approx(
-        demo["cgg"]["run_reform"]["delta_gdp_m"], abs=0.01
+        demo["cgg"]["pair_imports_held"]["deltas_m"]["GDPM"], abs=0.01
     )
 
 
@@ -384,13 +390,13 @@ def test_debt_interest_figures_match_results(
         in examples_md
     )
 
-    # 'GDP is the same with it on or off', and the same CGG run as the demo.
+    # 'GDP is the same with it on or off', and the same CGG run as the demo with imports held.
     for name, scenario in scenarios.items():
         assert scenario["on"]["delta_gdp_m"] == pytest.approx(
             scenario["off"]["delta_gdp_m"], abs=0.01
         ), name
     assert scenarios["cgg"]["off"]["delta_gdp_m"] == pytest.approx(
-        demo["cgg"]["run_reform"]["delta_gdp_m"], abs=0.01
+        demo["cgg"]["pair_imports_held"]["deltas_m"]["GDPM"], abs=0.01
     )
 
 
@@ -411,8 +417,13 @@ def test_demand_overlay_figures_match_results(demo, examples_md, limitations_md)
         f"rise by {min(share):.0f}% to {max(share):.0f}% of the shock" in limitations_md
     )
     # The household leg is the same run as the demo battery's.
-    assert shocks["household_tax_1p"]["default"]["delta_gdp_m"] == pytest.approx(
-        demo["household_costing"]["run_reform"]["delta_gdp_m"], abs=0.01
+    household = shocks["household_tax_1p"]
+    costing = demo["household_costing"]
+    assert household["default"]["delta_gdp_m"] == pytest.approx(
+        costing["pair_imports_held"]["deltas_m"]["GDPM"], abs=0.01
+    )
+    assert household["import_response"]["delta_gdp_m"] == pytest.approx(
+        costing["run_reform"]["delta_gdp_m"], abs=0.01
     )
 
 

@@ -209,7 +209,7 @@ def solve(var, switches):
         "kwargs": kwargs,
         "import_response": bool(frame.attrs["import_response"]),
         "small_model": {
-            c: _round(frame[c], 4)
+            c: _round(frame[c])  # 3 decimals, as in results/demo_shocks.json
             for c in ("small_model_gdp_pct", "small_model_inflation_pp")
             if c in frame
         },

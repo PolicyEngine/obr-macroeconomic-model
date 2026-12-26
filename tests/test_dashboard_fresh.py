@@ -138,8 +138,8 @@ def test_explorer_equals_run_reform_where_the_experiment_is_the_same():
 
     The spending scenario is the demo battery's real-only CGG shock in every
     quarter. The Bank Rate scenario holds the rise for 12 quarters and the
-    demo for 4, so those two agree for the first four; the site figures hold
-    it for 12. The explorer stores GBP bn to four places, GBP 0.1m.
+    demo for 4, so those two agree for the first four. The explorer holds
+    imports, so it is compared with the demo's imports-held pair. The explorer stores GBP bn to four places, GBP 0.1m.
     """
     explorer = {
         sc["id"]: sc["series"] for sc in _load("explorer_data.json")["scenarios"]
@@ -154,16 +154,10 @@ def test_explorer_equals_run_reform_where_the_experiment_is_the_same():
         ("gov_spend", "cgg_real_only", 12),
         ("rate_rise", "bank_rate", 4),
     ):
-        run = demo[key]["run_reform"]
-        for code, column in (("GDPM", "delta_gdp_m"), ("CONS", "delta_cons_m")):
-            same(explorer[scenario][code][:quarters], run[column][:quarters])
-
-    sustained = _result("site_figures")["figures"]["bank_rate"]["plus_100bp_gdp_m"]
+        run = demo[key]["pair_imports_held"]["deltas_m"]
+        for code in ("GDPM", "CONS"):
+            same(explorer[scenario][code][:quarters], run[code][:quarters])
     rate = explorer["rate_rise"]["GDPM"]
-    same(
-        [rate[q] for q in (0, 3, 7, 11)],
-        [sustained[k] for k in ("q1", "q4", "q8", "q12")],
-    )
 
     # The figures recorded in the issue, GBP m at q1 and q4.
     same([explorer["gov_spend"]["GDPM"][q] for q in (0, 3)], [1266.840, 1283.282])

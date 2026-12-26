@@ -130,9 +130,9 @@ Run any of them with `uv run python scripts/<name>.py`. Each file records the sc
 |---|---|---|
 | `test_published_conventions.py` | Mixed | The encoded OBR multiplier table, and that `published_conventions=True` imposes it only on the identity and dead channels and labels the result. |
 | `test_monetary_conditioning.py` | Mixed | `monetary_conditioning=True`, the retail-rate income audit and the cost-of-capital seed (issue #50). |
-| `test_small_model.py` | Mixed | `small_model=True`: the rebuilt small model against the OBR's equations and Chart 2, and that no existing column changes. |
+| `test_small_model.py` | Mixed | The rebuilt small model against the OBR's equations and Chart 2, that no existing column changes, and when it is on by default. |
 | `test_price_passthrough.py` | Mixed | `price_passthrough=True` for VAT and fuel duty (issue #60), and government investment under the investment closure. |
-| `test_demand_overlays.py` | Mixed | `import_response=True` and `employment_response=True`; defaults unchanged. |
+| `test_demand_overlays.py` | Mixed | `import_response` and `employment_response`; when the import response is on by default, and that the default never refuses a run. |
 | `test_debt_interest.py` | Mixed | `debt_interest=True`: financing of extra borrowing and repricing of planned issuance; default unchanged. |
 | `test_gilt_yield_channel.py` | Mixed | `RL` is the 20-year gilt yield, and a gilt-yield shock reaches GDP only through the listing's l.649. |
 

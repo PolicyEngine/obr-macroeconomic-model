@@ -66,8 +66,8 @@ def test_every_option_of_run_reform_is_considered(script):
     from obr_macro import run_reform
 
     experiment = {"name", "var", "shock", "start", "end", "periods"}
-    # Both only append columns; the scored columns do not change.
-    cannot_move_a_row = {"cyclical_borrowing", "small_model"}
+    # It only appends two borrowing columns.
+    cannot_move_a_row = {"cyclical_borrowing"}
     assert set(inspect.signature(run_reform).parameters) - experiment == (
         set(script.SWITCHES) | cannot_move_a_row
     )
@@ -84,22 +84,22 @@ def test_defaults_are_the_scored_values(payload):
 def test_values_follow_from_the_stored_series(payload):
     """Recomputed here without the script's helpers."""
     runs = {(r["var"], tuple(r["switches"])): r for r in payload["runs"]}
-    imports = ("import_response",)
-    spending = runs["CGG", imports]["deltas_m"]["GDPM"]
-    assert _values(payload, "gov_consumption_multiplier_y1")[imports] == pytest.approx(
+    held = ("import_response",)
+    spending = runs["CGG", held]["deltas_m"]["GDPM"]
+    assert _values(payload, "gov_consumption_multiplier_y1")[held] == pytest.approx(
         sum(spending[:4]) / 5000, abs=5e-5
     )
     assert _values(payload, "gov_consumption_multiplier_vs_ramey")[
-        imports
+        held
     ] == pytest.approx(sum(spending) / 15000, abs=5e-5)
-    tax = runs["TYEM", imports]["deltas_m"]
-    assert _values(payload, "income_tax_multiplier_y1")[imports] == pytest.approx(
+    tax = runs["TYEM", held]["deltas_m"]
+    assert _values(payload, "income_tax_multiplier_y1")[held] == pytest.approx(
         -sum(tax["GDPMPS"][:4]) / 6900, abs=5e-5
     )
-    rate = runs["R", ("monetary_conditioning",)]
+    rate = runs["R", ("small_model", "monetary_conditioning")]
     pct = 100 * np.divide(rate["deltas_m"]["GDPM"], rate["baseline_levels"]["GDPM"])
     assert _values(payload, "bank_rate_100bp_gdp_peak")[
-        ("monetary_conditioning",)
+        ("small_model", "monetary_conditioning")
     ] == pytest.approx(pct.min(), abs=5e-5)
     assert all(set(r["deltas_m"]["CPI"]) == {0.0} for r in payload["runs"])
 
@@ -121,10 +121,13 @@ def test_the_page_states_its_purpose_and_quotes_the_runs(payload, page):
     share = [100 * c / h for c, h in zip(tax["CONS"], tax["HHDI"])]
     assert f"{share[0]:.0f}% of the loss in quarter 1 and {share[3]:.0f}%" in page
     lost = [-g / 1725 for g in tax["GDPMPS"]]
-    assert next(q for q, x in enumerate(lost, 1) if x > 0.3) == 8
-    assert "passes 0.3 in quarter 8" in page
+    assert lost == sorted(lost) and lost[11] < 0.3
+    assert f"still rising at quarter 12, to {lost[11]:.2f}" in page
     peaks = _values(payload, "bank_rate_100bp_gdp_peak")
-    ratio = peaks[("monetary_conditioning",)] / peaks[()]
+    ratio = (
+        peaks["small_model", "monetary_conditioning"]
+        / peaks["small_model", "import_response"]
+    )
     assert f"{ratio:.1f} times larger" in page
 
 
@@ -149,7 +152,8 @@ def test_the_page_splits_the_import_effect_as_the_overlay_runs_do(page):
 @pytest.mark.parametrize(
     "var, switches",
     [
-        ("R", ("monetary_conditioning",)),
+        ("R", ()),
+        ("R", ("small_model", "monetary_conditioning")),
         ("CGG", ("import_response", "employment_response")),
         ("TYEM", ("import_response",)),
     ],

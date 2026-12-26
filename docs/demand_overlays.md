@@ -2,14 +2,14 @@
 icon: material/ferry
 ---
 
-# Imports and employment: what the listing does, and two opt-in overlays
+# Imports and employment: what the listing does, and two overlays
 
 Two points raised in review of the OBR's October 2025 listing:
 
 - total imports and non-oil goods imports are fixed, so a domestic expansion lowers non-oil goods imports;
 - employment is an input, not derived from GDP.
 
-Both are confirmed below in this replication. Each has an opt-in overlay in `run_reform`, off by default. Every figure is from `results/demand_overlays.json` (`scripts/demand_overlays.py`, run locally on 22 Nov 2026 at 4c572fc, October 2026 EFO, window 2025Q1–2027Q4, default nominal-GDP pin). Every quarter of every run converged.
+Both are confirmed below in this replication. Each has an overlay in `run_reform`. The import response is on by default since 26 December 2026 ([decisions](decisions.md)); the employment one is off. On this page "default" in a table or heading means the default at the time of the runs: both off. Every figure is from `results/demand_overlays.json` (`scripts/demand_overlays.py`, run locally on 22 Nov 2026 at 4c572fc, October 2026 EFO, window 2025Q1–2027Q4, default nominal-GDP pin). Every quarter of every run converged.
 
 ## Imports
 
@@ -25,7 +25,7 @@ Both are confirmed below in this replication. Each has an opt-in overlay in `run
 - The import-content weights of l.195–l.211 feed only the indicator `MINTY` (l.209). No equation uses them to set imports.
 - So imports never leak: a pound of extra demand is a pound of extra GDP.
 
-### Government consumption +1% of GDP, default run
+### Government consumption +1% of GDP, imports held
 
 `CGG` raised by 1% of baseline real GDP (£7.03bn a quarter in 2025Q1, £7.24bn in 2027Q4), for 12 quarters. Changes from baseline, £m a quarter.
 
@@ -40,7 +40,7 @@ Both are confirmed below in this replication. Each has an opt-in overlay in `run
 - Non-oil goods imports fall, as the review said, but here the cause is oil, not services.
 - In the OBR's own build l.223 is live. Applying it to this run's demand path (a partial calculation, no feedback) gives services +£242m at q1 and +£314m at q12, and so non-oil goods −£242m at q1, −£549m at q2 and −£503m at q12.
 
-### `import_response=True`
+### `import_response`: imports respond (now the default)
 
 `run_reform(..., import_response=True)` changes three equations on the shocked run only. Each is a deviation from the solved baseline, so the baseline is untouched.
 

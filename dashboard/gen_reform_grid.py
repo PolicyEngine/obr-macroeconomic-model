@@ -216,7 +216,8 @@ NOTE = (
     "against a baseline that already carries the OBR's held add-factors, so "
     "the impact is scenario − baseline with the model's common drift cancelled. "
     "Endpoints are solved; the slider scales linearly between them. "
-    "Illustrative, not an OBR forecast."
+    "Imports are held, as in the published listing (run_reform's "
+    "import_response=False). Illustrative, not an OBR forecast."
 )
 
 
