@@ -331,3 +331,47 @@ def attach_borrowing(out, var, baseline_data, shocked_data, t_start, t_end, **op
         LABEL_COLUMNS, (label, reason, split_label, split_reason), strict=True
     ):
         out[column] = value
+
+
+# Borrowing falls by this share of GDP when GDP is 1% higher relative to
+# potential: in the same year, and additionally a year later. OBR Working
+# Paper No. 3, "Cyclically adjusting the public finances" (June 2012), whose
+# abstract gives 0.5 and a lagged 0.2 for net borrowing. Read from the abstract
+# as quoted by a web search on 26 December 2026; the paper itself was not
+# opened, and whether the OBR still uses these values was not confirmed.
+CYCLICAL_COEFFICIENTS = (0.5, 0.2)
+CYCLICAL_COLUMNS = ("delta_psnb_cyclical_m", "delta_psnb_after_cyclical_m")
+CYCLICAL_NOTE = (
+    "Judgement overlay, not model dynamics: receipts and welfare spending are "
+    "assumed to respond to the change in GDP as they do over an average "
+    "economic cycle (0.5% of GDP per 1% in the same year and 0.2% a year later, "
+    "OBR Working Paper No. 3, 2012). The effect is only as good as the run's "
+    "change in GDP."
+)
+
+
+def attach_cyclical_borrowing(out, baseline_data, t_start, t_end):
+    """Add the borrowing effect of the run's own change in GDP, in place.
+
+    ``delta_psnb_cyclical_m`` is negative when GDP rises.
+    ``delta_psnb_after_cyclical_m`` adds it to ``delta_psnb_m``. The published
+    coefficients are annual; here each quarter uses that quarter's change in
+    GDP and the change four quarters earlier. Potential output is unchanged in
+    every run, so the change in GDP is the change in the output gap.
+
+    Filled only where the run's borrowing figure is ``accounting_only`` or
+    ``complete_within_listing``. Elsewhere the first-round cost is missing or
+    wrong, so a total would be too.
+    """
+    now, later = CYCLICAL_COEFFICIENTS
+    share = out["pct_gdp"].to_numpy(dtype=float) / 100.0
+    year_ago = np.concatenate([np.zeros(4), share])[: len(share)]
+    nominal = pd.to_numeric(baseline_data["GDPMPS"].iloc[t_start : t_end + 1]).to_numpy(
+        dtype=float
+    )
+    effect = -(now * share + later * year_ago) * nominal + 0.0
+    usable = out["borrowing_label"].isin([ACCOUNTING, COMPLETE]).to_numpy()
+    out["delta_psnb_cyclical_m"] = np.where(usable, effect, np.nan)
+    out["delta_psnb_after_cyclical_m"] = (
+        out["delta_psnb_m"] + out["delta_psnb_cyclical_m"]
+    )

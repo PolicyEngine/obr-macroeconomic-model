@@ -19,13 +19,14 @@ run_reform(
     import_response=False,
     employment_response=False,
     debt_interest=False,
+    cyclical_borrowing=False,
 )
 ```
 
 The arguments fall into three groups: what to shock, how the model is closed, and opt-in judgement overlays. Line numbers such as l.690 refer to lines of the OBR's published model listing. The EFO is the OBR's Economic and fiscal outlook, whose forecast is the baseline. An add-factor is a fixed term added to an equation to move its result onto a chosen path.
 
 !!! warning "Judgement overlays are off by default"
-    Six options add assumptions that are **not** in the OBR's published listing: `published_conventions`, `monetary_conditioning`, `price_passthrough`, `import_response`, `employment_response` and `debt_interest`. Each is off by default. When one is on, `df.attrs` carries a note saying it is a labelled judgement overlay, not model dynamics. Quote such a result as "the model plus this assumption".
+    Seven options add assumptions that are **not** in the OBR's published listing: `published_conventions`, `monetary_conditioning`, `price_passthrough`, `import_response`, `employment_response`, `debt_interest` and `cyclical_borrowing`. Each is off by default. When one is on, `df.attrs` carries a note saying it is a labelled judgement overlay, not model dynamics. Quote such a result as "the model plus this assumption".
 
 ## :material-target: What to shock { #what-to-shock }
 
@@ -60,6 +61,7 @@ A **closure** is the choice of which variables the model solves for and which it
 | `import_response` | `False` | Lets imports respond to demand on the shocked run: services through the listing's l.223, goods in proportion to import-weighted demand with a unit elasticity that is this repo's assumption. | Any `var` except `M`, `MNOG`, `MS`, `MOIL` | [Demand overlays](demand_overlays.md) |
 | `employment_response` | `False` | Passes the change in market-sector employment from the listing's l.145 one for one to total employment, so unemployment responds. For a government-consumption shock the result is near zero and can have the wrong sign; that run carries a warning. | Any `var` except `HWA`, `AVH`, `ETLFS`, `EMS` | [Demand overlays](demand_overlays.md) |
 | `debt_interest` | `False` | Makes central government debt interest respond: extra borrowing is financed with gilts at the 20-year gilt yield `RL`, and a shock to `RL` reprices planned gilt issuance. The interest is added to `DICGOP` and `PSCE`, so borrowing rises by it. GDP is the same with it on or off. Conventional gilts only. | Any `var` | [Debt interest](debt_interest.md) |
+| `cyclical_borrowing` | `False` | Appends the borrowing effect of the run's own change in GDP, at the OBR's 2012 cyclical-adjustment coefficients. Nothing is solved again and no other column changes. | Any `var` whose borrowing label is `accounting_only` or `complete_within_listing` | [Borrowing](borrowing.md#when-gdp-changes-too) |
 
 ## :material-alert-circle: Combinations that raise an error { #combinations-that-raise-an-error }
 
@@ -72,9 +74,10 @@ A **closure** is the choice of which variables the model solves for and which it
 - `nominal_consistent=True` with a `var` that has no nominal legs (the list is in the table above).
 - `import_response` or `employment_response` with `investment_closure`, `published_conventions`, `price_passthrough`, `monetary_conditioning` or `nominal_gdp_pin=False`. The two can be combined with each other.
 - `debt_interest` with `investment_closure`, `published_conventions`, `price_passthrough`, `monetary_conditioning`, `import_response`, `employment_response` or `nominal_gdp_pin=False`.
+- `cyclical_borrowing` with `debt_interest`.
 
 One more check runs after the model template is built: a `TCPRO` shock that would put the corporation tax rate outside `[0, 1)` is refused.
 
 ## :material-tag-search: How to tell which options a result used { #how-to-tell-which-options-a-result-used }
 
-Every result records its options in `df.attrs`: `nominal_gdp_pin`, `nominal_consistent`, `published_conventions`, `price_passthrough`, `import_response`, `employment_response`, `debt_interest` and `monetary_conditioning` are always set. With `import_response` off, `imports_note` says that imports are held. Each overlay that is on adds a `..._note` and usually a `..._detail` entry. [Getting started](getting-started.md#reading-dfattrs) lists the other keys.
+Every result records its options in `df.attrs`: `nominal_gdp_pin`, `nominal_consistent`, `published_conventions`, `price_passthrough`, `import_response`, `employment_response`, `debt_interest` and `monetary_conditioning` are always set; `cyclical_borrowing` only when it is on. With `import_response` off, `imports_note` says that imports are held. Each overlay that is on adds a `..._note` and usually a `..._detail` entry. [Getting started](getting-started.md#reading-dfattrs) lists the other keys.

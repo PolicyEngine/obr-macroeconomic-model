@@ -1,0 +1,1 @@
+`run_reform(..., cyclical_borrowing=True)` appends the effect of the run's own change in GDP on public borrowing, at the OBR's 2012 cyclical-adjustment coefficients (0.5% of GDP per 1% in the same year, 0.2% a year later). Off by default; no existing column or default changes.

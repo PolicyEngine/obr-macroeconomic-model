@@ -28,6 +28,7 @@ from obr_macro.borrowing import (
     TOTAL_COLUMNS,
     WITHHELD,
     attach_borrowing,
+    attach_cyclical_borrowing,
     classify,
 )
 from obr_macro.reform_analysis import LINES_WITHOUT_LEG, NOMINAL_SPENDING_LEGS
@@ -324,3 +325,74 @@ def test_the_label_is_true_of_the_solve(
     if label == NOT_MODELLED:  # nothing the public accounts hold moved
         for series in ("PSNBNSA", "PSCE", "PSCR", "CGNB", "LANB"):
             np.testing.assert_allclose(d[series], 0.0, atol=1e-6, err_msg=series)
+
+
+# --- The opt-in cyclical effect -------------------------------------------
+
+
+def _cyclical(label, pct_gdp=1.0, quarters=8):
+    index = pd.period_range("2025Q1", periods=quarters, freq="Q")
+    base = pd.DataFrame({"GDPMPS": [800_000.0] * quarters}, index=index)
+    out = pd.DataFrame(
+        {"pct_gdp": pct_gdp, "delta_psnb_m": 100.0, "borrowing_label": label},
+        index=range(quarters),
+    )
+    before = out.copy()
+    attach_cyclical_borrowing(out, base, 0, quarters - 1)
+    pd.testing.assert_frame_equal(out[list(before.columns)], before)
+    return out
+
+
+def test_one_percent_of_gdp_lowers_borrowing_by_the_published_shares():
+    out = _cyclical(ACCOUNTING)
+    np.testing.assert_allclose(out["delta_psnb_cyclical_m"][:4], -4000.0)
+    np.testing.assert_allclose(out["delta_psnb_cyclical_m"][4:], -5600.0)
+    np.testing.assert_allclose(out["delta_psnb_after_cyclical_m"][:4], -3900.0)
+    lower = _cyclical(ACCOUNTING, pct_gdp=-1.0)
+    assert (lower["delta_psnb_cyclical_m"] > 0).all()
+
+
+def test_no_change_in_gdp_leaves_borrowing_alone():
+    out = _cyclical(COMPLETE, pct_gdp=0.0)
+    assert (out["delta_psnb_cyclical_m"] == 0).all()
+    assert not np.signbit(out["delta_psnb_cyclical_m"]).any()
+
+
+@pytest.mark.parametrize("quarters", [1, 3, 4])
+def test_a_short_window_has_no_lagged_effect(quarters):
+    out = _cyclical(ACCOUNTING, quarters=quarters)
+    np.testing.assert_allclose(out["delta_psnb_cyclical_m"], -4000.0)
+
+
+@pytest.mark.parametrize("label", [ARTEFACT, NOT_MODELLED, NOT_ASSESSED])
+def test_no_total_is_given_where_the_first_round_figure_is_not_usable(label):
+    out = _cyclical(label)
+    assert out["delta_psnb_cyclical_m"].isna().all()
+    assert out["delta_psnb_after_cyclical_m"].isna().all()
+
+
+def test_the_cyclical_effect_is_refused_with_debt_interest():
+    from obr_macro import run_reform
+
+    with pytest.raises(ValueError, match="cyclical_borrowing"):
+        run_reform("x", "CGG", 1.0, debt_interest=True, cyclical_borrowing=True)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    "shock, options, years",
+    [
+        (("CGG", 1250), {}, (2664, 1586, 1544)),
+        (("CGG", 1250), {"published_conventions": True}, (4194, 3917, 4361)),
+        (("TYEM", 1725), {}, (-6357, -5711, -5285)),
+    ],
+)
+def test_the_documented_figures(shock, options, years):
+    from obr_macro import run_reform
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        out = run_reform("x", *shock, cyclical_borrowing=True, **options)
+    after = out["delta_psnb_after_cyclical_m"].to_numpy().reshape(3, 4).sum(axis=1)
+    np.testing.assert_allclose(after, years, atol=5)
+    assert "Judgement overlay" in out.attrs["cyclical_borrowing_note"]

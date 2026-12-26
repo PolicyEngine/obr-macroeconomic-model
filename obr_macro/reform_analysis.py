@@ -9,7 +9,11 @@ import matplotlib.pyplot as plt
 from collections.abc import Iterable
 from pathlib import Path
 
-from obr_macro.borrowing import attach_borrowing
+from obr_macro.borrowing import (
+    CYCLICAL_NOTE,
+    attach_borrowing,
+    attach_cyclical_borrowing,
+)
 from obr_macro.debt_interest import (
     DEBT_INTEREST_NOTE,
     DEBT_INTEREST_OFF,
@@ -1689,6 +1693,7 @@ def run_reform(
     import_response: bool = False,
     employment_response: bool = False,
     debt_interest: bool = False,
+    cyclical_borrowing: bool = False,
 ):
     """Run a reform scenario and return results DataFrame.
 
@@ -1802,6 +1807,12 @@ def run_reform(
             monetary_conditioning, import_response or employment_response. A labelled judgement
             overlay, not the shipped listing (which holds debt interest
             exogenous). Default False (unchanged). See docs/debt_interest.md.
+        cyclical_borrowing: If True, append ``delta_psnb_cyclical_m`` and
+            ``delta_psnb_after_cyclical_m``: the borrowing effect of the run's
+            own change in GDP, at the OBR's 2012 cyclical-adjustment
+            coefficients. Nothing is solved again and no other column changes.
+            Not with debt_interest. A labelled judgement overlay. Default
+            False (unchanged). See docs/borrowing.md.
     """
     _check_demand_overlays(
         var,
@@ -1828,6 +1839,12 @@ def run_reform(
             "price_passthrough is defined for the demand closure only; the "
             "investment closure holds the investment deflator and was not "
             "measured with it."
+        )
+    if cyclical_borrowing and debt_interest:
+        raise ValueError(
+            "cyclical_borrowing was not combined with debt_interest: the interest "
+            "overlay prices borrowing before the cyclical effect. Run one or the "
+            "other."
         )
     if debt_interest and (investment_closure or published_conventions):
         raise ValueError(
@@ -2331,6 +2348,10 @@ def run_reform(
         converged=out.attrs.get("solver_converged", True),
         la_live=la_live,
     )
+    if cyclical_borrowing:
+        out.attrs["cyclical_borrowing"] = True
+        attach_cyclical_borrowing(out, baseline_data, t_start, t_end)
+        out.attrs["cyclical_borrowing_note"] = CYCLICAL_NOTE
     return out
 
 
