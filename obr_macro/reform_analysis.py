@@ -1743,6 +1743,7 @@ def run_reform(
     debt_interest: bool = False,
     cyclical_borrowing: bool = False,
     small_model: "bool | None" = None,
+    policy_response: bool = False,
 ):
     """Run a reform scenario and return results DataFrame.
 
@@ -1873,6 +1874,15 @@ def run_reform(
             These columns are the answer to quote for Bank Rate; the
             ``delta_*`` columns leave out most of its effect. See
             docs/small_model.md.
+        policy_response: If True, append ``policy_response_gdp_pct``,
+            ``policy_response_inflation_pp`` and
+            ``policy_response_bank_rate_pp``: this run's GDP effect once Bank
+            Rate and inflation respond to it, by the equations of the OBR's
+            small economic model. Nothing is solved again and no other column
+            changes. For demand shocks only (CGG, CGSB, CGOTR, TYEM, EENIC,
+            HHDI_ADDFACTOR), under the default closure and without
+            published_conventions. A labelled overlay that joins two OBR models.
+            Default False (unchanged). See docs/policy_response.md.
     """
     import_response_by_default = import_response is None
     import_response_off_reason = None
@@ -1909,6 +1919,20 @@ def run_reform(
                 f"small_model applies only to a Bank Rate shock (var='R'); got var={var!r}."
             )
         small_model_module.check_path(shock_path(shock, periods))
+    if policy_response:
+        allowed = small_model_module.POLICY_RESPONSE_VARS
+        if var not in allowed:
+            raise ValueError(
+                f"policy_response takes demand shocks only ({', '.join(allowed)}), "
+                f"not {var!r}: a shock that sets Bank Rate or moves prices needs "
+                "more than its GDP effect."
+            )
+        if investment_closure or published_conventions or price_passthrough:
+            raise ValueError(
+                "policy_response is defined for the default closure without "
+                "published_conventions or price_passthrough: the first already "
+                "includes a policy response and the second moves prices itself."
+            )
     if price_passthrough and var not in PRICE_PASSTHROUGH_VARS:
         raise ValueError(
             "price_passthrough applies only to an indirect-tax shock "
@@ -2465,6 +2489,8 @@ def run_reform(
         out.attrs["cyclical_borrowing"] = True
         attach_cyclical_borrowing(out, baseline_data, t_start, t_end)
         out.attrs["cyclical_borrowing_note"] = CYCLICAL_NOTE
+    if policy_response:
+        small_model_module.attach_policy_response(out)
     if small_model:
         small_model_module.attach_small_model(out, shock_path(shock, periods))
     elif var == "R":

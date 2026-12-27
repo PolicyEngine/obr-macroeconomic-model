@@ -1,0 +1,1 @@
+`run_reform(..., policy_response=True)` appends the GDP effect once Bank Rate and inflation respond to it, by the equations of the OBR's small economic model. Sustained spending then fades from 0.74 in the first year to near zero by year 5, where the default stays at about 0.91. Off by default; no existing column or committed result changes. See `docs/policy_response.md`.
