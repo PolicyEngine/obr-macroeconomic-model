@@ -122,21 +122,20 @@ Changes from baseline. Employment in thousands, unemployment rate in percentage 
 | Shock | Mode | Employment q4 | q8 | q12 | Unemployment rate q12 | GDP q12, £m |
 |---|---|--:|--:|--:|--:|--:|
 | 1p basic rate, £1,616m a quarter | default | 0 | 0 | 0 | 0 | −529 |
-| | employment | −4.2 | −10.1 | −14.5 | +0.040 | −609 |
-| | employment + imports | −3.0 | −6.9 | −9.8 | +0.027 | −411 |
+| | employment | −3.8 | −9.0 | −13.1 | +0.036 | −601 |
+| | employment + imports | −2.7 | −6.2 | −8.9 | +0.025 | −408 |
 | Government consumption +1% of GDP | default | 0 | 0 | 0 | 0 | +7,527 |
-| | employment | −1.5 | +2.5 | +7.0 | −0.019 | +7,580 |
-| | employment + imports | −14.4 | −19.7 | −19.4 | +0.054 | +6,601 |
+| | employment | +46.8 | +75.3 | +87.7 | −0.241 | +7,911 |
+| | employment + imports | +34.2 | +52.4 | +60.7 | −0.167 | +6,827 |
 
 ### Read the government-consumption rows with care
 
-- The listing's labour demand covers the market sector only.
-- Government GVA rises with government consumption (l.760, `GGVA/GGVA(-1) = CGG/CGG(-1)`) from a level this repo seeds at 20% of GDP. It takes 94% to 96% of the shock, so market sector GVA moves by −£257m to +£33m on a £7bn shock.
-- Government employment has no equation.
-- So the overlay returns close to nothing for a spending shock, and the sign is wrong for part of the window: employment **falls** by 0.8 to 1.9 thousand from q2 to q5 while spending rises by 1% of GDP, then rises to +7.0 thousand by q12.
-- Neither move is an output effect. The market sector GVA deflator `PMSGVA` jumps by about 1.3% with the shock, the real product wage `PSAVEI/PMSGVA` falls by 0.95% on impact and 0.2% by q12, and the wage term of l.145 lifts `EMS`.
-- With imports also responding, GDP rises by less than government GVA, market sector GVA falls and employment falls in every quarter from q2, by up to 19.7 thousand. A spending increase that lowers employment is an artefact of the missing government employment link, not a finding.
-- That is a property of the listing and of our GVA seed, not an estimate of the jobs effect of public spending. A run with `var="CGG"` carries `employment_response_warning` in `df.attrs`, which says this in plain words.
+- The listing's labour demand covers the market sector only, and government employment has no equation. People the government hires with the money are not counted, so this is a partial jobs figure.
+- Government GVA rises with government consumption (l.760, `GGVA/GGVA(-1) = CGG/CGG(-1)`) and takes about 57% of the shock. Market sector GVA rises by £2.4bn to £2.7bn a quarter on a £7bn shock, and l.145 turns that into jobs.
+- The real-product-wage term of l.145 adds next to nothing: `PSAVEI/PMSGVA` falls by 0.5% on impact and is back to baseline by q12.
+- A run with `var="CGG"` carries `employment_response_warning` in `df.attrs`, which says this in plain words.
+
+**Corrected on 27 December 2026.** The government GVA level used to be a seed of 20% of GDP. It now comes from the ONS series: £79bn a quarter in early 2023, not £138bn. With the old seed government GVA took 94% to 96% of a spending shock, market sector GVA fell, and this overlay showed employment falling by up to 19.7 thousand when spending rose.
 
 ## Reproduce
 

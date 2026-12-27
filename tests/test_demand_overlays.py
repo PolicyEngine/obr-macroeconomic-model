@@ -317,32 +317,35 @@ def test_employment_response_to_a_household_tax_rise(household_pair):
     assert on.attrs["solver_converged"]
     d = on.attrs["employment_response_detail"]
     assert d["delta_etlfs_thousands"][0] == pytest.approx(0.0, abs=1e-6)
-    assert d["delta_etlfs_thousands"][3] == pytest.approx(-4.19, abs=0.05)
-    assert d["delta_etlfs_thousands"][11] == pytest.approx(-14.52, abs=0.05)
+    assert d["delta_etlfs_thousands"][3] == pytest.approx(-3.76, abs=0.05)
+    assert d["delta_etlfs_thousands"][11] == pytest.approx(-13.06, abs=0.05)
     assert np.allclose(d["delta_etlfs_thousands"], d["delta_ems_thousands"], atol=1e-6)
     assert np.allclose(
         d["delta_ulfs_thousands"], -np.array(d["delta_etlfs_thousands"]), atol=1e-6
     )
-    assert d["delta_lfsur_pp"][11] == pytest.approx(0.040, abs=0.002)
+    assert d["delta_lfsur_pp"][11] == pytest.approx(0.036, abs=0.002)
     assert off["delta_gdp_m"].iloc[11] == pytest.approx(-529.4, abs=0.5)
-    assert on["delta_gdp_m"].iloc[11] == pytest.approx(-609.2, abs=0.5)
+    assert on["delta_gdp_m"].iloc[11] == pytest.approx(-601.3, abs=0.5)
     assert "employment_response_warning" not in on.attrs
 
 
 @pytest.mark.slow
-def test_employment_response_to_government_consumption_is_near_zero(shock):
-    """Government GVA takes nearly all of a CGG shock, so market sector GVA
-    and employment barely move. The run carries a warning saying so."""
+def test_employment_rises_with_government_consumption(shock):
+    """Government GVA takes over half of a CGG shock and market sector GVA the
+    rest, so employment rises. With the government GVA level at 20% of GDP
+    (until 27 December 2026) it fell. The run warns that government jobs are
+    left out."""
     from obr_macro.reform_analysis import run_reform
 
     r = run_reform(
         "jobs", "CGG", shock, employment_response=True, import_response=False
     )
     d = r.attrs["employment_response_detail"]
-    assert np.max(np.abs(d["delta_etlfs_thousands"])) < 10.0
-    assert d["delta_etlfs_thousands"][1] == pytest.approx(-1.90, abs=0.05)
-    assert d["delta_etlfs_thousands"][11] == pytest.approx(6.95, abs=0.05)
-    assert "Do not read this" in r.attrs["employment_response_warning"]
+    assert d["delta_etlfs_thousands"][0] == pytest.approx(0.0, abs=1e-6)
+    assert min(d["delta_etlfs_thousands"][1:]) > 0
+    assert d["delta_etlfs_thousands"][3] == pytest.approx(46.83, abs=0.05)
+    assert d["delta_etlfs_thousands"][11] == pytest.approx(87.75, abs=0.05)
+    assert "government employment" in r.attrs["employment_response_warning"]
 
 
 # Everything run_reform accepted while the import response was opt-in.
