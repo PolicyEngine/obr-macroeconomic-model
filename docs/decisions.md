@@ -23,8 +23,12 @@ is ours to set. It was seeded at 20% of GDP, a round number with no source.
 - `employment_response` for government consumption changes sign: +1% of GDP
   now raises employment by 34 thousand after a year and 61 thousand after
   three with imports responding. It used to fall by up to 19.7 thousand.
-- `BPA` (15% of GDP) and `EMS` (80% of employment) are seeded the same way
-  where data is missing. Not reviewed here.
+- `BPA` (15% of GDP) and `EMS` (80% of employment) also have a fallback
+  share. It is never used in a solve: `BPA` has data from 1972 and `EMS` from
+  1998.
+- Left open: `EMS` is not anchored in the baseline. It grows 9.1% from 2024Q4
+  to 2027Q4, against 1.9% for total employment, so jobs effects in thousands
+  are about 7% too large by the last quarter.
 
 ## 26 December 2026 (two defaults)
 
