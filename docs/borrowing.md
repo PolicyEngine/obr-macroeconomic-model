@@ -90,14 +90,16 @@ Change in borrowing over each year, £m, shocks sustained for three years:
 | Run | | Year 1 | Year 2 | Year 3 |
 |---|---|--:|--:|--:|
 | Government consumption, £1,250m real a quarter | Cost alone | 5,405 | 5,586 | 5,663 |
-| | After the cyclical effect | 2,664 | 1,586 | 1,544 |
+| | After the cyclical effect | 2,952 | 2,031 | 2,021 |
+| | The same with imports held | 2,664 | 1,586 | 1,544 |
 | The same with `published_conventions=True` | After the cyclical effect | 4,194 | 3,917 | 4,361 |
 | Income tax receipts, £1,725m a quarter | Yield alone | −6,900 | −6,900 | −6,900 |
-| | After the cyclical effect | −6,357 | −5,711 | −5,285 |
+| | After the cyclical effect | −6,508 | −6,052 | −5,758 |
+| | The same with imports held | −6,357 | −5,711 | −5,285 |
 
 Read this before quoting one:
 
-- **The effect is only as good as the change in GDP.** The model's own spending multiplier is about 1.0, against the OBR's 0.45, so the first spending row overstates the saving. The row with `published_conventions=True` uses the OBR's multipliers.
+- **The effect is only as good as the change in GDP.** The model's own spending multiplier is about 0.9, against the OBR's 0.45, so the first spending row overstates the saving. The row with `published_conventions=True` uses the OBR's multipliers.
 - **The coefficients are averages over past economic cycles**, not estimates for a particular tax or spending change. A shock that moves an unusual part of the economy will differ.
 - **The source was not opened.** The two coefficients come from the paper's abstract as quoted by a web search on 26 December 2026. Whether the OBR still uses them was not confirmed.
 - The coefficients are annual. Each quarter here uses its own change in GDP and the change four quarters earlier.

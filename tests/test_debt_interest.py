@@ -251,7 +251,9 @@ COLS = ("GDPM", "CONS", "CGNB", "PSNBNSA", "PSCB", "TME", "CGSUBP", "BPAPS", "FY
 def cgg_pair():
     from obr_macro.reform_analysis import run_reform
 
-    off = run_reform("cgg", "CGG", 1250.0, periods=12)
+    # debt_interest turns the default import response off; so does the pair's
+    # other run, or the two would differ by more than the interest.
+    off = run_reform("cgg", "CGG", 1250.0, periods=12, import_response=False)
     on = run_reform("cgg", "CGG", 1250.0, periods=12, debt_interest=True)
     return off, on
 

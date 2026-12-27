@@ -445,8 +445,8 @@ def test_dead_channel_warning_still_fires_when_conventions_off():
 
 
 @pytest.mark.slow
-def test_cgg_default_run_is_unchanged_raw_passthrough():
-    """Default (conventions off) must still be the raw model with its raw
+def test_cgg_run_without_overlays_is_the_raw_passthrough():
+    """With conventions off and imports held, the raw model with its raw
     labels: the identity passthrough, mechanical_passthrough True, and the
     multiplier warning naming the published 0.45 it fails to match.
 
@@ -461,10 +461,13 @@ def test_cgg_default_run_is_unchanged_raw_passthrough():
     changed. The bands are the ones the invariants gate
     (test_government_consumption_multiplier_gap_vs_obr_is_pinned) uses:
     impact 1.00 to 1.03, drift +0.02 to +0.06. It still does not fade, which
-    is the property that matters against the OBR's tapering path."""
+    is the property that matters against the OBR's tapering path.
+
+    Imports respond by default since 26 Dec 2026, so they are held here. The
+    default run (0.91) is pinned in tests/test_model_invariants.py."""
     from obr_macro.reform_analysis import run_reform
 
-    df = run_reform("cgg raw", "CGG", 1250.0, periods=12)
+    df = run_reform("cgg raw", "CGG", 1250.0, periods=12, import_response=False)
     assert df.attrs["nominal_gdp_pin"] is True  # the default closure
     assert df.attrs["nominal_consistent"] is True  # and so the default shock
     mult = df["delta_gdp_m"].to_numpy(dtype=float) / 1250.0
@@ -479,7 +482,9 @@ def test_cgg_default_run_is_unchanged_raw_passthrough():
 @pytest.mark.slow
 def test_household_tax_is_untouched_by_the_flag():
     """The household channel has real behaviour, so conventions mode must
-    leave it bit-for-bit alone and say so in attrs."""
+    leave it bit-for-bit alone and say so in attrs. Asking for conventions
+    also turns the default import response off, so the plain run holds imports
+    too, and the flagged run must say why they are held."""
     from obr_macro.reform_analysis import run_reform
 
     kwargs = dict(
@@ -488,7 +493,7 @@ def test_household_tax_is_untouched_by_the_flag():
         start="2025Q1",
         end="2025Q4",
     )
-    raw = run_reform("household raw", **kwargs)
+    raw = run_reform("household raw", import_response=False, **kwargs)
     flagged = run_reform("household flagged", published_conventions=True, **kwargs)
 
     assert np.array_equal(
@@ -496,6 +501,7 @@ def test_household_tax_is_untouched_by_the_flag():
     )
     assert raw.attrs["delta_hhdi_m"] == flagged.attrs["delta_hhdi_m"]
     assert flagged.attrs["published_conventions"] is False
+    assert "published_conventions" in flagged.attrs["import_response_off_reason"]
     note = flagged.attrs["published_conventions_note"]
     assert "NOT applied" in note
     assert "live model behaviour" in note

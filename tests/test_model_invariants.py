@@ -240,11 +240,13 @@ def test_government_investment_channel_is_dead_and_says_so():
     # not this test's 12 from 2025Q1) a GBP 3bn shock lowers GDP by GBP 1m in
     # the first quarter and GBP 10m in the eighth. It is proportional to the
     # shock: GBP 1.5bn gives half of that and GBP 6bn twice.
+    # Imports, consumption and GDP are solved together, so the identity holds to
+    # the solver's tolerance: GBP 0.00002m here, on a GBP 3bn shock.
     imports = np.array(df.attrs["import_response_detail"]["delta_m"]["M"])
     np.testing.assert_allclose(
         df["delta_gdp_m"].to_numpy(),
         df["delta_cons_m"].to_numpy() - imports,
-        atol=1e-6,
+        atol=1e-3,
     )
     assert df["delta_gdp_bn"].iloc[-1] < 0, "residue is no longer wrong-signed"
     assert df["delta_gdp_bn"].abs().max() < 0.15 * 3.0
