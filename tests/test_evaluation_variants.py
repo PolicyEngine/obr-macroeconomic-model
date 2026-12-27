@@ -66,10 +66,11 @@ def test_every_option_of_run_reform_is_considered(script):
     from obr_macro import run_reform
 
     experiment = {"name", "var", "shock", "start", "end", "periods"}
-    # It only appends two borrowing columns.
-    cannot_move_a_row = {"cyclical_borrowing"}
+    # They only append columns, so no scored figure changes. What the second
+    # would do to the spending rows is in docs/policy_response.md.
+    appends_only = {"cyclical_borrowing", "policy_response"}
     assert set(inspect.signature(run_reform).parameters) - experiment == (
-        set(script.SWITCHES) | cannot_move_a_row
+        set(script.SWITCHES) | appends_only
     )
 
 

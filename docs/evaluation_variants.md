@@ -45,7 +45,7 @@ Five rows of `results/evaluation.json` have a benchmark, and the default run pas
 | Nominal-GDP pin off | `nominal_gdp_pin=False`, the published closure |
 | Cash legs switched | `nominal_consistent` set to the opposite of its default for that closure (spending only) |
 
-`price_passthrough` applies only to VAT and fuel duty, so it is not in any table. `cyclical_borrowing` only adds two borrowing columns and cannot change a value here, so it was not run. The [small model](small_model.md) is a different OBR model, so for Bank Rate every other option is a variant of the large model. [Options and overlays](options.md) lists the combinations that `run_reform` refuses.
+`price_passthrough` applies only to VAT and fuel duty, so it is not in any table. `cyclical_borrowing` only adds two borrowing columns and cannot change a value here, so it was not run. `policy_response` only adds columns too, and [its page](policy_response.md) says what they would do to the spending rows. The [small model](small_model.md) is a different OBR model, so for Bank Rate every other option is a variant of the large model. [Options and overlays](options.md) lists the combinations that `run_reform` refuses.
 
 ## Bank Rate and GDP
 
