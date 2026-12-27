@@ -313,6 +313,10 @@ def shock_path(shock, periods: int) -> "list[float]":
     return values
 
 
+# Chained-volume series are in the prices of this year (Blue Book 2025).
+PRICE_REFERENCE_YEAR = 2023
+
+
 class FullOBRSolver:
     """Solve the complete OBR model as published."""
 
@@ -607,6 +611,22 @@ class FullOBRSolver:
         # variables at passthrough is safer than live-and-exploding. Reviving them
         # needs the actual data, not a starting seed.
 
+    def _government_gva_per_cgg(self) -> float:
+        """Real government value added per pound of government consumption.
+
+        The listing gives GGVA only as a ratio to its own past that follows CGG
+        (l.760), so its level has to come from data. The nominal series GGVAPS
+        (ONS NMXS) is observed. Real series are chained volumes in 2023 prices,
+        and in their reference year real and nominal totals are equal, so the
+        2023 total of GGVAPS is also the 2023 total of GGVA.
+        """
+        if not {"GGVAPS", "CGG"} <= set(self.data.columns):
+            return np.nan
+        year = self.data.loc[self.index.year == PRICE_REFERENCE_YEAR]
+        if len(year) != 4 or year[["GGVAPS", "CGG"]].isna().any(axis=None):
+            return np.nan
+        return float(year["GGVAPS"].sum() / year["CGG"].sum())
+
     def _initialize_historical(self):
         """Initialize missing variables by solving through historical periods.
 
@@ -639,7 +659,8 @@ class FullOBRSolver:
 
         # Initialize key variables that require starting values
         # BPA (Basic Price Adjustment) is typically ~15% of GDP
-        # GGVA (Government GVA) is typically ~20% of GDP
+        # GGVA (government value added) follows CGG, from its ONS level in 2023
+        ggva_per_cgg = self._government_gva_per_cgg()
         col_idx = {col: self.data.columns.get_loc(col) for col in self.data.columns}
 
         for t in range(start_t, len(self.data)):
@@ -651,9 +672,9 @@ class FullOBRSolver:
                 if np.isnan(self._get("BPA", t)):
                     self.data.iloc[t, col_idx["BPA"]] = gdpm * 0.15
 
-                # GGVA ≈ 20% of GDP (government value added)
                 if np.isnan(self._get("GGVA", t)):
-                    self.data.iloc[t, col_idx["GGVA"]] = gdpm * 0.20
+                    level = ggva_per_cgg * self._get("CGG", t)
+                    self.data.iloc[t, col_idx["GGVA"]] = level
 
             if np.isfinite(etlfs):
                 # Units: load_obr_data already converts the EFO's ETLFS

@@ -21,6 +21,7 @@ Two separate honesty gates, both fast (they parse the model file; no solve):
 
 import re
 
+import numpy as np
 import pytest
 
 from obr_macro.data import ensure_model_code
@@ -222,3 +223,42 @@ def test_employment_seeds_stay_in_thousands():
     # Same order of magnitude as the public-sector head-counts it nets.
     assert (s.data["ET"] > s.data["ECG"] + s.data["ELA"]).all()
     assert (s.data["ET"] < 100 * (s.data["ECG"] + s.data["ELA"])).all()
+
+
+@pytest.mark.slow
+def test_government_value_added_is_level_with_its_ons_series():
+    """GGVA's level comes from ONS data, not a share of GDP.
+
+    The listing gives only its growth (l.760). In 2023, the price reference
+    year, real and nominal totals are equal, so the market sector deflator
+    (l.347) must average 100. With the old level, 20% of GDP, it was 112.
+    """
+    from obr_macro.reform_analysis import _build_reform_template
+
+    solver = _build_reform_template("CGG", "2025Q1", "2025Q4", False, None)
+    data = solver.data
+    year = data[data.index.year == 2023]
+    assert len(year) == 4
+    assert year["GGVA"].sum() == pytest.approx(year["GGVAPS"].sum(), rel=1e-9)
+    deflator = 100 * year["MSGVAPS"].sum() / year["MSGVA"].sum()
+    assert deflator == pytest.approx(100, abs=0.5)
+    # l.760 holds over the seeded history as well as the solved window.
+    ratio = data.loc[data.index.year >= 2020, "GGVA"] / data["CGG"].reindex(
+        data.index[data.index.year >= 2020]
+    )
+    assert ratio.std() / ratio.mean() < 1e-6
+
+
+def test_government_value_added_is_not_guessed_without_data():
+    """No fallback share: without the ONS series the level stays missing."""
+    import pandas as pd
+
+    from obr_macro.full_solver import FullOBRSolver
+
+    index = pd.period_range("2023Q1", periods=4, freq="Q")
+    s = FullOBRSolver.__new__(FullOBRSolver)
+    s.index = index
+    s.data = pd.DataFrame({"GGVAPS": [80.0] * 4, "CGG": [140.0] * 4}, index=index)
+    assert s._government_gva_per_cgg() == pytest.approx(80 / 140)
+    s.data.loc[index[2], "GGVAPS"] = np.nan
+    assert np.isnan(s._government_gva_per_cgg())
