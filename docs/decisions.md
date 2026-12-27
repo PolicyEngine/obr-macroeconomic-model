@@ -7,6 +7,29 @@ icon: material/scale-balance
 Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first.
 
+## 27 December 2026 (government output level)
+
+The listing gives government value added (`GGVA`) only as growth, so its level
+is ours to set. It was seeded at 20% of GDP, a round number with no source.
+
+| Question | Decision | Why |
+|---|---|---|
+| Level of `GGVA` | The ONS nominal series `GGVAPS` in the price reference year | Real and nominal totals are equal in that year. The market sector deflator then averages 100 there, as every other deflator does; with the seed it averaged 112 |
+| Which year | Read from the data: the one year where `CGGPS` and `CGG` have the same total (2023) | It moves when the ONS re-bases |
+| If the data is missing | Stop with an error | A fallback share is what this replaces |
+
+- Government output was about three quarters too high, and market sector
+  output about a tenth too low.
+- `employment_response` for government consumption changes sign: +1% of GDP
+  now raises employment by 34 thousand after a year and 61 thousand after
+  three with imports responding. It used to fall by up to 19.7 thousand.
+- `BPA` (15% of GDP) and `EMS` (80% of employment) also have a fallback
+  share. It is never used in a solve: `BPA` has data from 1972 and `EMS` from
+  1998.
+- Left open: `EMS` is not anchored in the baseline. It grows 9.1% from 2024Q4
+  to 2027Q4, against 1.9% for total employment, so jobs effects in thousands
+  are about 7% too large by the last quarter.
+
 ## 26 December 2026 (two defaults)
 
 ### Imports respond by default, and the small model answers short Bank Rate shocks
@@ -341,7 +364,7 @@ gets an opt-in overlay; no default changes and no published figure moves.
 - Measured for government consumption of 1% of GDP: GDP per pound 1.01–1.04
   by default, 0.90–0.93 with `import_response` (0.97–1.00 with the goods
   elasticity set to 0, so the assumption carries about 0.07).
-- The employment overlay gives −14,500 jobs at quarter 12 for a 1p
+- (Superseded on 27 December 2026, above.) The employment overlay gives −14,500 jobs at quarter 12 for a 1p
   basic-rate rise. For government consumption it is near zero and
   wrong-signed in places (employment falls by 0.8 to 1.9 thousand from
   quarter 2 to quarter 5, and by up to 19.7 thousand with imports on),

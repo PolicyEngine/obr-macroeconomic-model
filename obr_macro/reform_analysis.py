@@ -1845,9 +1845,8 @@ def run_reform(
             employment on the shocked run, so unemployment responds. A
             labelled judgement overlay, not the shipped listing (which sets
             employment from hours inputs). Demand closure only. For a
-            government-consumption shock the result is near zero and can be
-            wrong-signed (the run carries a warning). Default False
-            (unchanged). See obr_macro/demand_overlays.py.
+            government-consumption shock it leaves out government jobs (the
+            run carries a warning). Default False (unchanged). See obr_macro/demand_overlays.py.
         debt_interest: If True, central government debt interest responds
             to the reform: the extra borrowing is financed by gilts at the
             gilt yield ``RL``, and a shock to ``RL`` reprices the gilts the

@@ -607,6 +607,30 @@ class FullOBRSolver:
         # variables at passthrough is safer than live-and-exploding. Reviving them
         # needs the actual data, not a starting seed.
 
+    def _government_gva_per_cgg(self) -> float:
+        """Real government value added per pound of government consumption.
+
+        The listing gives GGVA only as a ratio to its own past that follows CGG
+        (l.760), so its level has to come from data. The nominal series GGVAPS
+        (ONS NMXS) is observed. In the reference year of the chained-volume
+        series, real and nominal totals are equal, so that year's total of
+        GGVAPS is also its total of GGVA. The year is read from the data: it is
+        the one where CGGPS and CGG have the same total.
+        """
+        names = ["GGVAPS", "CGG", "CGGPS"]
+        missing = [n for n in names if n not in self.data.columns]
+        if missing:
+            raise ValueError(f"GGVA has no level: {', '.join(missing)} not in the data")
+        years = self.data[names].groupby(self.index.year)
+        total = years.sum()[(years.count() == 4).all(axis=1)]
+        reference = total[(total["CGGPS"] / total["CGG"] - 1).abs() < 1e-3]
+        if len(reference) != 1:
+            raise ValueError(
+                "GGVA has no level: expected one complete year in which CGGPS and "
+                f"CGG have the same total, found {[int(y) for y in reference.index]}"
+            )
+        return float((reference["GGVAPS"] / reference["CGG"]).iloc[0])
+
     def _initialize_historical(self):
         """Initialize missing variables by solving through historical periods.
 
@@ -639,7 +663,8 @@ class FullOBRSolver:
 
         # Initialize key variables that require starting values
         # BPA (Basic Price Adjustment) is typically ~15% of GDP
-        # GGVA (Government GVA) is typically ~20% of GDP
+        # GGVA (government value added) follows CGG, from its ONS level
+        ggva_per_cgg = None
         col_idx = {col: self.data.columns.get_loc(col) for col in self.data.columns}
 
         for t in range(start_t, len(self.data)):
@@ -651,9 +676,11 @@ class FullOBRSolver:
                 if np.isnan(self._get("BPA", t)):
                     self.data.iloc[t, col_idx["BPA"]] = gdpm * 0.15
 
-                # GGVA ≈ 20% of GDP (government value added)
                 if np.isnan(self._get("GGVA", t)):
-                    self.data.iloc[t, col_idx["GGVA"]] = gdpm * 0.20
+                    if ggva_per_cgg is None:
+                        ggva_per_cgg = self._government_gva_per_cgg()
+                    level = ggva_per_cgg * self._get("CGG", t)
+                    self.data.iloc[t, col_idx["GGVA"]] = level
 
             if np.isfinite(etlfs):
                 # Units: load_obr_data already converts the EFO's ETLFS
