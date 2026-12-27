@@ -57,13 +57,13 @@ Benchmark: −0.35 to −0.2.
 | **Default** | −0.982 | Scored |
 | Large model | −0.0422 | Closer |
 | Large model + Imports held | −0.0575 | Closer |
-| Large model + Employment responds | −0.046 | Closer |
+| Large model + Employment responds | −0.0456 | Closer |
 | Large model + Debt interest responds | −0.0575 | Closer |
 | Large model + OBR published conventions | −0.0575 | Closer |
 | Large model + Mortgage rate follows Bank Rate | −0.1487 | Closer |
 | Large model + Investment closure | −0.0424 | Closer |
 | Large model + Nominal-GDP pin off | 0.0612 | Not usable: no convergence |
-| Large model + Imports held + Employment responds | −0.065 | Closer |
+| Large model + Imports held + Employment responds | −0.0642 | Closer |
 | Large model + Mortgage rate follows Bank Rate + Investment closure | −0.1441 | Closer |
 | Large model + Mortgage rate follows Bank Rate + Nominal-GDP pin off | −0.1459 | Not usable: no convergence |
 <!-- /table:bank_rate_100bp_gdp_peak -->
@@ -117,21 +117,21 @@ Benchmark: 0.45.
 |---|--:|---|
 | **Default** | 0.9112 | Scored |
 | Imports held | 1.0184 | Further |
-| Employment responds | 0.9029 | Closer |
+| Employment responds | 0.9291 | Further |
 | Debt interest responds | 1.0184 | Further |
 | OBR published conventions | 0.45 | Imposed, not a model result |
 | Investment closure | 1 | Further |
 | Nominal-GDP pin off | 1 | Not usable: no convergence |
 | Cash legs switched | 0.9124 | Further |
-| Imports held + Employment responds | 1.0168 | Further |
+| Imports held + Employment responds | 1.0525 | Further |
 | Imports held + Cash legs switched | 1.0201 | Further |
-| Employment responds + Cash legs switched | 0.9042 | Closer |
+| Employment responds + Cash legs switched | 0.9303 | Further |
 | Debt interest responds + Cash legs switched | 1.0201 | Further |
 | OBR published conventions + Nominal-GDP pin off | 0.45 | Not usable: no convergence |
 | OBR published conventions + Cash legs switched | 0.45 | Imposed, not a model result |
 | Investment closure + Cash legs switched | 0.9993 | Further |
 | Nominal-GDP pin off + Cash legs switched | 1.0172 | Not usable: no convergence |
-| Imports held + Employment responds + Cash legs switched | 1.0185 | Further |
+| Imports held + Employment responds + Cash legs switched | 1.0543 | Further |
 | OBR published conventions + Nominal-GDP pin off + Cash legs switched | 0.45 | Not usable: no convergence |
 <!-- /table:gov_consumption_multiplier_y1 -->
 
@@ -154,21 +154,21 @@ Benchmark: 0.6 to 1.
 |---|--:|---|
 | **Default** | 0.9138 | Scored |
 | Imports held | 1.029 | Further |
-| Employment responds | 0.9043 | Inside the range |
+| Employment responds | 0.9401 | Inside the range |
 | Debt interest responds | 1.029 | Further |
 | OBR published conventions | 0.3867 | Imposed, not a model result |
 | Investment closure | 1 | Inside the range |
 | Nominal-GDP pin off | 1.001 | Not usable: no convergence |
 | Cash legs switched | 0.9168 | Inside the range |
-| Imports held + Employment responds | 1.0314 | Further |
+| Imports held + Employment responds | 1.0821 | Further |
 | Imports held + Cash legs switched | 1.0332 | Further |
-| Employment responds + Cash legs switched | 0.9076 | Inside the range |
+| Employment responds + Cash legs switched | 0.9433 | Inside the range |
 | Debt interest responds + Cash legs switched | 1.0332 | Further |
 | OBR published conventions + Nominal-GDP pin off | 0.3867 | Not usable: no convergence |
 | OBR published conventions + Cash legs switched | 0.3867 | Imposed, not a model result |
 | Investment closure + Cash legs switched | 0.9988 | Inside the range |
 | Nominal-GDP pin off + Cash legs switched | 1.0771 | Not usable: no convergence |
-| Imports held + Employment responds + Cash legs switched | 1.0361 | Further |
+| Imports held + Employment responds + Cash legs switched | 1.0868 | Further |
 | OBR published conventions + Nominal-GDP pin off + Cash legs switched | 0.3867 | Not usable: no convergence |
 <!-- /table:gov_consumption_multiplier_vs_ramey -->
 
@@ -186,12 +186,12 @@ Benchmark: 0.3.
 |---|--:|---|
 | **Default** | 0.1136 | Scored |
 | Imports held | 0.1575 | Closer |
-| Employment responds | 0.1202 | Closer |
+| Employment responds | 0.1195 | Closer |
 | Debt interest responds | 0.1575 | Closer |
 | OBR published conventions | 0.1575 | Closer |
 | Investment closure | 0.1539 | Closer |
 | Nominal-GDP pin off | 0.0845 | Not usable: no convergence |
-| Imports held + Employment responds | 0.1704 | Closer |
+| Imports held + Employment responds | 0.169 | Closer |
 <!-- /table:income_tax_multiplier_y1 -->
 
 The benchmark is the November 2023 article's figure for income tax: "income tax changes have a multiplier of 0.3 in the year they are announced". The article's table has a single row for all tax, 0.33 in year 0. Against 0.33 the gap would be wider, and the row fails on both. The source moved from July 2015 to this article on 24 December 2026, with the value unchanged.

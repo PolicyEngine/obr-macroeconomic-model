@@ -1,9 +1,9 @@
 {
  "source": "scripts/debt_interest_examples.py",
- "model_commit": "bc6b6244f6462714a8bc7d55d2b849114a09f0d7",
+ "model_commit": "84cf0205d2a00b57e57739d185f13ccd1fac81cc",
  "worktree_dirty": false,
- "machine": "Darwin arm64",
- "python": "3.13.15",
+ "machine": "Linux x86_64",
+ "python": "3.14.4",
  "units": "GBP m per quarter; yields in per cent a year",
  "scenarios": {
   "cgg": {
@@ -59,7 +59,7 @@
     ],
     "solver_converged": true,
     "debt_interest": false,
-    "runtime_s": 72.5
+    "runtime_s": 30.6
    },
    "on": {
     "periods": [
@@ -106,7 +106,7 @@
     ],
     "solver_converged": true,
     "debt_interest": true,
-    "runtime_s": 32.1,
+    "runtime_s": 15.6,
     "debt_interest_detail": {
      "legs": [
       "DICGOP",
@@ -281,7 +281,7 @@
     ],
     "solver_converged": true,
     "debt_interest": false,
-    "runtime_s": 72.5
+    "runtime_s": 30.5
    },
    "on": {
     "periods": [
@@ -328,7 +328,7 @@
     ],
     "solver_converged": true,
     "debt_interest": true,
-    "runtime_s": 31.3,
+    "runtime_s": 15.4,
     "debt_interest_detail": {
      "legs": [
       "DICGOP",
@@ -500,7 +500,7 @@
     ],
     "solver_converged": true,
     "debt_interest": false,
-    "runtime_s": 67.1
+    "runtime_s": 28.0
    },
    "on": {
     "periods": [
@@ -544,7 +544,7 @@
     ],
     "solver_converged": true,
     "debt_interest": true,
-    "runtime_s": 27.9,
+    "runtime_s": 13.7,
     "debt_interest_detail": {
      "legs": [
       "DICGOP",

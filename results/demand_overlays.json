@@ -1,9 +1,9 @@
 {
  "source": "scripts/demand_overlays.py",
- "model_commit": "547bb129ee457a5a6e0db4bfabdf550db735184a",
+ "model_commit": "84cf0205d2a00b57e57739d185f13ccd1fac81cc",
  "machine": "Linux x86_64",
  "python": "3.14.4",
- "runtime_s": 311.8,
+ "runtime_s": 341.5,
  "window": [
   "2025Q1",
   "2027Q4"
