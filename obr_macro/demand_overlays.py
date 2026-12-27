@@ -1,7 +1,9 @@
-"""Opt-in demand overlays: import leakage and an employment response.
+"""Demand overlays: import leakage and an employment response.
 
-Both are off by default and labelled as judgement overlays in ``df.attrs``.
-They answer two points raised in review of the OBR's October 2025 listing:
+Both are labelled as judgement overlays in ``df.attrs``. The import overlay is
+on by default since 26 December 2026, wherever it can be combined with the
+other options (``reform_analysis.import_response_default``); the employment
+overlay is opt-in. They answer two points raised in review of the OBR's October 2025 listing:
 
 * Imports. Total imports ``M`` have no equation, and non-oil goods imports
   are the residual ``MNOG = M - MS - MOIL`` (l.217). A demand expansion
@@ -94,9 +96,9 @@ IMPORT_RESPONSE_BASE_VARS = ("MNOG", "MOIL", "MGTFE", "MS", "MSTFE")
 IMPORT_RESPONSE_REPORT_VARS = ("M", "MNOG", "MS", "MOIL")
 # Shocking one of these directly would fight the overlay's own equations.
 IMPORT_RESPONSE_EXCLUDED_VARS = frozenset({"M", "MNOG", "MS", "MOIL"})
-# Attached to every result that leaves the overlay off (the default).
+# Attached to every result that leaves the overlay off.
 IMPORTS_HELD_NOTE = (
-    "Imports do not respond in this run (import_response=False, the default). "
+    "Imports do not respond in this run (import_response is off). "
     "The published listing has no equation for total imports M, so M stays at "
     "its baseline value and the whole change in demand falls on UK output. "
     "Where a shock reaches GDP only through consumption (household taxes, "
@@ -170,7 +172,7 @@ EMPLOYMENT_RESPONSE_CGG_WARNING = (
     "employment: for +1% of GDP, by 0.8 to 1.9 thousand from quarter 2 to "
     "quarter 5 before a rise to +7.0 thousand by quarter 12, and by up to "
     "19.7 thousand in every quarter from quarter 2 when import_response is "
-    "also on. That is an artefact, not a finding. The listing's labour "
+    "also on, as it is by default. That is an artefact, not a finding. The listing's labour "
     "demand is for the market sector only. Here government GVA rises almost "
     "one for one with government consumption (l.760 scales it with CGG, "
     "from a level this repo seeds at 20% of GDP) and government employment "
@@ -179,6 +181,10 @@ EMPLOYMENT_RESPONSE_CGG_WARNING = (
     "term of l.145, because the market sector GVA deflator jumps with the "
     "shock."
 )
+
+
+class OverlayUnavailable(RuntimeError):
+    """The overlay cannot be computed for this run's data or solve window."""
 
 
 def _parse(src: str):
@@ -215,7 +221,7 @@ def _require_finite(baseline_data, names, t_start, t_end, overlay: str) -> None:
         or np.any(window[n].astype(float).to_numpy() <= 0)
     ]
     if bad:
-        raise RuntimeError(
+        raise OverlayUnavailable(
             f"{overlay} needs a finite, positive baseline path for "
             f"{', '.join(bad)} over the solve window."
         )
@@ -267,7 +273,7 @@ def require_overlay_equations_live(report, import_response, employment_response)
         needed |= {"HWA", "EMS", "ETLFS"}
     dropped = sorted(needed & set(report.get("dropped", ())))
     if dropped:
-        raise RuntimeError(
+        raise OverlayUnavailable(
             f"overlay equation(s) {', '.join(dropped)} evaluated non-finite and "
             "were dropped in the shocked solve; the overlay response would be "
             "silently incomplete."

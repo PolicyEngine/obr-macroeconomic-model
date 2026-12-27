@@ -382,9 +382,11 @@ def test_the_cyclical_effect_is_refused_with_debt_interest():
 @pytest.mark.parametrize(
     "shock, options, years",
     [
-        (("CGG", 1250), {}, (2664, 1586, 1544)),
+        (("CGG", 1250), {}, (2952, 2031, 2021)),
+        (("CGG", 1250), {"import_response": False}, (2664, 1586, 1544)),
         (("CGG", 1250), {"published_conventions": True}, (4194, 3917, 4361)),
-        (("TYEM", 1725), {}, (-6357, -5711, -5285)),
+        (("TYEM", 1725), {}, (-6508, -6052, -5758)),
+        (("TYEM", 1725), {"import_response": False}, (-6357, -5711, -5285)),
     ],
 )
 def test_the_documented_figures(shock, options, years):

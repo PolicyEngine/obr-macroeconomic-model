@@ -36,11 +36,24 @@ def test_tax_and_rate_instruments_are_not_labelled_passthrough():
 def test_income_tax_run_carries_its_own_note_not_the_passthrough_warning():
     from obr_macro import run_reform
 
-    df = run_reform("income tax", "TYEM", 1725.0, periods=4, end="2025Q4")
+    run = {"var": "TYEM", "shock": 1725.0, "periods": 4, "end": "2025Q4"}
+    default = run_reform("income tax", **run)
+    assert default.attrs["mechanical_passthrough"] is False
+    assert "multiplier_warning" not in default.attrs
+    # Imports respond by default, so no note says that they do not.
+    assert "imports_note" not in default.attrs
+    imports = default.attrs["import_response_detail"]["delta_m"]["M"]
+    assert max(imports) < 0  # less spending, fewer imports
+    assert default["delta_gdp_m"].tolist() == pytest.approx(
+        [c - m for c, m in zip(default["delta_cons_m"], imports, strict=True)],
+        abs=1e-3,
+    )
+
+    df = run_reform("income tax", import_response=False, **run)
     assert df.attrs["mechanical_passthrough"] is False
     assert "multiplier_warning" not in df.attrs
     assert "consumption equation" in df.attrs["transmission_note"]
-    # What imports_note tells the reader: nothing leaks into imports.
+    # With imports held, imports_note says so: nothing leaks into imports.
     assert "Imports do not respond" in df.attrs["imports_note"]
     assert df["delta_gdp_m"].tolist() == pytest.approx(
         df["delta_cons_m"].tolist(), abs=1e-3

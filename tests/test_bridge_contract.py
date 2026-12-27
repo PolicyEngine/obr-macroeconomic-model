@@ -142,13 +142,16 @@ def test_run_reform_defaults_are_stable():
     assert sig.parameters["price_passthrough"].default is False
     # The nominal-consistent CGG shock resolves from the closure (None).
     assert sig.parameters["nominal_consistent"].default is None
-    # 21 Nov 2026: the import and employment overlays are strictly opt-in.
-    assert sig.parameters["import_response"].default is False
+    # 26 Dec 2026: None resolves to on wherever imports can respond
+    # (reform_analysis.import_response_default), and to the OBR's small model
+    # for Bank Rate held up to four quarters (resolve_small_model).
+    assert sig.parameters["import_response"].default is None
+    assert sig.parameters["small_model"].default is None
+    # 21 Nov 2026: the employment overlay is strictly opt-in.
     assert sig.parameters["employment_response"].default is False
     # The debt-interest overlay is strictly opt-in.
     assert sig.parameters["debt_interest"].default is False
     assert sig.parameters["cyclical_borrowing"].default is False
-    assert sig.parameters["small_model"].default is False
 
 
 # What obr_macro/borrowing.py reads.
@@ -214,6 +217,11 @@ def bridge(monkeypatch):
 
     monkeypatch.setattr(
         reform_analysis, "_build_reform_template", lambda *a, **k: _BridgeTemplate()
+    )
+    # The stand-in has no import series, so the import response is off here;
+    # tests/test_demand_overlays.py covers the default on the real model.
+    monkeypatch.setattr(
+        reform_analysis, "import_response_default", lambda var, **k: "test stand-in"
     )
     return reform_analysis
 

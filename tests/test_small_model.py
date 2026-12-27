@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from obr_macro import run_reform
+from obr_macro.reform_analysis import resolve_small_model
 from obr_macro.small_model import bank_rate_response
 
 # Read from the image of Chart 2, latest specification, quarters 1 to 20.
@@ -52,10 +53,26 @@ def test_refused_before_solving(var, periods, match):
         run_reform("x", var, 1.0, periods=periods, small_model=True)
 
 
+@pytest.mark.parametrize(
+    "asked, var, shock, periods, on",
+    [
+        (None, "R", 1.0, 4, True),
+        (None, "R", 1.0, 1, True),
+        (None, "R", [1.0, 0.5], 12, True),
+        (None, "R", 1.0, 5, False),
+        (None, "R", 1.0, 12, False),
+        (None, "CGG", 1.0, 4, False),
+        (False, "R", 1.0, 4, False),
+    ],
+)
+def test_on_by_default_only_where_it_applies(asked, var, shock, periods, on):
+    assert resolve_small_model(asked, var, shock, periods) is on
+
+
 @pytest.mark.slow
 def test_run_reform_only_appends_columns():
-    plain = run_reform("x", "R", 1.0, periods=4)
-    out = run_reform("x", "R", 1.0, periods=4, small_model=True)
+    plain = run_reform("x", "R", 1.0, periods=4, small_model=False)
+    out = run_reform("x", "R", 1.0, periods=4)
     added = [
         "small_model_gdp_pct",
         "small_model_inflation_pp",
@@ -65,4 +82,5 @@ def test_run_reform_only_appends_columns():
     assert out[plain.columns].equals(plain)
     assert out["small_model_gdp_pct"].min() == pytest.approx(-0.982, abs=5e-4)
     assert "Do not add them" in out.attrs["small_model_note"]
-    assert "small_model" not in plain.attrs
+    assert plain.attrs["small_model"] is False
+    assert "periods=4 or less" in plain.attrs["small_model_note"]

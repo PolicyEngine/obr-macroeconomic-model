@@ -11,7 +11,8 @@ Writes ``results/demand_overlays.json``, the source of every figure in
 * ``household_tax_1p`` -- the household costing instrument at GBP 1,616m a
   quarter (1p on the basic rate, the README's figure).
 
-Each is run four ways: default, ``import_response``, ``employment_response``
+Each is run four ways: ``default`` (imports held, the default until 26
+December 2026; the key is kept), ``import_response`` (the default since), ``employment_response``
 and both. The default run is solved here as a baseline/shocked pair cloned
 from the same template (exactly what ``run_reform`` does) so the import and
 labour series, which ``run_reform`` does not return, can be read off.
@@ -42,9 +43,9 @@ HOUSEHOLD_TAX = 1616.0
 SERIES = ("GDPM", "CONS", "M", "MNOG", "MS", "MOIL", "MSTFE", "MGTFE")
 LABOUR = ("EMS", "ETLFS", "ULFS", "LFSUR", "MSGVA", "GGVA", "PSAVEI", "PMSGVA")
 MODES = {
-    "default": {},
+    "default": {"import_response": False},
     "import_response": {"import_response": True},
-    "employment_response": {"employment_response": True},
+    "employment_response": {"import_response": False, "employment_response": True},
     "both": {"import_response": True, "employment_response": True},
 }
 

@@ -56,6 +56,9 @@ SCENARIOS = [
 
 def _run(var, shock, start, end, periods, **kwargs):
     t = time.time()
+    # Imports held in every run: the interest overlay cannot be combined with
+    # the import response, and the runs are compared with each other.
+    kwargs.setdefault("import_response", False)
     df = run_reform(
         "example", var, shock, start=start, end=end, periods=periods, **kwargs
     )

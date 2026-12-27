@@ -7,8 +7,8 @@ to zero, over 24 quarters (2025Q1-2030Q4), so the five-year fade and the
 quarters after it are both visible:
 
 * ``cgg_default``    -- government consumption +GBP 1,250m a quarter, the
-  ``run_reform`` default: add-factors frozen into baseline and shocked run,
-  no fade.
+  ``run_reform`` closure with imports held: add-factors frozen into baseline
+  and shocked run, no fade. (Imports respond by default since 26 Dec 2026.)
 * ``cgg_free``       -- the same shock with the add-factors off in both runs
   (a free-running pair), to measure what the add-factors do to the DELTA.
 * ``cgg_fade``       -- the same shock with ``published_conventions=True``:

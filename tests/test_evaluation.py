@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from obr_macro.small_model import bank_rate_response
 from obr_macro.data import input_fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -130,14 +131,21 @@ def test_bank_rate_rows(checks, shocks):
     assert run["kwargs"] == {}
     delta = run["pair"]["deltas_m"]["GDPM"]
     level = run["pair"]["baseline_levels"]["GDPM"]
-    trough = min(range(12), key=lambda q: delta[q] / level[q])
-    assert trough == 3, "the note says the peak is in quarter 4"
-    value = checks["bank_rate_100bp_gdp_peak"]["value"]
-    assert value == pytest.approx(100 * delta[trough] / level[trough], abs=5e-5)
-    # Independent of the pair: run_reform's own percentage, stored to 3 places.
-    assert value == pytest.approx(min(run["run_reform"]["pct_gdp"]), abs=1e-3)
+    # The rows quote the small model, solved here again from the shock alone.
+    small = bank_rate_response([1.0] * 4, 12)
+    gdp, inflation = (
+        checks[f"bank_rate_100bp_{name}_peak"] for name in ("gdp", "inflation")
+    )
+    assert gdp["value"] == pytest.approx(min(small["output_gap"]), abs=1e-3)
+    assert inflation["value"] == pytest.approx(min(small["inflation"]), abs=1e-3)
+    # The notes also give the large model's answer.
+    large = min(100 * d / v for d, v in zip(delta, level))
+    assert large == pytest.approx(min(run["run_reform"]["pct_gdp"]), abs=1e-3)
+    assert f"large model alone gives {large:.2f}%" in gdp["note"]
     assert set(run["pair"]["deltas_m"]["CPI"]) == {0.0}
-    assert checks["bank_rate_100bp_inflation_peak"]["value"] == 0.0
+    assert "The large model gives zero" in inflation["note"]
+    for row in (gdp, inflation):
+        assert "became the default on 26 December 2026, after" in row["note"]
 
 
 def test_inflation_row_refuses_a_cpi_response_it_cannot_convert():
@@ -156,6 +164,11 @@ def test_multiplier_rows(checks, shocks):
     assert checks["gov_consumption_multiplier_vs_ramey"]["value"] == pytest.approx(
         sum(gdp) / (12 * 1250), abs=5e-5
     )
+
+    held = cgg["pair_imports_held"]["deltas_m"]["GDPM"]
+    ramey = checks["gov_consumption_multiplier_vs_ramey"]["note"]
+    assert f"With imports held it is {sum(held) / 15000:.2f}, outside" in ramey
+    assert "after this value was known" in ramey
 
     tax = shocks["income_tax"]
     deltas = tax["pair"]["deltas_m"]

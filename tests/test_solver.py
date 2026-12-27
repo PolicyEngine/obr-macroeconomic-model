@@ -195,10 +195,21 @@ def test_welfare_shock_raises_borrowing_and_household_income_one_for_one():
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        df = run_reform(name="Welfare", var="CGSB", shock=size, periods=12)
+        df = run_reform(
+            name="Welfare", var="CGSB", shock=size, periods=12, import_response=False
+        )
+        default = run_reform(name="Welfare", var="CGSB", shock=size, periods=12)
     assert df.attrs["nominal_consistent_legs"] == ["PSCE"]
     assert "subsidy_residual_warning" not in df.attrs
     np.testing.assert_allclose(df["delta_gdp_m"], paid["GDPM"], atol=1e-6)
+    # Imports respond by default (26 Dec 2026). Quoted in docs/examples.md and
+    # docs/limitations.md.
+    np.testing.assert_allclose(
+        default["delta_gdp_m"].to_numpy()[[0, 3, 11]],
+        (66.559, 136.464, 228.020),
+        atol=0.5,
+        rtol=0,
+    )
 
 
 def _borrowing_deltas(var, nominal_consistent, size=1000.0, investment_closure=False):
@@ -559,7 +570,13 @@ def test_employer_nics_lower_general_government_borrowing_by_the_receipts():
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        df = run_reform(name="Employer NICs", var="EMPNIC", shock=size, periods=12)
+        df = run_reform(
+            name="Employer NICs",
+            var="EMPNIC",
+            shock=size,
+            periods=12,
+            import_response=False,  # as in the solves above
+        )
     assert "l.377" in df.attrs["procurement_offset_note"]
     assert df.attrs["la_borrowing_identity"] is True
     assert "KGLAPC" in df.attrs["la_borrowing_note"]

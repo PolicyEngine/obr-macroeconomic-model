@@ -7,11 +7,13 @@ quarterly GBP m path) or the README's examples, and run through the public
 the nominal-GDP pin). For the receipts and household columns ``run_reform``
 does not return, the same baseline/shocked pair is rebuilt from the cached
 template (as ``tests/test_tax_scenarios.py`` does) and checked against
-``run_reform``'s GDP delta.
+``run_reform``'s GDP delta. Where imports respond (the default), ``pair`` has
+that response and ``pair_imports_held`` is the same shock with imports held,
+to compare with the options that cannot be combined with it.
 
     uv run python scripts/demo_shocks.py
 
-About 60 solves (15 run_reform calls plus 13 rebuilt pairs; the pass-through rows re-solve three times; 45 to 55 minutes on Actions): run it on GitHub Actions (``.github/workflows/demo.yml``).
+About 70 solves (15 run_reform calls plus 13 rebuilt pairs, nine of them also with imports held; the pass-through rows re-solve three times; about an hour on Actions): run it on GitHub Actions (``.github/workflows/demo.yml``).
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from obr_macro import run_reform
+from obr_macro import demand_overlays, run_reform
 from obr_macro.reform_analysis import (
     HOUSEHOLD_COSTING_VAR,
     _apply_household_costing,
@@ -45,6 +47,7 @@ COLS = (
     "GDPM",
     "GDPMPS",
     "CONS",
+    "M",
     "IF",
     "IBUSX",
     "HHDI",
@@ -166,6 +169,15 @@ SHOCKS = [
         {"investment_closure": True},
     ),
 ]
+RUN_COLS = (
+    "delta_gdp_m",
+    "pct_gdp",
+    "delta_cons_m",
+    "delta_if_m",
+    "small_model_gdp_pct",
+    "small_model_inflation_pp",
+    "small_model_bank_rate_pp",
+)
 PAIR_SKIP = {"cgg_conventions", "bank_rate_conditioned"}  # run_reform-only paths
 
 
@@ -199,6 +211,7 @@ def pair(
     investment_closure,
     price_passthrough=False,
     nominal_consistent=None,
+    import_response=False,
 ):
     tpl = _build_reform_template(var, START, END, investment_closure)
     base, k = tpl.clone(), tpl.clone()
@@ -216,9 +229,11 @@ def pair(
             nominal_consistent=resolve_nominal_consistent(nominal_consistent, var, pin),
         )
     base.solve(START, END)
+    t0, t1 = base.period_idx(START), base.period_idx(END)
+    if import_response:
+        demand_overlays.apply_import_response(k, base.data.copy(), t0, t1)
     k.solve(START, END)
     if price_passthrough:
-        t0, t1 = base.period_idx(START), base.period_idx(END)
         _apply_price_passthrough(k, base.data.copy(), START, END, t0, t1)
     status = {}
     for name, sv in (("baseline", base), ("shocked", k)):
@@ -259,14 +274,11 @@ def main():
             "shocked_quarters": periods,
             "kwargs": kw,
             "periods": df["period"].tolist(),
-            "run_reform": {
-                c: [_r(x) for x in df[c]]
-                for c in ("delta_gdp_m", "pct_gdp", "delta_cons_m", "delta_if_m")
-            },
+            "run_reform": {c: [_r(x) for x in df[c]] for c in RUN_COLS if c in df},
             "attrs": _attrs(df),
         }
         if key not in PAIR_SKIP:
-            rec["pair"] = pair(
+            options = (
                 var,
                 shock,
                 periods,
@@ -274,6 +286,10 @@ def main():
                 kw.get("price_passthrough", False),
                 kw.get("nominal_consistent"),
             )
+            imports = df.attrs["import_response"]
+            rec["pair"] = pair(*options, import_response=imports)
+            if imports:
+                rec["pair_imports_held"] = pair(*options)
             g_rr = np.array(rec["run_reform"]["delta_gdp_m"], dtype=float)
             g_pair = np.array(rec["pair"]["deltas_m"]["GDPM"], dtype=float)
             rec["pair_matches_run_reform_max_abs_m"] = _r(
@@ -281,8 +297,9 @@ def main():
             )
             # Fail rather than write numbers the doc would quote unchecked.
             assert rec["pair_matches_run_reform_max_abs_m"] < 0.01, key
-            for name, st in rec["pair"]["status"].items():
-                assert st["tol"] == st["quarters"], (key, name, st["not_tol"])
+            for which in ("pair", "pair_imports_held"):
+                for name, st in rec.get(which, {}).get("status", {}).items():
+                    assert st["tol"] == st["quarters"], (key, name, st["not_tol"])
         assert rec["attrs"].get("solver_converged", True), key
         rec["runtime_s"] = round(time.time() - t, 1)
         out[key] = rec

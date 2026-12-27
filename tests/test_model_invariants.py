@@ -86,6 +86,8 @@ def spending_reforms():
 
     return {
         "zero": run_reform("zero", "CGG", 0, periods=12),
+        "zero_held": run_reform("zero", "CGG", 0, periods=12, import_response=False),
+        "plus_held": run_reform("plus", "CGG", 1250, periods=12, import_response=False),
         "plus": run_reform("plus", "CGG", 1250, periods=12),  # +£1.25bn/qtr
         "minus": run_reform("minus", "CGG", -1250, periods=12),
     }
@@ -95,9 +97,17 @@ def test_zero_shock_is_exactly_baseline(spending_reforms):
     """A zero shock must reproduce the baseline: identical structure in both
     runs means every delta is exactly zero. This is the guard against the
     asymmetry where the baseline drifted away from the shocked run."""
-    z = spending_reforms["zero"]
+    z = spending_reforms["zero_held"]
     assert z["delta_gdp_bn"].abs().max() < 1e-9
     assert z["delta_cons_m"].abs().max() < 1e-6
+    # With imports responding (the default since 26 Dec 2026) the shocked run
+    # has three equations the baseline has not, so the two stop at slightly
+    # different points inside the solver tolerance: GBP 0.0001m measured.
+    # Bound GBP 0.001m, a millionth of a typical shock.
+    default = spending_reforms["zero"]
+    assert default.attrs["import_response"] is True
+    assert default["delta_gdp_bn"].abs().max() < 1e-6
+    assert default["delta_cons_m"].abs().max() < 1e-3
 
 
 def test_spending_increase_raises_gdp_on_impact(spending_reforms):
@@ -167,6 +177,13 @@ def test_government_consumption_multiplier_gap_vs_obr_is_pinned(spending_reforms
     # (drift +0.027); consumption +GBP 16m to +GBP 50m. The bands below are
     # unchanged and still hold.
     # 1. Still essentially passthrough on impact: 1.00-1.03.
+    # 26 Dec 2026: imports respond by default and take about a tenth of the
+    # shock: 0.909 on impact, 0.918 by q12. The bands above are kept, unchanged,
+    # for the run with imports held; the default run has its own.
+    assert 0.90 < mult[0] < 0.92, f"impact multiplier {mult[0]:.4f} left 0.90-0.92"
+    assert 0.0 < mult[-1] - mult[0] < 0.02
+    df = spending_reforms["plus_held"]
+    mult = (df["delta_gdp_bn"] / shock_bn).to_numpy()
     assert 1.0 <= mult[0] < 1.03, f"impact multiplier {mult[0]:.4f} left 1.00-1.03"
     # 2. It does NOT decay: it drifts UP by the income channel (measured
     #    +0.036 over 12 quarters). A decay, or a much faster rise, means a new
@@ -217,13 +234,19 @@ def test_government_investment_channel_is_dead_and_says_so():
         "this test and benchmark it against the OBR's 1.0 capital multiplier"
     )
     # The GDP change is not an investment channel, so pin its mechanism rather
-    # than only its size: all of it is consumption. In the committed size sweep
+    # than only its size: all of it is consumption, less the part of that
+    # consumption that was imported (imports respond by default). In the committed size sweep
     # (results/site_figures.json, cgips_size_sweep: 8 quarters from 2026Q1,
-    # not this test's 12 from 2025Q1) a GBP 3bn shock lowers GDP by GBP 2m in
-    # the first quarter and GBP 15m in the eighth. It is proportional to the
+    # not this test's 12 from 2025Q1) a GBP 3bn shock lowers GDP by GBP 1m in
+    # the first quarter and GBP 10m in the eighth. It is proportional to the
     # shock: GBP 1.5bn gives half of that and GBP 6bn twice.
+    # Imports, consumption and GDP are solved together, so the identity holds to
+    # the solver's tolerance: GBP 0.00002m here, on a GBP 3bn shock.
+    imports = np.array(df.attrs["import_response_detail"]["delta_m"]["M"])
     np.testing.assert_allclose(
-        df["delta_gdp_m"].to_numpy(), df["delta_cons_m"].to_numpy(), atol=1e-6
+        df["delta_gdp_m"].to_numpy(),
+        df["delta_cons_m"].to_numpy() - imports,
+        atol=1e-3,
     )
     assert df["delta_gdp_bn"].iloc[-1] < 0, "residue is no longer wrong-signed"
     assert df["delta_gdp_bn"].abs().max() < 0.15 * 3.0

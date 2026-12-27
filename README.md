@@ -11,7 +11,7 @@ It is a research and teaching tool. It is not the OBR's forecast, and it does no
 - **The baseline matches the OBR's forecast by construction.** Add-factors are computed as forecast minus model and added back. GDP then tracks the October 2026 Economic and Fiscal Outlook (EFO) to 0.24% (2025Q1 to 2027Q4). That shows the anchoring works, not that the model forecasts well.
 - **Without the add-factors the model drifts.** On the same path, the free-running GDP error is 4.24%. That gap belongs to this emulator, not to the OBR: in the OBR's model GDP is an input, so their model cannot miss it.
 - **Several channels are accounting, not behaviour.**
-  - The government-consumption multiplier is about 1.0, against the OBR's published 0.45 for public services in the first year.
+  - The government-consumption multiplier is about 0.9, against the OBR's published 0.45 for public services in the first year.
   - Government investment does not reach GDP under the default closure.
   - Prices, unemployment and debt interest do not respond unless you switch on a labelled overlay.
 - **Every result is a point estimate.** There are no uncertainty bands.
@@ -71,7 +71,7 @@ uv run python -m obr_macro.reform_analysis
 4. **Anchoring.** Add-factors make the baseline reproduce the EFO.
 5. **Deviation mode.** A reform is scored as the shocked run minus the baseline. Both use the same add-factors, so they cancel in the difference.
 
-Opt-in overlays add labelled judgement where the published equations are silent: `published_conventions`, `price_passthrough`, `monetary_conditioning`, `import_response`, `employment_response`, `debt_interest` and `investment_closure`. All are off by default. See [docs/options.md](docs/options.md).
+Overlays add labelled judgement where the published equations are silent. Two are on by default: `import_response` (part of a change in demand goes on imports) and `small_model` (the OBR's separate small model answers Bank Rate shocks of up to four quarters). `published_conventions`, `price_passthrough`, `monetary_conditioning`, `employment_response`, `debt_interest` and `investment_closure` are off by default. See [docs/options.md](docs/options.md).
 
 ## What is in the repository
 

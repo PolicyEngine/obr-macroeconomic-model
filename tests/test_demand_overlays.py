@@ -1,11 +1,12 @@
-"""Opt-in demand overlays: import leakage and the employment response.
+"""Demand overlays: import leakage and the employment response.
 
 In the OBR's October 2025 listing total imports M have no equation and
 non-oil goods imports are the residual MNOG = M - MS - MOIL (l.217); total
 employment is ETLFS = 1000*HWA/AVH (l.153) with both terms inputs.
 ``run_reform(..., import_response=True)`` and
 ``run_reform(..., employment_response=True)`` add labelled overlays on the
-shocked run. The defaults are unchanged.
+shocked run. The import response is on by default since 26 December 2026,
+wherever it can be combined with the other options.
 
 The first tests are hermetic. The rest build and solve the full model.
 """
@@ -15,6 +16,7 @@ import warnings
 from importlib import resources
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from obr_macro import demand_overlays as overlays
@@ -197,26 +199,26 @@ def shock():
 
 
 @pytest.fixture(scope="module")
-def default_run(shock):
+def held_run(shock):
     from obr_macro.reform_analysis import run_reform
 
-    return run_reform("default", "CGG", shock)
+    return run_reform("held", "CGG", shock, import_response=False)
 
 
 @pytest.fixture(scope="module")
 def import_run(shock):
     from obr_macro.reform_analysis import run_reform
 
-    return run_reform("imports", "CGG", shock, import_response=True)
+    return run_reform("imports", "CGG", shock)
 
 
 @pytest.mark.slow
-def test_default_is_labelled_off_and_keeps_the_passthrough(default_run, shock):
-    assert default_run.attrs["import_response"] is False
-    assert default_run.attrs["mechanical_passthrough"] is True
-    assert default_run.attrs["employment_response"] is False
-    assert "import_response_detail" not in default_run.attrs
-    mult = default_run["delta_gdp_m"].to_numpy() / np.array(shock)
+def test_imports_held_is_labelled_and_keeps_the_passthrough(held_run, shock):
+    assert held_run.attrs["import_response"] is False
+    assert held_run.attrs["mechanical_passthrough"] is True
+    assert held_run.attrs["employment_response"] is False
+    assert "import_response_detail" not in held_run.attrs
+    mult = held_run["delta_gdp_m"].to_numpy() / np.array(shock)
     assert mult[0] == pytest.approx(1.0128, abs=2e-4)
     assert mult[11] == pytest.approx(1.0394, abs=2e-4)
 
@@ -242,8 +244,12 @@ def test_import_response_measured_profile(import_run, shock):
     # l.217 inverted holds on the deltas.
     total = np.array(d["MNOG"]) + np.array(d["MS"]) + np.array(d["MOIL"])
     assert np.allclose(total, d["M"], atol=1e-6)
-    assert "import_response=True is on" in import_run.attrs["multiplier_warning"]
-    assert import_run.attrs["mechanical_passthrough"] is False
+    assert (
+        "import_response is on in this run (the default)"
+        in import_run.attrs["multiplier_warning"]
+    )
+    # Imports take about a tenth; the rest is still the accounting identity.
+    assert import_run.attrs["mechanical_passthrough"] is True
 
 
 @pytest.mark.slow
@@ -294,9 +300,10 @@ HOUSEHOLD_TAX = 1616.0  # 1p on the basic rate, GBP m a quarter (README)
 def household_pair():
     from obr_macro.reform_analysis import run_reform
 
-    off = run_reform("off", "HHDI_ADDFACTOR", HOUSEHOLD_TAX, periods=12)
+    held = {"periods": 12, "import_response": False}
+    off = run_reform("off", "HHDI_ADDFACTOR", HOUSEHOLD_TAX, **held)
     on = run_reform(
-        "on", "HHDI_ADDFACTOR", HOUSEHOLD_TAX, periods=12, employment_response=True
+        "on", "HHDI_ADDFACTOR", HOUSEHOLD_TAX, employment_response=True, **held
     )
     return off, on
 
@@ -328,12 +335,103 @@ def test_employment_response_to_government_consumption_is_near_zero(shock):
     and employment barely move. The run carries a warning saying so."""
     from obr_macro.reform_analysis import run_reform
 
-    r = run_reform("jobs", "CGG", shock, employment_response=True)
+    r = run_reform(
+        "jobs", "CGG", shock, employment_response=True, import_response=False
+    )
     d = r.attrs["employment_response_detail"]
     assert np.max(np.abs(d["delta_etlfs_thousands"])) < 10.0
     assert d["delta_etlfs_thousands"][1] == pytest.approx(-1.90, abs=0.05)
     assert d["delta_etlfs_thousands"][11] == pytest.approx(6.95, abs=0.05)
     assert "Do not read this" in r.attrs["employment_response_warning"]
+
+
+# Everything run_reform accepted while the import response was opt-in.
+ACCEPTED = [
+    ("CGG", {}, True),
+    ("HHDI_ADDFACTOR", {}, True),
+    ("R", {}, True),
+    ("CGG", {"employment_response": True}, True),
+    ("CGG", {"cyclical_borrowing": True}, True),
+    ("CGG", {"nominal_consistent": False}, True),
+    ("TCPRO", {"investment_closure": True}, False),
+    ("CGG", {"published_conventions": True}, False),
+    ("CGG", {"nominal_gdp_pin": False}, False),
+    ("CGG", {"debt_interest": True}, False),
+    ("VREC", {"price_passthrough": True}, False),
+    ("R", {"monetary_conditioning": True}, False),
+    ("M", {}, False),
+    ("MS", {}, False),
+]
+
+
+class _Stop(Exception):
+    pass
+
+
+@pytest.mark.parametrize("var, options, on", ACCEPTED)
+def test_the_default_never_refuses_a_run(monkeypatch, var, options, on):
+    """A default that raises would break calls that used to work."""
+    from obr_macro import reform_analysis as ra
+
+    def stop(*args, **kwargs):
+        raise _Stop
+
+    monkeypatch.setattr(ra, "_build_reform_template", stop)
+    with pytest.raises(_Stop):
+        ra.run_reform("x", var, 1.0, **options)
+    known = {
+        k: v
+        for k, v in options.items()
+        if k not in ("employment_response", "cyclical_borrowing", "nominal_consistent")
+    }
+    assert (ra.import_response_default(var, **known) is None) is on
+
+
+class _HeldOnly:
+    """A solver whose data has no import series."""
+
+    def __init__(self):
+        from obr_macro.full_solver import FullOBRSolver
+
+        index = pd.period_range("2025Q1", periods=4, freq="Q")
+        self.proto = FullOBRSolver.__new__(FullOBRSolver)
+        self.proto.verbose = False
+        self.proto.equations = []
+        self.proto._build_equation_index()
+        self.proto.data = pd.DataFrame(
+            {c: [1000.0] * 4 for c in ("GDPM", "CONS", "IF")}, index=index
+        )
+        self.proto.index = index
+
+    def clone(self):
+        import copy
+
+        c = copy.copy(self.proto)
+        c.data = self.proto.data.copy()
+        c.clone = lambda: self._again(c)
+        c.solve = lambda start, end: None
+        return c
+
+    def _again(self, solver):
+        c = self.clone()
+        c.data = solver.data.copy()
+        return c
+
+
+def test_the_default_falls_back_and_says_so(monkeypatch):
+    """Without usable import series the default holds imports and labels it;
+    asking for the response still raises."""
+    from obr_macro import reform_analysis as ra
+
+    monkeypatch.setattr(ra, "_build_reform_template", lambda *a, **k: _HeldOnly())
+    window = {"start": "2025Q1", "end": "2025Q4", "periods": 4}
+    df = ra.run_reform("x", "GDPM", 1.0, **window)
+    assert df.attrs["import_response"] is False
+    assert "MNOG" in df.attrs["import_response_off_reason"]
+    assert "Imports do not respond" in df.attrs["imports_note"]
+    assert list(df["delta_gdp_m"]) == [1.0] * 4
+    with pytest.raises(RuntimeError, match="MNOG"):
+        ra.run_reform("x", "GDPM", 1.0, import_response=True, **window)
 
 
 def test_services_response_converges_to_the_listings_long_run_elasticity():

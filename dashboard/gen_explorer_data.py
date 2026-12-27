@@ -244,7 +244,8 @@ NOTE = (
     "spending and export scenarios is a price artefact, not a response of firms. "
     "Corporation-tax scenarios are not part of this explorer: they need the investment "
     "closure (see the README). Scenarios whose ± responses fail a symmetry check are "
-    "dropped by the generator. Illustrative, not an OBR forecast."
+    "dropped by the generator. Imports are held, as in the published listing "
+    "(run_reform's import_response=False). Illustrative, not an OBR forecast."
 )
 
 

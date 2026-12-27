@@ -50,7 +50,7 @@ The overlay applies the OBR's approach to conventional gilts, as a difference be
 
 Limits of use:
 
-- Default closure only. It raises with `investment_closure=True`, `published_conventions=True`, `nominal_gdp_pin=False`, `price_passthrough=True`, `monetary_conditioning=True`, `import_response=True` or `employment_response=True` (not measured there).
+- Default closure only. It raises with `investment_closure=True`, `published_conventions=True`, `nominal_gdp_pin=False`, `price_passthrough=True`, `monetary_conditioning=True`, `import_response=True` or `employment_response=True` (not measured there). It turns the default import response off, so compare it with a run that sets `import_response=False`, as the figures here do.
 - A gilt-yield shock needs planned issuance for every shocked quarter. The committed tables cover 2025-26 (November 2025 EFO) to 2031-32, so a yield shock starting in 2025Q1 (fiscal year 2024-25) raises.
 - Code: `obr_macro/debt_interest.py`. Tests: `tests/test_debt_interest.py`.
 
@@ -117,7 +117,7 @@ Sustained from 2026Q2 to 2028Q4 (11 quarters, the first three fiscal years of th
 | Treasury bills and NS&I | They reprice with short rates; no sourced pass-through is in the repo |
 | The gilt yield itself | It stays on the EFO path unless shocked. More borrowing does not raise it |
 | The maturity mix | All new gilts are priced at the 20-year yield (5% to 13% high, see the check above) |
-| Household and company income | Interest paid does not reach any income equation, so the overlay adds no GDP effect. GDP is the same with it on or off; a gilt-yield shock still moves GDP through l.649 either way (see the gilt-yield scenario) |
+| Household and company income | Interest paid does not reach any income equation, so the overlay adds no GDP effect. GDP is the same as with imports held and the overlay off; a gilt-yield shock still moves GDP through l.649 either way (see the gilt-yield scenario) |
 
 So a Bank Rate shock or a price shock does not move debt interest with the overlay on. Those are the two largest sensitivities left out.
 

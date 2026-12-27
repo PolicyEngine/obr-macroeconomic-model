@@ -7,6 +7,36 @@ icon: material/scale-balance
 Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first.
 
+## 26 December 2026 (two defaults)
+
+### Imports respond by default, and the small model answers short Bank Rate shocks
+
+- **Decision.** `import_response` is on wherever it can be combined with the
+  shock and the other options. `small_model` is on for a Bank Rate shock of up
+  to four quarters. `import_response=False, small_model=False` gives the
+  published listing alone, as before.
+- **Made with the results known.** Both changes move rows of the evaluation
+  page, and the values were in `results/evaluation_variants.json` and
+  `docs/small_model.md` before the decision. The 12-quarter spending multiplier
+  goes from 1.03 to 0.91, inside its 0.6 to 1 range. Bank Rate's effect on
+  inflation goes from none to −0.30pp, inside its range. No benchmark, range or
+  rule changed.
+- **What gets worse.** The first-year income tax multiplier moves away from
+  the OBR's 0.3, from 0.16 to 0.11. The Bank Rate effect on GDP goes from too
+  small (−0.06%) to too large (−0.98%, against −0.2% to −0.35%).
+- **Why imports.** GDP is solved here, so fixed imports mean that no extra
+  demand goes abroad. The OBR names imports as one reason why multipliers
+  differ. This reverses the choice of 21 November 2026 below, which kept the
+  option off because the goods elasticity of 1 is an assumption. It still is,
+  and no published source for it was found. It carries about two-thirds of the
+  response: with an elasticity of 0 the multiplier would be 0.97 to 1.00.
+- **Why the small model.** The large listing has no route from Bank Rate to
+  prices or business investment. The OBR keeps the small model for such shocks.
+  It covers up to four quarters only, the length the OBR charts.
+- **Consequence for comparisons.** Options that cannot be combined with the
+  import response turn it off. Compare them with a run that sets
+  `import_response=False`; `df.attrs["import_response_off_reason"]` says so.
+
 ## 25 December 2026 (public borrowing)
 
 ### A run returns public borrowing, with a label
@@ -300,7 +330,7 @@ gets an opt-in overlay; no default changes and no published figure moves.
 
 | Question | Decision | Why |
 |---|---|---|
-| Make imports respond by default | No. Opt-in `import_response` | The goods elasticity is an assumption. Defaults carry no behavioural assumption (section 3 below) |
+| Make imports respond by default | No. Opt-in `import_response` (reversed on 26 December 2026, above) | The goods elasticity is an assumption. Defaults carry no behavioural assumption (section 3 below) |
 | Goods-import elasticity | 1, kept and labelled, on the listing's l.211 import-content weights | The listing has no estimated goods-import equation. Its weights are the only published source in the repo. The services elasticity (1.079, l.223) was not carried over to goods |
 | Oil in the goods leg (22 Nov review) | Counted once: goods imports including oil are unit-elastic to `MGTFE`; non-oil goods are that total less the listing's oil imports | The listing does not settle whether the l.211 weights cover oil (for: they sum with the services weights to totals scaled on all imports; against: the export term and the relative price beside it are non-oil). This form cannot double count under either reading. Cost if the weights are non-oil: total imports £107m–£186m a quarter lower from q2 than under the earlier form |
 | Drop the goods leg, keep services (22 Nov review) | No. Kept, labelled | With oil netted off, the leg needs one number beyond the listing's weights, and it is stated. Dropping it means an elasticity of 0, also an assumption, and a less plausible one. The elasticity-0 run is in `results/demand_overlays.json` so the reader sees what rests on it |

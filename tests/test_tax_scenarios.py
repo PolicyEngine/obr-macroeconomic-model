@@ -285,18 +285,14 @@ def test_tax_runs_reproduce_the_committed_demo_results(tax_runs, run, key):
     assert committed["window"] == [START, END]
     assert entry["kwargs"] == {}
 
+    # This suite solves the listing's own channels, with imports held.
+    held = entry["pair_imports_held"]["deltas_m"]
     ours = tax_runs[run]
     for series in ("GDPM", "GDPMPS", "CONS", "HHDI", "PSCR", "CGNB"):
         np.testing.assert_allclose(
             ours[series][:PERIODS],
-            entry["pair"]["deltas_m"][series],
+            held[series],
             atol=COMMITTED_RESULTS_TOL_M,
             rtol=0,
             err_msg=f"{key} {series}: results/demo_shocks.json is stale",
         )
-    np.testing.assert_allclose(
-        ours["GDPM"][:PERIODS],
-        entry["run_reform"]["delta_gdp_m"],
-        atol=COMMITTED_RESULTS_TOL_M,
-        rtol=0,
-    )
