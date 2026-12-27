@@ -313,10 +313,6 @@ def shock_path(shock, periods: int) -> "list[float]":
     return values
 
 
-# Chained-volume series are in the prices of this year (Blue Book 2025).
-PRICE_REFERENCE_YEAR = 2023
-
-
 class FullOBRSolver:
     """Solve the complete OBR model as published."""
 
@@ -616,16 +612,24 @@ class FullOBRSolver:
 
         The listing gives GGVA only as a ratio to its own past that follows CGG
         (l.760), so its level has to come from data. The nominal series GGVAPS
-        (ONS NMXS) is observed. Real series are chained volumes in 2023 prices,
-        and in their reference year real and nominal totals are equal, so the
-        2023 total of GGVAPS is also the 2023 total of GGVA.
+        (ONS NMXS) is observed. In the reference year of the chained-volume
+        series, real and nominal totals are equal, so that year's total of
+        GGVAPS is also its total of GGVA. The year is read from the data: it is
+        the one where CGGPS and CGG have the same total.
         """
-        if not {"GGVAPS", "CGG"} <= set(self.data.columns):
-            return np.nan
-        year = self.data.loc[self.index.year == PRICE_REFERENCE_YEAR]
-        if len(year) != 4 or year[["GGVAPS", "CGG"]].isna().any(axis=None):
-            return np.nan
-        return float(year["GGVAPS"].sum() / year["CGG"].sum())
+        names = ["GGVAPS", "CGG", "CGGPS"]
+        missing = [n for n in names if n not in self.data.columns]
+        if missing:
+            raise ValueError(f"GGVA has no level: {', '.join(missing)} not in the data")
+        years = self.data[names].groupby(self.index.year)
+        total = years.sum()[(years.count() == 4).all(axis=1)]
+        reference = total[(total["CGGPS"] / total["CGG"] - 1).abs() < 1e-3]
+        if len(reference) != 1:
+            raise ValueError(
+                "GGVA has no level: expected one complete year in which CGGPS and "
+                f"CGG have the same total, found {[int(y) for y in reference.index]}"
+            )
+        return float((reference["GGVAPS"] / reference["CGG"]).iloc[0])
 
     def _initialize_historical(self):
         """Initialize missing variables by solving through historical periods.
@@ -659,8 +663,8 @@ class FullOBRSolver:
 
         # Initialize key variables that require starting values
         # BPA (Basic Price Adjustment) is typically ~15% of GDP
-        # GGVA (government value added) follows CGG, from its ONS level in 2023
-        ggva_per_cgg = self._government_gva_per_cgg()
+        # GGVA (government value added) follows CGG, from its ONS level
+        ggva_per_cgg = None
         col_idx = {col: self.data.columns.get_loc(col) for col in self.data.columns}
 
         for t in range(start_t, len(self.data)):
@@ -673,6 +677,8 @@ class FullOBRSolver:
                     self.data.iloc[t, col_idx["BPA"]] = gdpm * 0.15
 
                 if np.isnan(self._get("GGVA", t)):
+                    if ggva_per_cgg is None:
+                        ggva_per_cgg = self._government_gva_per_cgg()
                     level = ggva_per_cgg * self._get("CGG", t)
                     self.data.iloc[t, col_idx["GGVA"]] = level
 

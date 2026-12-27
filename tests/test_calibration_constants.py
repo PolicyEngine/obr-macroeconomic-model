@@ -211,7 +211,7 @@ def test_employment_seeds_stay_in_thousands():
             "ECG": [4024.0] * 3,  # thousands
             "ELA": [1977.0] * 3,
             "BPA": [np.nan] * 3,
-            "GGVA": [np.nan] * 3,
+            "GGVA": [90000.0] * 3,
             "EMS": [np.nan] * 3,
             "ET": [np.nan] * 3,
         },
@@ -249,16 +249,23 @@ def test_government_value_added_is_level_with_its_ons_series():
     assert ratio.std() / ratio.mean() < 1e-6
 
 
-def test_government_value_added_is_not_guessed_without_data():
-    """No fallback share: without the ONS series the level stays missing."""
+def test_government_value_added_level_is_never_guessed():
+    """No fallback share: without a usable reference year the build stops."""
     import pandas as pd
 
     from obr_macro.full_solver import FullOBRSolver
 
-    index = pd.period_range("2023Q1", periods=4, freq="Q")
+    index = pd.period_range("2022Q1", periods=8, freq="Q")
     s = FullOBRSolver.__new__(FullOBRSolver)
     s.index = index
-    s.data = pd.DataFrame({"GGVAPS": [80.0] * 4, "CGG": [140.0] * 4}, index=index)
+    s.data = pd.DataFrame(
+        {"GGVAPS": [80.0] * 8, "CGG": [140.0] * 8, "CGGPS": [130.0] * 4 + [140.0] * 4},
+        index=index,
+    )
     assert s._government_gva_per_cgg() == pytest.approx(80 / 140)
-    s.data.loc[index[2], "GGVAPS"] = np.nan
-    assert np.isnan(s._government_gva_per_cgg())
+    s.data.loc[index[6], "GGVAPS"] = np.nan
+    with pytest.raises(ValueError, match="GGVA has no level"):
+        s._government_gva_per_cgg()
+    with pytest.raises(ValueError, match="GGVAPS not in the data"):
+        s.data = s.data.drop(columns="GGVAPS")
+        s._government_gva_per_cgg()
