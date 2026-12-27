@@ -51,7 +51,7 @@ After the last quarter of the run, the effect without a response is held at its 
 
 - **The OBR publishes no such calculation.** Joining its two models this way is our choice. It does say that it has used the small model, with other evidence, to estimate the effect of government policy on Bank Rate ([July 2026 article](https://articles.obr.uk/an-update-to-the-obrs-small-economic-model/)).
 - **A close match is not independent proof.** The OBR may have used a version of the same small model when it set its multipliers. The article does not say.
-- **The rebuild matches the OBR's Chart 1**, where the output gap is held 1 point below for four quarters: Bank Rate to within 0.08 points, inflation to within 0.03 and the output gap to within 0.09 over 20 quarters.
+- **The rebuild matches the OBR's Chart 1**, where the output gap is held 1 point below for four quarters: Bank Rate to within 0.08 points, inflation to within 0.03 and the output gap to within 0.09 over 20 quarters (points read from the image; tested).
 - **It does not match Chart 3**, a rise in inflation. There Bank Rate has already moved before the shock starts, which the published equations do not produce without an assumption the article does not state. So this option takes GDP effects only, not price shocks.
 - **Bank Rate would return to its starting path even if the spending lasts for ever.** That follows from the OBR's output equation, whose coefficients on past and future output add up to one.
 

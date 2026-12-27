@@ -31,6 +31,8 @@ The chart was read from the published image, to about ±0.02. Over its 20 quarte
 
 **The exchange rate is left out.** The article gives a parity condition, but not which way the rate is quoted or how interest rates are scaled in it. Read as printed, with annual rates divided by four, the peak is −0.88% and the largest output gap 0.13. Letting deviations from purchasing power parity fade gives −0.95% and 0.09. Leaving it out fits as well with fewer assumptions.
 
+The same equations can also answer a spending or tax run: see [When the Bank of England responds](policy_response.md).
+
 ## Limits
 
 - Up to four quarters only, the length the OBR charts. Output is close to a unit root here, so a longer rise builds up quickly: 12 quarters would give −3.4%. A longer run has only the large model's figures, and `df.attrs["small_model_note"]` says what they leave out.

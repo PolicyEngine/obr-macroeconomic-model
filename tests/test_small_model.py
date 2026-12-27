@@ -7,8 +7,6 @@ from obr_macro import run_reform
 from obr_macro.reform_analysis import resolve_small_model
 from obr_macro.small_model import (
     bank_rate_response,
-    output_gap_response,
-    policy_response,
 )
 
 # Read from the image of Chart 2, latest specification, quarters 1 to 20.

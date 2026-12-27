@@ -116,7 +116,9 @@ def test_what_the_page_says_about_the_multipliers(script):
     assert spending["with_12q"] == pytest.approx(0.46, abs=0.005)
     for key in ("welfare", "income_tax"):
         assert (np.array(m[key]["with"][:4]) < np.array(m[key]["obr"][:4])).all()
-    year_1 = [r["with"][1] for r in json.loads(script.RESULT.read_text())["sensitivity"]]
+    year_1 = [
+        r["with"][1] for r in json.loads(script.RESULT.read_text())["sensitivity"]
+    ]
     assert min(year_1) == pytest.approx(0.25, abs=0.01)
     assert max(year_1) == pytest.approx(0.60, abs=0.01)
 
