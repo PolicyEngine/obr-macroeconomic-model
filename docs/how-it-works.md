@@ -113,7 +113,7 @@ The old `DB`, `DP` and `DV` values were statutory writing-down rates entered as 
 Two more level anchors matter. Both are tied to published data and apply identically to the baseline and every shocked run, so they cancel in a result, but both are large:
 
 - **`OSHH` add-factor.** Households' operating surplus carries an add-factor of about £41bn against a level of about £79bn, so 55% of the series is the add-factor. The OBR's base constant (12874) and its vintage of the rent series `PRENT` are unpublished. The add-factor is fitted to the ONS series over history and held flat at the mean of the last four observed quarters for the forecast.
-- **`GGVA` seed.** Government value added is seeded at 20% of GDP, an uncited round number. The published equation is a ratio (`GGVA/GGVA(-1) = CGG/CGG(-1)`), so it inherits whatever level the seed sets. That level then determines market-sector output `MSGVA = GVA − GGVA`, which drives the investment equation.
+- **`GGVA` level.** The published equation gives government value added only as growth (`GGVA/GGVA(-1) = CGG/CGG(-1)`), so its level comes from data. In the price reference year (2023) real and nominal totals are equal, so the level is the ONS nominal series `GGVAPS` in that year: 12% of GDP. Until 27 December 2026 it was seeded at 20% of GDP, an uncited round number. The level sets market-sector output `MSGVA = GVA − GGVA`, which drives the labour-demand and investment equations.
 
 ## :material-sleep: Known inert equations { #known-inert-equations }
 

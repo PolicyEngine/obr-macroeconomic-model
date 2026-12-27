@@ -151,35 +151,23 @@ EMPLOYMENT_RESPONSE_NOTE = (
     "population held. It reaches consumption through the unemployment term "
     "of l.4 and earnings through l.232. It does not reach the wage bill or "
     "household income: WFP (l.589) is dropped in this replication for "
-    "missing inputs. Government employment does not respond, and government "
-    "consumption is mostly government GVA here, so a government-consumption "
-    "shock moves market sector GVA, and so employment, very little."
+    "missing inputs. Government employment does not respond."
 )
-# Measured 22 Nov 2026 (October 2026 EFO, +1% of GDP on CGG for 12 quarters,
-# results/demand_overlays.json): government GVA takes 94% to 96% of the shock
-# (GGVA/GGVA(-1) = CGG/CGG(-1), with the GGVA level seeded at 20% of GDP), so
-# market sector GVA moves by -0.05% to +0.01%. Employment falls by 0.8 to 1.9
-# thousand from quarter 2 to quarter 5, then rises to +7.0 thousand by
-# quarter 12. The rise comes from the real-product-wage term of l.145, not
-# from output: the market sector GVA deflator PMSGVA jumps by about 1.3%, so
-# PSAVEI/PMSGVA falls by 0.95% on impact and 0.2% by quarter 12. With
-# import_response also on, GDP rises by less than government GVA, market
-# sector GVA falls and employment falls in every quarter from quarter 2, by
-# up to 19.7 thousand.
+# Measured 27 Dec 2026 (October 2026 EFO, +1% of GDP on CGG for 12 quarters,
+# results/demand_overlays.json): government GVA takes about 57% of the shock
+# (l.760, from its ONS level) and market sector GVA rises by 0.4% to 0.5%, so
+# l.145 raises employment. The real-product-wage term adds next to nothing.
+# Until 27 December 2026 the GGVA level was a seed of 20% of GDP, about three
+# quarters too high. Government GVA then took 94% to 96% of the shock and
+# employment fell by up to 19.7 thousand with import_response on.
 EMPLOYMENT_RESPONSE_CGG_WARNING = (
-    "Do not read this as the jobs effect of government spending; the sign "
-    "can be wrong. In this run a rise in government consumption can LOWER "
-    "employment: for +1% of GDP, by 0.8 to 1.9 thousand from quarter 2 to "
-    "quarter 5 before a rise to +7.0 thousand by quarter 12, and by up to "
-    "19.7 thousand in every quarter from quarter 2 when import_response is "
-    "also on, as it is by default. That is an artefact, not a finding. The listing's labour "
-    "demand is for the market sector only. Here government GVA rises almost "
-    "one for one with government consumption (l.760 scales it with CGG, "
-    "from a level this repo seeds at 20% of GDP) and government employment "
-    "has no equation, so market sector GVA barely moves and can fall. What "
-    "employment change there is comes mostly from the real-product-wage "
-    "term of l.145, because the market sector GVA deflator jumps with the "
-    "shock."
+    "This is a partial jobs figure for government spending. It covers market "
+    "sector jobs only: government employment has no equation in the listing, "
+    "so people the government hires with the money are not counted. For +1% "
+    "of GDP, employment is 34 thousand higher after a year and 61 thousand "
+    "higher after three with import_response on, as it is by default, and 47 "
+    "and 88 thousand higher with it off. Passing market sector jobs one for "
+    "one to total employment is this repo's assumption."
 )
 
 
