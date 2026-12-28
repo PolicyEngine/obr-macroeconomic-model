@@ -9,6 +9,10 @@ on the two levers whose model channel cannot produce a multiplier at all
 (government consumption: identity passthrough; government investment: dead
 channel).
 
+It also gives the ``obr_published_*`` columns that every covered run carries
+beside the model's own figures (``attach_headline``), and the text summary that
+puts them first (``gdp_summary``).
+
 WHAT IT IS NOT. Nothing here is a model result, an estimate, or evidence.
 A GDP path built from this table proves only that the arithmetic
 ``multiplier x shock`` was carried out; every run that uses it is labelled
@@ -235,3 +239,224 @@ def path_description(channel: str, table: str = DEFAULT_TABLE) -> str:
         "quarters, with year 0 starting in the first shocked quarter (both are "
         "this repo's choices: the table is yearly and does not define year 0)"
     )
+
+
+# --- The OBR's published effect, shown beside every covered result -----------
+#
+# ``run_reform`` appends these columns by default. Unlike the override above
+# they replace nothing: no equation is solved for them and no other column
+# reads them, so instruments with live behaviour (taxes, welfare) can have one.
+
+_HEADLINE_NOMINAL = {
+    # The single "Tax" row. Only taxes that households pay: the table does not
+    # say whether the row covers taxes on companies.
+    "TYEM": "income_tax_and_nics",
+    "EENIC": "income_tax_and_nics",
+    "VREC": "vat",
+    "TXFUEL": "vat",
+    "CGSB": "welfare",
+    "LASBHH": "welfare",
+}
+# Instrument -> (channel, deflator). Spending keeps the mapping above; cash
+# taxes and benefits are put in real terms with the GDP deflator, which is the
+# same as taking the measure as a share of nominal GDP.
+HEADLINE_INSTRUMENTS = {
+    **{k: (c.channel, c.deflator) for k, c in INSTRUMENT_CONVENTIONS.items()},
+    **{k: (channel, "PGDP") for k, channel in _HEADLINE_NOMINAL.items()},
+}
+_TAX_CHANNELS = frozenset({"income_tax_and_nics", "vat"})
+
+# A household costing can be a tax or a benefit change, and neither the amount
+# nor its sign says which, so the caller does (``run_reform(obr_row=...)``).
+_COSTING = "HHDI_ADDFACTOR"
+OBR_ROWS = {"tax": "income_tax_and_nics", "welfare": "welfare"}
+
+_COMPANY_TAX_REASON = (
+    "the OBR's table has one row for all tax and does not say whether it covers "
+    "taxes on companies"
+)
+_OTHER_GRANTS_REASON = (
+    "{var} covers other grants, not only benefits paid to households, so it is "
+    "not a clear match to a row; the nearest is welfare "
+    f"({OBR_TABLE_2023['Welfare'][0]:.2f} in year 0)"
+)
+_HEADLINE_REASONS = {
+    _COSTING: "a household costing can be a tax or a benefit change, and the OBR's "
+    f"figures differ ({OBR_TABLE_2023['Tax'][0]:.2f} for tax and "
+    f"{OBR_TABLE_2023['Welfare'][0]:.2f} for welfare in year 0). Pass "
+    'obr_row="tax" or obr_row="welfare" to run_reform',
+    "CGOTR": _OTHER_GRANTS_REASON.format(var="CGOTR"),
+    "LAOTRHH": _OTHER_GRANTS_REASON.format(var="LAOTRHH"),
+    "R": "it is a table of tax and spending measures, and Bank Rate is neither",
+    "TCPRO": _COMPANY_TAX_REASON
+    + "; the shock is also a tax rate, not an amount of money",
+    "NNSCTP": _COMPANY_TAX_REASON,
+    "EMPNIC": _COMPANY_TAX_REASON,
+}
+
+HEADLINE_COLUMNS = (
+    "obr_published_multiplier",
+    "obr_published_gdp_m",
+    "obr_published_pct_gdp",
+)
+
+
+def check_obr_row(var: str, obr_row: "str | None") -> None:
+    """Refuse an ``obr_row`` that is unknown or not for a household costing."""
+    if obr_row is None:
+        return
+    if var != _COSTING:
+        raise ValueError(
+            f"obr_row is only for {_COSTING}, which can be a tax or a benefit "
+            f"change; got var={var!r}, whose row of the OBR's table, if any, is "
+            "fixed"
+        )
+    if not isinstance(obr_row, str) or obr_row not in OBR_ROWS:
+        raise ValueError(f"obr_row must be 'tax' or 'welfare', got {obr_row!r}")
+
+
+def _headline_instrument(
+    var: str, obr_row: "str | None"
+) -> "tuple[str, str | None] | None":
+    """(channel, deflator) for a shock, or None if it has no published figure."""
+    check_obr_row(var, obr_row)
+    if obr_row is not None:
+        return OBR_ROWS[obr_row], "PGDP"
+    return HEADLINE_INSTRUMENTS.get(var)
+
+
+def headline_off_reason(var: str, obr_row: "str | None" = None) -> "str | None":
+    """Why a shock to ``var`` gets no published figure, or None if it does."""
+    if _headline_instrument(var, obr_row) is not None:
+        return None
+    reason = _HEADLINE_REASONS.get(
+        var, f"this repo has not matched {var} to a row of the OBR's table"
+    )
+    return f"No OBR published GDP effect is shown: {reason}."
+
+
+def headline_note(var: str, obr_row: "str | None" = None) -> str:
+    """What the ``obr_published_*`` columns are, for ``df.attrs``."""
+    channel, deflator = _headline_instrument(var, obr_row)
+    row = PUBLISHED_MULTIPLIERS[channel]
+    tax = channel in _TAX_CHANNELS
+    note = (
+        "obr_published_* columns are the OBR's published multiplier times the "
+        "size of this shock, not a result of this model and not a test of it: "
+        f"they match the OBR by construction. Row: {row.label}, "
+        f"{path_description(channel)}. A quarter's effect is that quarter's "
+        "shock times its multiplier, so it is zero once the shock ends; the "
+        "table does not say what follows a temporary measure. "
+        "obr_published_gdp_m is real £m a quarter, like delta_gdp_m. "
+    )
+    note += (
+        "The shock is already in real terms. "
+        if deflator is None
+        else f"The cash shock is put in real terms with baseline {deflator}. "
+    )
+    if tax:
+        note += (
+            "The table has one row for all tax. A tax rise (a positive shock) "
+            "lowers GDP. "
+        )
+    elif var == _COSTING:
+        note += (
+            "A positive costing is money taken from households, so a benefit cut "
+            "(a positive shock) lowers GDP and a benefit rise (a negative one) "
+            "raises it. "
+        )
+    if channel == "income_tax_and_nics":
+        note += (
+            "The article's text gives 0.3 for income tax in the year a change "
+            "is announced; only the table has a path by year. "
+        )
+    if var == _COSTING:
+        note += f'The caller chose this row (obr_row="{obr_row}"). '
+    return note + (
+        "delta_gdp_m is the separate GDP effect in this run; do not add the two. "
+        f"Source: {row.source}."
+    )
+
+
+def attach_headline(
+    out,
+    var: str,
+    shock: "Iterable[float]",
+    baseline,
+    obr_row: "str | None" = None,
+) -> None:
+    """Append the OBR's published GDP effect to a ``run_reform`` frame.
+
+    ``shock`` is the path from the first row of ``out``; ``baseline`` holds the
+    baseline levels for the same rows. ``obr_row`` ("tax" or "welfare") says
+    what a household costing is; without it that lever gets no figure. Arithmetic only: nothing is solved and
+    no existing column changes.
+    """
+    reason = headline_off_reason(var, obr_row)
+    out.attrs["obr_published_effect"] = reason is None
+    if reason is not None:
+        out.attrs["obr_published_effect_off_reason"] = reason
+        return
+    channel, deflator = _headline_instrument(var, obr_row)
+    n = len(out)
+    path = [float(s) for s in shock][:n]
+    path += [0.0] * (n - len(path))
+    if deflator is not None:
+        index = [float(x) for x in baseline[deflator]]
+        path = [100.0 * s / p for s, p in zip(path, index, strict=True)]
+    # A positive shock takes money from households for every tax, and for a
+    # household costing whichever row it uses (revenue raised, or benefits cut).
+    sign = -1.0 if channel in _TAX_CHANNELS or var == _COSTING else 1.0
+    start = next((q for q, s in enumerate(path) if s != 0.0), n)
+    gdp = [sign * x if x else 0.0 for x in target_gdp_delta(channel, path)]
+    out["obr_published_multiplier"] = [0.0] * start + multiplier_profile(
+        channel, n - start
+    )
+    out["obr_published_gdp_m"] = gdp
+    out["obr_published_pct_gdp"] = [
+        100.0 * x / float(g) for x, g in zip(gdp, baseline["GDPM"], strict=True)
+    ]
+    out.attrs["obr_published_effect_row"] = PUBLISHED_MULTIPLIERS[channel].label
+    out.attrs["obr_published_effect_note"] = headline_note(var, obr_row)
+
+
+def gdp_summary(df) -> str:
+    """A ``run_reform`` result as text, the OBR's published figure first.
+
+    One line for every four quarters from the start of the window: real GDP
+    over those quarters, £bn, and as a percentage of baseline GDP.
+    """
+    published = "obr_published_gdp_m" in df.columns
+    imposed = bool(df.attrs.get("published_conventions"))
+    columns = [("This run (imposed)" if imposed else "This model", "delta_gdp_m")]
+    if published:
+        columns.insert(0, ("OBR published", "obr_published_gdp_m"))
+    lines = [
+        f"Change in real GDP, £bn: {df['reform'].iloc[0]}",
+        " " * 20 + "".join(f"{name:>22}" for name, _ in columns),
+    ]
+    percent = {"delta_gdp_m": "pct_gdp", "obr_published_gdp_m": "obr_published_pct_gdp"}
+    for i in range(0, len(df), 4):
+        part = df.iloc[i : i + 4]
+        cells = "".join(
+            f"{f'{part[c].sum() / 1000:+.2f}bn ({part[percent[c]].mean():+.2f}%)':>22}"
+            for _, c in columns
+        )
+        lines.append(
+            f"{part['period'].iloc[0]} to {part['period'].iloc[-1]:<10}{cells}"
+        )
+    if published:
+        lines.append(
+            "OBR published: the OBR's own multiplier (November 2023 table, row: "
+            f"{df.attrs.get('obr_published_effect_row', 'not recorded')}) times "
+            "the shock. It is not a result or a test of this model."
+        )
+    else:
+        lines.append(
+            df.attrs.get("obr_published_effect_off_reason", "No OBR published figure.")
+        )
+    if df.attrs.get("small_model"):
+        lines.append(
+            "For Bank Rate, quote the small_model_* columns instead of this table."
+        )
+    return "\n".join(lines)

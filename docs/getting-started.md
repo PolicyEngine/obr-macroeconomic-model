@@ -21,14 +21,42 @@ This installs the package and its locked dependencies (`uv.lock`). The OBR model
 Start Python with `uv run python` and run:
 
 ```python
-from obr_macro import run_reform
+from obr_macro import gdp_summary, run_reform
 
-df = run_reform(name="demo", var="CGG", shock=1250, periods=12)
-df[["period", "delta_gdp_m", "pct_gdp"]]
+df = run_reform(name="Spending rise", var="CGG", shock=1250, periods=12)
+print(gdp_summary(df))
 df.attrs["solver_converged"]   # True
 ```
 
-This raises real government consumption (`CGG`) by £1,250m a quarter for 12 quarters, from 2025Q1, and reports how GDP differs from the baseline in each quarter of the default window, 2025Q1 to 2027Q4.
+This raises real government consumption (`CGG`) by £1,250m a quarter for 12 quarters, from 2025Q1, and reports how GDP differs from the baseline over the default window, 2025Q1 to 2027Q4:
+
+```text
+Change in real GDP, £bn: Spending rise
+                             OBR published            This model
+2025Q1 to 2025Q4          +2.25bn (+0.08%)      +4.56bn (+0.16%)
+2026Q1 to 2026Q4          +2.10bn (+0.07%)      +4.57bn (+0.16%)
+2027Q1 to 2027Q4          +1.45bn (+0.05%)      +4.58bn (+0.16%)
+OBR published: the OBR's own multiplier (November 2023 table, row: public services) times the shock. It is not a result or a test of this model.
+```
+
+### :material-numeric-1-circle: Which figure to quote { #which-figure-to-quote }
+
+- **OBR published** is the OBR's own multiplier times your shock: 0.45 in the first year for public services, 0.33 for tax. The article's text gives 0.3 for income tax in the year a change is announced; only the table has a path by year, so the columns use the table. **Quote this one for the GDP effect of a spending or household tax change.**
+- **This model** is what the published equations give when we solve them: 0.91 for government consumption and 0.11 for income tax in the first year. Use it to see how a shock moves through the model, and for the other columns.
+- **They differ because the OBR applies its multipliers as judgement, outside the equations it publishes.**
+- **The published figure is not a test of this model.** It matches the OBR by construction. The evaluation still scores the model's own figures, and both first-year checks still fail.
+- Do not add the two.
+
+It covers government consumption (`CGG`), public investment (`CGIPS`, `LAIPS`, `GGIPS`), benefits (`CGSB`, `LASBHH`) and taxes that households pay (`TYEM`, `EENIC`, `VREC`, `TXFUEL`). Other levers have no published figure, and the summary says why.
+
+**A household costing (`HHDI_ADDFACTOR`) must say what it is.** Pass `obr_row="tax"` (0.33 in the first year) or `obr_row="welfare"` (0.60). Without it there is no published figure: neither the amount nor its sign says whether it is a tax or a benefit change. The costing is signed as revenue raised either way:
+
+| Reform | `shock` | `obr_row` | GDP |
+|---|---|---|---|
+| Tax rise | positive | `"tax"` | falls |
+| Tax cut | negative | `"tax"` | rises |
+| Benefit cut | positive | `"welfare"` | falls |
+| Benefit rise | negative | `"welfare"` | rises |
 
 `run_reform` builds the model, solves a baseline and a shocked copy, and returns the difference. The baseline is anchored to the OBR's October 2026 Economic and fiscal outlook (EFO), the OBR's twice-yearly forecast. [How it works](how-it-works.md) explains the steps.
 
@@ -38,7 +66,7 @@ Each `run_reform` call builds and solves the model twice over 12 quarters. The f
 
 ## :material-table-eye: Reading the output { #reading-the-output }
 
-`run_reform` returns a pandas DataFrame with one row per quarter from `start` to `end`. The columns are fixed (a test, `tests/test_bridge_contract.py`, pins their names and order):
+`run_reform` returns a pandas DataFrame with one row per quarter from `start` to `end`. The first group of columns is fixed (a test, `tests/test_bridge_contract.py`, pins their names and order):
 
 | Column | Meaning |
 |---|---|
@@ -51,6 +79,9 @@ Each `run_reform` call builds and solves the model twice over 12 quarters. The f
 | `delta_if_m` | Change in real total investment (`IF`), £m |
 | `delta_psnb_m` and eight more | Change in public borrowing, spending and receipts, £m, current prices. **Positive borrowing means more borrowing** ([Public borrowing](borrowing.md)) |
 | `borrowing_label`, `borrowing_reason`, `borrowing_split_label`, `borrowing_split_reason` | What those figures are worth, and why. Do not quote a figure labelled `artefact` |
+| `obr_published_multiplier` | The OBR's published multiplier in that quarter (November 2023 table). Only for the levers listed above, as for the next two |
+| `obr_published_gdp_m` | That multiplier times the shock: real £m, comparable with `delta_gdp_m`. A cash shock is first put in real terms with the baseline GDP deflator (`GGIDEF` for investment) |
+| `obr_published_pct_gdp` | The same as a percentage of baseline GDP, comparable with `pct_gdp` |
 
 Every delta is shocked run minus baseline in the same quarter, so positive means the variable is higher than it would otherwise be. A borrowing figure the model cannot give is missing, not zero. Values are per quarter, not cumulative.
 
@@ -76,6 +107,7 @@ Set when they apply:
 
 | Key | When |
 |---|---|
+| `obr_published_effect_note`, `obr_published_effect_row`, `obr_published_effect_off_reason` | What the `obr_published_*` columns are and which row of the OBR's table they use, or why there are none. `obr_published_effect` is always set and says which |
 | `solver_warning`, `horizon_warning` | Some quarters did not converge, or the shock runs past `end` |
 | `mechanical_passthrough`, `multiplier_warning` | The shocked variable enters the GDP identity directly, so the GDP change is accounting, not a multiplier |
 | `dead_channel`, `dead_channel_warning` | The instrument has no route to GDP (government investment under the default closure) |
@@ -99,8 +131,9 @@ df = run_reform(
     shock=[250, 500, 750, 1000],   # £m a quarter; positive = revenue raised
     start="2025Q1",
     end="2025Q4",
+    obr_row="tax",
 )
-df[["period", "delta_cons_m", "delta_gdp_m"]]
+df[["period", "obr_published_gdp_m", "delta_gdp_m", "delta_cons_m"]]
 df.attrs["delta_hhdi_m"]
 df.attrs["gdp_per_revenue_current_price"]
 ```
@@ -123,7 +156,7 @@ This runs `run_five_reforms()`, which calls `run_reform` five times over the def
 | £3bn a quarter government investment (£12bn a year, cash) | `CGIPS`, +3,000 a quarter, default closure. This is the dead channel: `IF` does not move. It is kept so the defect stays visible. The shock is about £11bn a year in real terms at the baseline deflator (`GGIDEF`, 105.0 in 2025Q1 and 108.5 in 2027Q4). |
 | £10bn a year spending cut | `CGG`, −2,500 a quarter |
 
-It writes `reform_results.csv` and four charts to `outputs/` at the repository root (gitignored): `reform_gdp_impact.png`, `reform_gdp_pct.png`, `reform_comparison.png` and `reform_spending_vs_tax.png`. It then prints the final-quarter GDP change for each reform. The government-investment run prints the dead-channel warning. The `readme-cli` job in `.github/workflows/demo.yml` runs this command on GitHub Actions and uploads the log and `outputs/`.
+It writes `reform_results.csv` and four charts to `outputs/` at the repository root (gitignored): `reform_gdp_impact.png`, `reform_gdp_pct.png`, `reform_comparison.png` and `reform_spending_vs_tax.png`. It then prints the first-year GDP change for each reform, the OBR's published figure first. The government-investment run prints the dead-channel warning. The `readme-cli` job in `.github/workflows/demo.yml` runs this command on GitHub Actions and uploads the log and `outputs/`.
 
 ## :material-chat-processing: Optional: the chat server { #optional-the-chat-server }
 

@@ -121,7 +121,8 @@ Ratios from [demo.md](demo.md). The closure switches on the listing's commented-
 ### Externally costed path: `HHDI_ADDFACTOR`
 
 ```python
-df = run_reform(name="1p basic rate", var="HHDI_ADDFACTOR", shock=1616, periods=12)
+df = run_reform(name="1p basic rate", var="HHDI_ADDFACTOR", shock=1616, periods=12,
+                obr_row="tax")
 ```
 
 **Sign convention.** Values are quarterly £m of static revenue. **Positive = revenue raised = household disposable income falls.** `df.attrs["costing_sign_convention"]` repeats this. Positive `delta_gdp_m` means GDP rises, so a tax rise gives negative values.

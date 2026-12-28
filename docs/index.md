@@ -162,11 +162,11 @@ flowchart LR
 === ":material-language-python: Python"
 
     ```python
-    from obr_macro import run_reform
+    from obr_macro import gdp_summary, run_reform
 
-    # Government consumption +£1.25bn a quarter for four quarters
-    df = run_reform(name="Spending rise", var="CGG", shock=1250, periods=4)
-    print(df[["period", "delta_gdp_bn", "pct_gdp"]])
+    # Government consumption +£1.25bn a quarter for 12 quarters
+    df = run_reform(name="Spending rise", var="CGG", shock=1250)
+    print(gdp_summary(df))  # the OBR's published effect first, then this model's
     ```
 
 === ":material-console: Install"
