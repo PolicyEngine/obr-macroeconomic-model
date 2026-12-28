@@ -271,7 +271,14 @@ _COMPANY_TAX_REASON = (
     "the OBR's table has one row for all tax and does not say whether it covers "
     "taxes on companies"
 )
+_OTHER_GRANTS_REASON = (
+    "{var} covers other grants, not only benefits paid to households, so it is "
+    "not a clear match to a row; the nearest is welfare "
+    f"({OBR_TABLE_2023['Welfare'][0]:.2f} in year 0)"
+)
 _HEADLINE_REASONS = {
+    "CGOTR": _OTHER_GRANTS_REASON.format(var="CGOTR"),
+    "LAOTRHH": _OTHER_GRANTS_REASON.format(var="LAOTRHH"),
     "R": "it is a table of tax and spending measures, and Bank Rate is neither",
     "TCPRO": _COMPANY_TAX_REASON
     + "; the shock is also a tax rate, not an amount of money",

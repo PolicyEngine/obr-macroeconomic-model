@@ -93,7 +93,8 @@ def test_a_path_starts_the_clock_at_its_first_nonzero_quarter():
         ("TCPRO", "tax rate"),
         ("NNSCTP", "taxes on companies"),
         ("EMPNIC", "taxes on companies"),
-        ("CGOTR", "not matched CGOTR"),
+        ("CGOTR", "nearest is welfare"),
+        ("X", "not matched X"),
     ],
 )
 def test_a_lever_outside_the_table_gets_no_column_and_a_reason(var, reason):

@@ -2777,13 +2777,14 @@ def main():
         "OBR published = the OBR's own multiplier times the shock, not a model result"
     )
     print("=" * 70)
-    print(f"{'':<62}{'OBR published':>14}{'This model':>12}")
+    pad = results["reform"].str.len().max() + 2
+    print(f"{'':<{pad}}{'OBR published':>14}{'This model':>12}")
     for reform, run in results.groupby("reform", sort=False):
         first = run.iloc[:4]
         # Missing for a lever the OBR's table does not cover (corporation tax).
         obr = first["obr_published_gdp_m"].sum(min_count=4) / 1000
         shown = "none" if np.isnan(obr) else f"{obr:+.2f}"
-        print(f"{reform:<62}{shown:>14}{first['delta_gdp_bn'].sum():>+12.2f}")
+        print(f"{reform:<{pad}}{shown:>14}{first['delta_gdp_bn'].sum():>+12.2f}")
 
     return results
 
