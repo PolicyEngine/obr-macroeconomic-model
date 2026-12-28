@@ -47,7 +47,16 @@ OBR published: the OBR's own multiplier (November 2023 table, row: public servic
 - **The published figure is not a test of this model.** It matches the OBR by construction. The evaluation still scores the model's own figures, and both first-year checks still fail.
 - Do not add the two.
 
-It covers government consumption (`CGG`), public investment (`CGIPS`, `LAIPS`, `GGIPS`), benefits (`CGSB`, `LASBHH`) and taxes that households pay (`TYEM`, `EENIC`, `VREC`, `TXFUEL`, `HHDI_ADDFACTOR`). Other levers have no published figure, and the summary says why. A household costing (`HHDI_ADDFACTOR`) is treated as a tax change; if yours is a benefit change, use the welfare row instead (0.60 in the first year).
+It covers government consumption (`CGG`), public investment (`CGIPS`, `LAIPS`, `GGIPS`), benefits (`CGSB`, `LASBHH`) and taxes that households pay (`TYEM`, `EENIC`, `VREC`, `TXFUEL`). Other levers have no published figure, and the summary says why.
+
+**A household costing (`HHDI_ADDFACTOR`) must say what it is.** Pass `obr_row="tax"` (0.33 in the first year) or `obr_row="welfare"` (0.60). Without it there is no published figure: neither the amount nor its sign says whether it is a tax or a benefit change. The costing is signed as revenue raised either way:
+
+| Reform | `shock` | `obr_row` | GDP |
+|---|---|---|---|
+| Tax rise | positive | `"tax"` | falls |
+| Tax cut | negative | `"tax"` | rises |
+| Benefit cut | positive | `"welfare"` | falls |
+| Benefit rise | negative | `"welfare"` | rises |
 
 `run_reform` builds the model, solves a baseline and a shocked copy, and returns the difference. The baseline is anchored to the OBR's October 2026 Economic and fiscal outlook (EFO), the OBR's twice-yearly forecast. [How it works](how-it-works.md) explains the steps.
 
@@ -122,6 +131,7 @@ df = run_reform(
     shock=[250, 500, 750, 1000],   # £m a quarter; positive = revenue raised
     start="2025Q1",
     end="2025Q4",
+    obr_row="tax",
 )
 df[["period", "obr_published_gdp_m", "delta_gdp_m", "delta_cons_m"]]
 df.attrs["delta_hhdi_m"]

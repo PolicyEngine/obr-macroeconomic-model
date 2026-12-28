@@ -23,7 +23,9 @@ Newest first.
 - **Judgement in the mapping.** The table has one tax row (0.33 in year 0); the
   text gives 0.3 for income tax. The columns use the row, because only it has a
   path. Company taxes get no figure, because the article does not say whether
-  the row covers them. A household costing is treated as a tax change.
+  the row covers them. A household costing gets a figure
+  only if the caller says it is a tax or a benefit change (`obr_row`): the
+  figures are 0.33 and 0.60, and neither the amount nor its sign tells.
 
 ### Why the model's own income tax effect is 0.11
 

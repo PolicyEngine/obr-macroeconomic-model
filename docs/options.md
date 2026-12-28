@@ -22,6 +22,7 @@ run_reform(
     cyclical_borrowing=False,
     small_model=None,
     policy_response=False,
+    obr_row=None,
 )
 ```
 
@@ -39,12 +40,13 @@ The arguments fall into three groups: what to shock, how the model is closed, an
 | `shock` | required | The size of the shock, in the units of `var`. It is added to the variable. A single number is applied for `periods` quarters from `start`. A list gives one value per quarter from `start`, and its length overrides `periods`. For `HHDI_ADDFACTOR`, values are £m a quarter and positive means revenue raised, so household income falls. |
 | `start` | `"2025Q1"` | First quarter of the shock and of the solve window. |
 | `end` | `"2027Q4"` | Last quarter of the solve window. The output has one row per quarter from `start` to `end`. |
+| `obr_row` | `None` | Only for `HHDI_ADDFACTOR`: `"tax"` or `"welfare"`, the row of the OBR's table for this costing. It sets the `obr_published_*` columns and changes nothing else. With `None` a household costing has no published figure, and the result says to pass this. For any other lever, or any other value, it raises an error. |
 | `periods` | `12` | How many quarters a single-number shock lasts. Ignored when `shock` is a list. If the shock runs past `end`, the extra quarters are not solved and `df.attrs["horizon_warning"]` says so. |
 
 Units and sign conventions for the common instruments are on the [worked examples](examples.md) page.
 
 !!! info "The OBR's published effect is always beside the model's"
-    For the levers the OBR's November 2023 table covers, the result has three `obr_published_*` columns, with no option to set. They replace nothing and nothing is solved for them ([which figure to quote](getting-started.md#which-figure-to-quote)). `published_conventions=True` is different: it solves the model again so that `delta_gdp_m` itself follows the OBR's path, for spending levers only.
+    For the levers the OBR's November 2023 table covers, the result has three `obr_published_*` columns, with no option to set, except for a household costing (`obr_row`, below). They replace nothing and nothing is solved for them ([which figure to quote](getting-started.md#which-figure-to-quote)). `published_conventions=True` is different: it solves the model again so that `delta_gdp_m` itself follows the OBR's path, for spending levers only.
 
 ## :material-lock-outline: How the model is closed { #how-the-model-is-closed }
 

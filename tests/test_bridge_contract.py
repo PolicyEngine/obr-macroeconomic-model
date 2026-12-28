@@ -101,6 +101,9 @@ EXPECTED_RUN_REFORM_KWARGS = [
     # alongside a Bank Rate shock (obr_macro/small_model.py).
     "small_model",
     "policy_response",
+    # Added 28 Dec 2026, last and defaulting to None: which row of the OBR's
+    # table a household costing uses (obr_macro/published_conventions.py).
+    "obr_row",
 ]
 
 
@@ -159,6 +162,8 @@ def test_run_reform_defaults_are_stable():
     assert sig.parameters["debt_interest"].default is False
     assert sig.parameters["cyclical_borrowing"].default is False
     assert sig.parameters["policy_response"].default is False
+    # None: a household costing gets no published figure until told which it is.
+    assert sig.parameters["obr_row"].default is None
 
 
 # What obr_macro/borrowing.py reads.

@@ -23,7 +23,7 @@ SERVICES = [0.45, 0.42, 0.29, 0.13, 0.04, 0.0]
 TAX = [0.33, 0.30, 0.23, 0.14, 0.05, 0.0]
 
 
-def _frame(var, shock, n=12, pgdp=125.0, ggidef=80.0):
+def _frame(var, shock, n=12, pgdp=125.0, ggidef=80.0, obr_row=None):
     index = pd.period_range("2025Q1", periods=n, freq="Q")
     own = np.arange(1.0, n + 1)
     out = pd.DataFrame(
@@ -36,7 +36,7 @@ def _frame(var, shock, n=12, pgdp=125.0, ggidef=80.0):
     )
     baseline = pd.DataFrame({"GDPM": GDP, "PGDP": pgdp, "GGIDEF": ggidef}, index=index)
     before = out.copy()
-    attach_headline(out, var, shock, baseline)
+    attach_headline(out, var, shock, baseline, obr_row)
     pd.testing.assert_frame_equal(out[list(before.columns)], before, check_exact=True)
     return out
 
@@ -49,7 +49,7 @@ def test_spending_follows_the_public_services_row_for_six_years():
     np.testing.assert_allclose(out["obr_published_pct_gdp"], 1e5 * path / GDP)
 
 
-@pytest.mark.parametrize("var", ["TYEM", "EENIC", "HHDI_ADDFACTOR", "VREC", "TXFUEL"])
+@pytest.mark.parametrize("var", ["TYEM", "EENIC", "VREC", "TXFUEL"])
 def test_a_tax_rise_lowers_gdp_and_the_cash_amount_is_deflated(var):
     out = _frame(var, [1000.0] * 24, n=24)
     # £1,000m of cash is £800m in real terms at a deflator of 125.
@@ -107,6 +107,67 @@ def test_a_lever_outside_the_table_gets_no_column_and_a_reason(var, reason):
     assert "No OBR published GDP effect is shown" in text and "This model" in text
 
 
+# A household costing is signed as revenue raised: positive takes money from
+# households, whether by a tax rise or a benefit cut.
+COSTINGS = {
+    "tax rise": ("tax", 1000.0, -264.0),
+    "tax cut": ("tax", -1000.0, 264.0),
+    "benefit cut": ("welfare", 1000.0, -480.0),
+    "benefit rise": ("welfare", -1000.0, 480.0),
+}
+
+
+@pytest.mark.parametrize("obr_row, shock, first", COSTINGS.values(), ids=COSTINGS)
+def test_a_household_costing_uses_the_row_the_caller_names(obr_row, shock, first):
+    out = _frame("HHDI_ADDFACTOR", [shock] * 12, obr_row=obr_row)
+    # £1,000m of cash is £800m in real terms; times 0.33 or 0.60.
+    assert out["obr_published_gdp_m"].iloc[0] == pytest.approx(first)
+    assert out.attrs["obr_published_effect_row"] == obr_row
+    assert f'obr_row="{obr_row}"' in out.attrs["obr_published_effect_note"]
+    assert f"row: {obr_row})" in gdp_summary(out)
+
+
+@pytest.mark.parametrize("shock", [1000.0, -1000.0])
+def test_a_household_costing_without_a_row_gets_no_figure(shock):
+    out = _frame("HHDI_ADDFACTOR", [shock] * 12)
+    assert not set(HEADLINE_COLUMNS) & set(out.columns)
+    reason = out.attrs["obr_published_effect_off_reason"]
+    for words in ("0.33 for tax", "0.60 for welfare", 'obr_row="tax"', "welfare"):
+        assert words in reason, words
+    assert reason in gdp_summary(out)
+
+
+@pytest.mark.parametrize(
+    "var, obr_row, match",
+    [
+        ("TYEM", "tax", "only for HHDI_ADDFACTOR"),
+        ("CGSB", "welfare", "only for HHDI_ADDFACTOR"),
+        ("R", "tax", "only for HHDI_ADDFACTOR"),
+        ("HHDI_ADDFACTOR", "Tax", "'tax' or 'welfare'"),
+        ("HHDI_ADDFACTOR", "benefits", "'tax' or 'welfare'"),
+        ("HHDI_ADDFACTOR", True, "'tax' or 'welfare'"),
+        ("HHDI_ADDFACTOR", "", "'tax' or 'welfare'"),
+    ],
+)
+def test_a_wrong_row_is_refused_before_solving(var, obr_row, match):
+    with pytest.raises(ValueError, match=match):
+        run_reform("x", var, 1.0, obr_row=obr_row)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("obr_row, shock, first", COSTINGS.values(), ids=COSTINGS)
+def test_published_and_own_effects_of_a_costing_agree_in_sign(obr_row, shock, first):
+    """On the real model, and the row changes no other column."""
+    out = run_reform("x", "HHDI_ADDFACTOR", shock, periods=12, obr_row=obr_row)
+    assert (np.sign(out["obr_published_gdp_m"]) == np.sign(first)).all()
+    assert (np.sign(out["delta_gdp_m"]) == np.sign(first)).all()
+    # Household income moves the same way.
+    assert (np.sign(out.attrs["delta_hhdi_m"]) == np.sign(first)).all()
+    plain = run_reform("x", "HHDI_ADDFACTOR", shock, periods=12)
+    assert list(out.columns) == [*plain.columns, *HEADLINE_COLUMNS]
+    pd.testing.assert_frame_equal(out[list(plain.columns)], plain, check_exact=True)
+
+
 @pytest.mark.parametrize("var", sorted(HEADLINE_INSTRUMENTS))
 def test_the_note_says_what_the_figure_is(var):
     note = _frame(var, [1.0] * 12).attrs["obr_published_effect_note"]
@@ -120,7 +181,6 @@ def test_the_note_says_what_the_figure_is(var):
         assert words in note, words
     assert ("one row for all tax" in note) == (HEADLINE_INSTRUMENTS[var][0] in
         ("income_tax_and_nics", "vat"))  # fmt: skip
-    assert ("change in benefits" in note) == (var == "HHDI_ADDFACTOR")
 
 
 def test_the_summary_puts_the_published_figure_first():
@@ -132,8 +192,6 @@ def test_the_summary_puts_the_published_figure_first():
     assert lines[2].index("+1.80bn (+0.06%)") < lines[2].index("+0.01bn (+0.00%)")
     assert "row: public services" in lines[-1]
     assert "not a result or a test of this model" in lines[-1]
-    costed = gdp_summary(_frame("HHDI_ADDFACTOR", [1000.0] * 12))
-    assert "treated as a tax change" in costed
 
 
 @pytest.mark.slow

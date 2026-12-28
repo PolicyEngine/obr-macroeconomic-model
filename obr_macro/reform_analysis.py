@@ -27,6 +27,7 @@ from obr_macro.published_conventions import (
     TABLES,
     TAPER_QUARTERS,
     attach_headline,
+    check_obr_row,
     convention_table,
     path_description,
     target_gdp_delta,
@@ -1745,6 +1746,7 @@ def run_reform(
     cyclical_borrowing: bool = False,
     small_model: "bool | None" = None,
     policy_response: bool = False,
+    obr_row: "str | None" = None,
 ):
     """Run a reform scenario and return results DataFrame.
 
@@ -1883,6 +1885,11 @@ def run_reform(
             HHDI_ADDFACTOR), under the default closure and without
             published_conventions. A labelled overlay that joins two OBR models.
             Default False (unchanged). See docs/policy_response.md.
+        obr_row: Only for ``var="HHDI_ADDFACTOR"``: ``"tax"`` or ``"welfare"``,
+            the row of the OBR's table for this costing. It sets the
+            ``obr_published_*`` columns and nothing else. Default None: a
+            household costing then gets no published figure, because the
+            amount does not say which it is.
 
     For a lever the OBR's November 2023 table covers (public services and
     investment spending, benefits, taxes that households pay) three columns,
@@ -1893,6 +1900,7 @@ def run_reform(
     ``obr_macro.gdp_summary(df)`` prints that figure first and this model's
     beside it.
     """
+    check_obr_row(var, obr_row)
     import_response_by_default = import_response is None
     import_response_off_reason = None
     if import_response_by_default:
@@ -2500,6 +2508,7 @@ def run_reform(
         var,
         shock_path(shock, periods),
         baseline_data.iloc[t_start : t_end + 1],
+        obr_row,
     )
     if cyclical_borrowing:
         out.attrs["cyclical_borrowing"] = True

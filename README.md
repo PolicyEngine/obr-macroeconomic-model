@@ -46,6 +46,7 @@ results = run_reform(
     shock=[250, 500, 750, 1000],
     start="2025Q1",
     end="2025Q4",
+    obr_row="tax",  # or "welfare" for a benefit change
 )
 print(gdp_summary(results))
 print(results[["period", "obr_published_gdp_m", "delta_gdp_m", "delta_cons_m"]])
