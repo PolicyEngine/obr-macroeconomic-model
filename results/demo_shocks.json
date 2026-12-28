@@ -223,7 +223,10 @@
     "import_response_note": "Judgement overlay, not the shipped listing (which holds total imports M exogenous). Applied to the shocked run only, as deviations from the solved baseline. Services imports follow the listing's own estimated equation (l.223) with relative prices and the specialisation index held at baseline. Goods imports, oil included, move in proportion to import-weighted demand MGTFE (l.211): the weights are the OBR's, the elasticity of 1 is this repo's assumption because the listing has no estimated goods-import equation. Non-oil goods imports are that total less the oil imports the listing already computes (l.353, l.358), so oil is counted once. Total imports become M = MNOG + MS + MOIL (l.217 inverted). Import prices and exports do not respond. Measured under the default nominal-GDP pin only.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: public services, 0.45, 0.42, 0.29, 0.13, 0.04, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The shock is already in real terms. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "public services"
    },
    "pair": {
     "status": {
@@ -1265,7 +1268,10 @@
     "import_response_note": "Judgement overlay, not the shipped listing (which holds total imports M exogenous). Applied to the shocked run only, as deviations from the solved baseline. Services imports follow the listing's own estimated equation (l.223) with relative prices and the specialisation index held at baseline. Goods imports, oil included, move in proportion to import-weighted demand MGTFE (l.211): the weights are the OBR's, the elasticity of 1 is this repo's assumption because the listing has no estimated goods-import equation. Non-oil goods imports are that total less the oil imports the listing already computes (l.353, l.358), so oil is counted once. Total imports become M = MNOG + MS + MOIL (l.217 inverted). Import prices and exports do not respond. Measured under the default nominal-GDP pin only.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: public services, 0.45, 0.42, 0.29, 0.13, 0.04, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The shock is already in real terms. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "public services"
    },
    "pair": {
     "status": {
@@ -2291,7 +2297,10 @@
     "imports_note": "Imports do not respond in this run (import_response is off). The published listing has no equation for total imports M, so M stays at its baseline value and the whole change in demand falls on UK output. Where a shock reaches GDP only through consumption (household taxes, benefits, Bank Rate), the real GDP change equals the consumption change. Some of a change in demand would normally fall on imports, so this overstates the size of the GDP effect. import_response=True adds a labelled estimate of the import response.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: public services, 0.45, 0.42, 0.29, 0.13, 0.04, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The shock is already in real terms. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "public services"
    },
    "runtime_s": 16.3
   },
@@ -2506,7 +2515,10 @@
     "import_response_note": "Judgement overlay, not the shipped listing (which holds total imports M exogenous). Applied to the shocked run only, as deviations from the solved baseline. Services imports follow the listing's own estimated equation (l.223) with relative prices and the specialisation index held at baseline. Goods imports, oil included, move in proportion to import-weighted demand MGTFE (l.211): the weights are the OBR's, the elasticity of 1 is this repo's assumption because the listing has no estimated goods-import equation. Non-oil goods imports are that total less the oil imports the listing already computes (l.353, l.358), so oil is counted once. Total imports become M = MNOG + MS + MOIL (l.217 inverted). Import prices and exports do not respond. Measured under the default nominal-GDP pin only.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: tax, 0.33, 0.30, 0.23, 0.14, 0.05, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The cash shock is put in real terms with baseline PGDP. The table has one row for all tax. A tax rise (a positive shock) lowers GDP. The article's text gives 0.3 for income tax in the year a change is announced; only the table has a path by year. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "tax"
    },
    "pair": {
     "status": {
@@ -3632,7 +3644,10 @@
     "import_response_note": "Judgement overlay, not the shipped listing (which holds total imports M exogenous). Applied to the shocked run only, as deviations from the solved baseline. Services imports follow the listing's own estimated equation (l.223) with relative prices and the specialisation index held at baseline. Goods imports, oil included, move in proportion to import-weighted demand MGTFE (l.211): the weights are the OBR's, the elasticity of 1 is this repo's assumption because the listing has no estimated goods-import equation. Non-oil goods imports are that total less the oil imports the listing already computes (l.353, l.358), so oil is counted once. Total imports become M = MNOG + MS + MOIL (l.217 inverted). Import prices and exports do not respond. Measured under the default nominal-GDP pin only.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: tax, 0.33, 0.30, 0.23, 0.14, 0.05, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The cash shock is put in real terms with baseline PGDP. The table has one row for all tax. A tax rise (a positive shock) lowers GDP. The article's text gives 0.3 for income tax in the year a change is announced; only the table has a path by year. This treats the costing as a tax change. If it is a change in benefits, the welfare row (0.60 in year 0) is the one to use. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "tax (the costing is treated as a tax change)"
    },
    "pair": {
     "status": {
@@ -4672,7 +4687,10 @@
     "import_response_note": "Judgement overlay, not the shipped listing (which holds total imports M exogenous). Applied to the shocked run only, as deviations from the solved baseline. Services imports follow the listing's own estimated equation (l.223) with relative prices and the specialisation index held at baseline. Goods imports, oil included, move in proportion to import-weighted demand MGTFE (l.211): the weights are the OBR's, the elasticity of 1 is this repo's assumption because the listing has no estimated goods-import equation. Non-oil goods imports are that total less the oil imports the listing already computes (l.353, l.358), so oil is counted once. Total imports become M = MNOG + MS + MOIL (l.217 inverted). Import prices and exports do not respond. Measured under the default nominal-GDP pin only.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: tax, 0.33, 0.30, 0.23, 0.14, 0.05, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The cash shock is put in real terms with baseline PGDP. The table has one row for all tax. A tax rise (a positive shock) lowers GDP. The article's text gives 0.3 for income tax in the year a change is announced; only the table has a path by year. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "tax"
    },
    "pair": {
     "status": {
@@ -5712,7 +5730,10 @@
     "import_response_note": "Judgement overlay, not the shipped listing (which holds total imports M exogenous). Applied to the shocked run only, as deviations from the solved baseline. Services imports follow the listing's own estimated equation (l.223) with relative prices and the specialisation index held at baseline. Goods imports, oil included, move in proportion to import-weighted demand MGTFE (l.211): the weights are the OBR's, the elasticity of 1 is this repo's assumption because the listing has no estimated goods-import equation. Non-oil goods imports are that total less the oil imports the listing already computes (l.353, l.358), so oil is counted once. Total imports become M = MNOG + MS + MOIL (l.217 inverted). Import prices and exports do not respond. Measured under the default nominal-GDP pin only.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: tax, 0.33, 0.30, 0.23, 0.14, 0.05, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The cash shock is put in real terms with baseline PGDP. The table has one row for all tax. A tax rise (a positive shock) lowers GDP. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "tax"
    },
    "pair": {
     "status": {
@@ -6752,7 +6773,10 @@
     "import_response_note": "Judgement overlay, not the shipped listing (which holds total imports M exogenous). Applied to the shocked run only, as deviations from the solved baseline. Services imports follow the listing's own estimated equation (l.223) with relative prices and the specialisation index held at baseline. Goods imports, oil included, move in proportion to import-weighted demand MGTFE (l.211): the weights are the OBR's, the elasticity of 1 is this repo's assumption because the listing has no estimated goods-import equation. Non-oil goods imports are that total less the oil imports the listing already computes (l.353, l.358), so oil is counted once. Total imports become M = MNOG + MS + MOIL (l.217 inverted). Import prices and exports do not respond. Measured under the default nominal-GDP pin only.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: tax, 0.33, 0.30, 0.23, 0.14, 0.05, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The cash shock is put in real terms with baseline PGDP. The table has one row for all tax. A tax rise (a positive shock) lowers GDP. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "tax"
    },
    "pair": {
     "status": {
@@ -7792,7 +7816,9 @@
     "import_response_note": "Judgement overlay, not the shipped listing (which holds total imports M exogenous). Applied to the shocked run only, as deviations from the solved baseline. Services imports follow the listing's own estimated equation (l.223) with relative prices and the specialisation index held at baseline. Goods imports, oil included, move in proportion to import-weighted demand MGTFE (l.211): the weights are the OBR's, the elasticity of 1 is this repo's assumption because the listing has no estimated goods-import equation. Non-oil goods imports are that total less the oil imports the listing already computes (l.353, l.358), so oil is counted once. Total imports become M = MNOG + MS + MOIL (l.217 inverted). Import prices and exports do not respond. Measured under the default nominal-GDP pin only.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": false,
+    "obr_published_effect_off_reason": "No OBR published GDP effect is shown: the OBR's table has one row for all tax and does not say whether it covers taxes on companies."
    },
    "pair": {
     "status": {
@@ -8760,7 +8786,9 @@
     "imports_note": "Imports do not respond in this run (import_response is off). The published listing has no equation for total imports M, so M stays at its baseline value and the whole change in demand falls on UK output. Where a shock reaches GDP only through consumption (household taxes, benefits, Bank Rate), the real GDP change equals the consumption change. Some of a change in demand would normally fall on imports, so this overstates the size of the GDP effect. import_response=True adds a labelled estimate of the import response.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": false,
+    "obr_published_effect_off_reason": "No OBR published GDP effect is shown: the OBR's table has one row for all tax and does not say whether it covers taxes on companies; the shock is also a tax rate, not an amount of money."
    },
    "pair": {
     "status": {
@@ -9434,7 +9462,9 @@
     "debt_interest": false,
     "monetary_conditioning": false,
     "small_model": true,
-    "small_model_note": "Not the large model's dynamics: small_model_* columns are the response of the OBR's separate small economic model to the same Bank Rate path, rebuilt from its July 2026 article without the exchange rate. Bank Rate follows the shock while it lasts and the small model's policy rule after that. Do not add them to delta_gdp_m: both contain the effect on consumption. For a Bank Rate question quote these columns: the large model has no route from Bank Rate to prices or business investment. Source: OBR, 'An update to the OBR's small economic model' (R. Gibbs, 23 July 2026), Technical annex and Table 1, latest specification."
+    "small_model_note": "Not the large model's dynamics: small_model_* columns are the response of the OBR's separate small economic model to the same Bank Rate path, rebuilt from its July 2026 article without the exchange rate. Bank Rate follows the shock while it lasts and the small model's policy rule after that. Do not add them to delta_gdp_m: both contain the effect on consumption. For a Bank Rate question quote these columns: the large model has no route from Bank Rate to prices or business investment. Source: OBR, 'An update to the OBR's small economic model' (R. Gibbs, 23 July 2026), Technical annex and Table 1, latest specification.",
+    "obr_published_effect": false,
+    "obr_published_effect_off_reason": "No OBR published GDP effect is shown: it is a table of tax and spending measures, and Bank Rate is neither."
    },
    "pair": {
     "status": {
@@ -10462,7 +10492,9 @@
     },
     "monetary_conditioning_note": "Judgement overlay, not model dynamics: Bank Rate's pass-through to the listed conditioning inputs is imposed from the cited sources; channels without a sourced coefficient stay at the EFO path.",
     "small_model": true,
-    "small_model_note": "Not the large model's dynamics: small_model_* columns are the response of the OBR's separate small economic model to the same Bank Rate path, rebuilt from its July 2026 article without the exchange rate. Bank Rate follows the shock while it lasts and the small model's policy rule after that. Do not add them to delta_gdp_m: both contain the effect on consumption. For a Bank Rate question quote these columns: the large model has no route from Bank Rate to prices or business investment. Source: OBR, 'An update to the OBR's small economic model' (R. Gibbs, 23 July 2026), Technical annex and Table 1, latest specification."
+    "small_model_note": "Not the large model's dynamics: small_model_* columns are the response of the OBR's separate small economic model to the same Bank Rate path, rebuilt from its July 2026 article without the exchange rate. Bank Rate follows the shock while it lasts and the small model's policy rule after that. Do not add them to delta_gdp_m: both contain the effect on consumption. For a Bank Rate question quote these columns: the large model has no route from Bank Rate to prices or business investment. Source: OBR, 'An update to the OBR's small economic model' (R. Gibbs, 23 July 2026), Technical annex and Table 1, latest specification.",
+    "obr_published_effect": false,
+    "obr_published_effect_off_reason": "No OBR published GDP effect is shown: it is a table of tax and spending measures, and Bank Rate is neither."
    },
    "runtime_s": 6.3
   },
@@ -10629,7 +10661,10 @@
     "imports_note": "Imports do not respond in this run (import_response is off). The published listing has no equation for total imports M, so M stays at its baseline value and the whole change in demand falls on UK output. Where a shock reaches GDP only through consumption (household taxes, benefits, Bank Rate), the real GDP change equals the consumption change. Some of a change in demand would normally fall on imports, so this overstates the size of the GDP effect. import_response=True adds a labelled estimate of the import response.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: tax, 0.33, 0.30, 0.23, 0.14, 0.05, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The cash shock is put in real terms with baseline PGDP. The table has one row for all tax. A tax rise (a positive shock) lowers GDP. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "tax"
    },
    "pair": {
     "status": {
@@ -11209,7 +11244,10 @@
     "imports_note": "Imports do not respond in this run (import_response is off). The published listing has no equation for total imports M, so M stays at its baseline value and the whole change in demand falls on UK output. Where a shock reaches GDP only through consumption (household taxes, benefits, Bank Rate), the real GDP change equals the consumption change. Some of a change in demand would normally fall on imports, so this overstates the size of the GDP effect. import_response=True adds a labelled estimate of the import response.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: tax, 0.33, 0.30, 0.23, 0.14, 0.05, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The cash shock is put in real terms with baseline PGDP. The table has one row for all tax. A tax rise (a positive shock) lowers GDP. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "tax"
    },
    "pair": {
     "status": {
@@ -11767,7 +11805,10 @@
     "imports_note": "Imports do not respond in this run (import_response is off). The published listing has no equation for total imports M, so M stays at its baseline value and the whole change in demand falls on UK output. Where a shock reaches GDP only through consumption (household taxes, benefits, Bank Rate), the real GDP change equals the consumption change. Some of a change in demand would normally fall on imports, so this overstates the size of the GDP effect. import_response=True adds a labelled estimate of the import response.",
     "employment_response": false,
     "debt_interest": false,
-    "monetary_conditioning": false
+    "monetary_conditioning": false,
+    "obr_published_effect": true,
+    "obr_published_effect_note": "obr_published_* columns are the OBR's published multiplier times the size of this shock, not a result of this model and not a test of it: they match the OBR by construction. Row: public investment, 1.00, 0.83, 0.43, 0.23, 0.07, 0.00 in years 0 to 5, each held for four quarters, with year 0 starting in the first shocked quarter (both are this repo's choices: the table is yearly and does not define year 0). A quarter's effect is that quarter's shock times its multiplier, so it is zero once the shock ends; the table does not say what follows a temporary measure. obr_published_gdp_m is real \u00a3m a quarter, like delta_gdp_m. The cash shock is put in real terms with baseline GGIDEF. delta_gdp_m is the separate GDP effect in this run; do not add the two. Source: OBR, 'Dynamic scoring of policy measures in OBR forecasts', 9 November 2023, table 'OBR fiscal multipliers' (https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/).",
+    "obr_published_effect_row": "public investment"
    },
    "pair": {
     "status": {

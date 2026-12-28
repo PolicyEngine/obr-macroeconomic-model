@@ -53,6 +53,11 @@ EXPECTED_COLUMNS = [
     "borrowing_reason",
     "borrowing_split_label",
     "borrowing_split_reason",
+    # Appended 28 Dec 2026, last: the OBR's published effect, for levers its
+    # table covers (obr_macro/published_conventions.py).
+    "obr_published_multiplier",
+    "obr_published_gdp_m",
+    "obr_published_pct_gdp",
 ]
 TEXT_COLUMNS = [c for c in EXPECTED_COLUMNS if c.endswith(("_label", "_reason"))]
 # The double has no local authority identity, so the split is withheld (NaN).

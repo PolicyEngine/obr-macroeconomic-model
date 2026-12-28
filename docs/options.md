@@ -43,6 +43,9 @@ The arguments fall into three groups: what to shock, how the model is closed, an
 
 Units and sign conventions for the common instruments are on the [worked examples](examples.md) page.
 
+!!! info "The OBR's published effect is always beside the model's"
+    For the levers the OBR's November 2023 table covers, the result has three `obr_published_*` columns, with no option to set. They replace nothing and nothing is solved for them ([which figure to quote](getting-started.md#which-figure-to-quote)). `published_conventions=True` is different: it solves the model again so that `delta_gdp_m` itself follows the OBR's path, for spending levers only.
+
 ## :material-lock-outline: How the model is closed { #how-the-model-is-closed }
 
 A **closure** is the choice of which variables the model solves for and which it takes as given. These three options are model choices, not judgement overlays, but they change results and are recorded in `df.attrs`.

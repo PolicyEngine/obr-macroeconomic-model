@@ -26,6 +26,7 @@ from obr_macro.published_conventions import (
     PUBLISHED_MULTIPLIERS,
     TABLES,
     TAPER_QUARTERS,
+    attach_headline,
     convention_table,
     path_description,
     target_gdp_delta,
@@ -1882,6 +1883,15 @@ def run_reform(
             HHDI_ADDFACTOR), under the default closure and without
             published_conventions. A labelled overlay that joins two OBR models.
             Default False (unchanged). See docs/policy_response.md.
+
+    For a lever the OBR's November 2023 table covers (public services and
+    investment spending, benefits, taxes that households pay) three columns,
+    ``obr_published_multiplier``, ``obr_published_gdp_m`` and
+    ``obr_published_pct_gdp``, are the OBR's own published effect: its
+    multiplier times the shock, not a result of this model. For any other lever
+    ``df.attrs["obr_published_effect_off_reason"]`` says why there is none.
+    ``obr_macro.gdp_summary(df)`` prints that figure first and this model's
+    beside it.
     """
     import_response_by_default = import_response is None
     import_response_off_reason = None
@@ -2484,6 +2494,13 @@ def run_reform(
         converged=out.attrs.get("solver_converged", True),
         la_live=la_live,
     )
+    # The OBR's own published effect, for the levers its table covers.
+    attach_headline(
+        out,
+        var,
+        shock_path(shock, periods),
+        baseline_data.iloc[t_start : t_end + 1],
+    )
     if cyclical_borrowing:
         out.attrs["cyclical_borrowing"] = True
         attach_cyclical_borrowing(out, baseline_data, t_start, t_end)
@@ -2616,7 +2633,10 @@ def create_visualisations(results: pd.DataFrame, output_dir: str = None):
     ax.axhline(y=0, color="black", linestyle="-", linewidth=0.5)
     ax.set_xlabel("Quarter", fontsize=12)
     ax.set_ylabel("Change in GDP (£bn)", fontsize=12)
-    ax.set_title("GDP Impact of Policy Reforms\n(OBR Model)", fontsize=14)
+    ax.set_title(
+        "GDP Impact of Policy Reforms\n(This model, not the OBR's published effect)",
+        fontsize=14,
+    )
     ax.legend(loc="best", fontsize=10)
     plt.xticks(rotation=45)
     plt.tight_layout()
@@ -2638,7 +2658,10 @@ def create_visualisations(results: pd.DataFrame, output_dir: str = None):
     ax.axhline(y=0, color="black", linestyle="-", linewidth=0.5)
     ax.set_xlabel("Quarter", fontsize=12)
     ax.set_ylabel("Change in GDP (%)", fontsize=12)
-    ax.set_title("GDP Impact of Policy Reforms (% Change)\n(OBR Model)", fontsize=14)
+    ax.set_title(
+        "GDP Impact of Policy Reforms (% Change)\n(This model, not the OBR's published effect)",
+        fontsize=14,
+    )
     ax.legend(loc="best", fontsize=10)
     plt.xticks(rotation=45)
     plt.tight_layout()
@@ -2663,7 +2686,10 @@ def create_visualisations(results: pd.DataFrame, output_dir: str = None):
     ax.set_ylabel("Change in GDP in that quarter (£bn)", fontsize=12)
     # Final-quarter deltas, not cumulative: each bar is GDP in final_period
     # minus its baseline value in the same quarter.
-    ax.set_title(f"GDP impact in {final_period}\n(OBR Model)", fontsize=14)
+    ax.set_title(
+        f"GDP impact in {final_period}\n(This model, not the OBR's published effect)",
+        fontsize=14,
+    )
 
     # Add value labels
     for bar, val in zip(bars, final_results["delta_gdp_bn"]):
@@ -2746,13 +2772,18 @@ def main():
 
     # Print summary
     print("\n" + "=" * 70)
-    print("SUMMARY: Final Period GDP Impacts")
+    print("SUMMARY: GDP in the first four quarters, £bn")
+    print(
+        "OBR published = the OBR's own multiplier times the shock, not a model result"
+    )
     print("=" * 70)
-    final = results[results["period"] == results["period"].iloc[-1]]
-    for _, row in final.iterrows():
-        print(
-            f"{row['reform']:<25} {row['delta_gdp_bn']:>+8.1f} £bn ({row['pct_gdp']:>+6.2f}%)"
-        )
+    print(f"{'':<62}{'OBR published':>14}{'This model':>12}")
+    for reform, run in results.groupby("reform", sort=False):
+        first = run.iloc[:4]
+        # Missing for a lever the OBR's table does not cover (corporation tax).
+        obr = first["obr_published_gdp_m"].sum(min_count=4) / 1000
+        shown = "none" if np.isnan(obr) else f"{obr:+.2f}"
+        print(f"{reform:<62}{shown:>14}{first['delta_gdp_bn'].sum():>+12.2f}")
 
     return results
 

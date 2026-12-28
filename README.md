@@ -11,9 +11,10 @@ It is a research and teaching tool. It is not the OBR's forecast, and it does no
 - **The baseline matches the OBR's forecast by construction.** Add-factors are computed as forecast minus model and added back. GDP then tracks the October 2026 Economic and Fiscal Outlook (EFO) to 0.24% (2025Q1 to 2027Q4). That shows the anchoring works, not that the model forecasts well.
 - **Without the add-factors the model drifts.** On the same path, the free-running GDP error is 4.24%. That gap belongs to this emulator, not to the OBR: in the OBR's model GDP is an input, so their model cannot miss it.
 - **Several channels are accounting, not behaviour.**
-  - The government-consumption multiplier is about 0.9, against the OBR's published 0.45 for public services in the first year.
+  - The government-consumption multiplier is about 0.9, against the OBR's published 0.45 for public services in the first year. For income tax it is about 0.11, against about 0.3.
   - Government investment does not reach GDP under the default closure.
   - Prices, unemployment and debt interest do not respond unless you switch on a labelled overlay.
+- **For spending and household taxes, quote the OBR's published effect.** `gdp_summary` prints it first, with this model's own figure beside it. It is the OBR's multiplier times your shock, so it matches the OBR by construction and validates nothing here. The OBR applies its multipliers as judgement, outside the equations it publishes, so the equations alone cannot give them.
 - **Every result is a point estimate.** There are no uncertainty bands.
 
 The full list, channel by channel with the measured numbers, is in [docs/limitations.md](docs/limitations.md).
@@ -31,11 +32,11 @@ uv sync
 ## Quick start
 
 ```python
-from obr_macro import run_reform
+from obr_macro import gdp_summary, run_reform
 
-# Government consumption +£1.25bn a quarter for four quarters
-results = run_reform(name="Fiscal stimulus", var="CGG", shock=1250, periods=4)
-print(results[["period", "delta_gdp_bn", "pct_gdp"]])
+# Government consumption +£1.25bn a quarter for 12 quarters
+results = run_reform(name="Spending rise", var="CGG", shock=1250)
+print(gdp_summary(results))
 
 # An externally costed household tax reform, quarterly £m.
 # Positive = revenue raised = household disposable income falls.
@@ -46,13 +47,25 @@ results = run_reform(
     start="2025Q1",
     end="2025Q4",
 )
-print(results[["period", "delta_cons_m", "delta_gdp_m"]])
+print(gdp_summary(results))
+print(results[["period", "obr_published_gdp_m", "delta_gdp_m", "delta_cons_m"]])
 
 # A 5 percentage point corporation tax cut (needs the investment closure)
 results = run_reform(
     name="Corporation tax cut", var="TCPRO", shock=-0.05, periods=12,
     investment_closure=True,
 )
+```
+
+The first call prints:
+
+```text
+Change in real GDP, £bn: Spending rise
+                             OBR published            This model
+2025Q1 to 2025Q4          +2.25bn (+0.08%)      +4.56bn (+0.16%)
+2026Q1 to 2026Q4          +2.10bn (+0.07%)      +4.57bn (+0.16%)
+2027Q1 to 2027Q4          +1.45bn (+0.05%)      +4.58bn (+0.16%)
+OBR published: the OBR's own multiplier (November 2023 table, row: public services) times the shock. It is not a result or a test of this model.
 ```
 
 Run it with `uv run python`. Each `run_reform` call builds and solves the model twice over 12 quarters. The three calls take about half a minute on a laptop (measured 25 Nov 2026: 10, 7 and 13 seconds). Each builds its own model template, which takes a little longer than its two solves. Every result carries its warnings and labels in `results.attrs`.

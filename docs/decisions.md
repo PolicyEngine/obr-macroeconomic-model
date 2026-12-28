@@ -7,6 +7,48 @@ icon: material/scale-balance
 Dated modelling decisions, the evidence behind each, and what was left out.
 Newest first.
 
+## 28 December 2026 (the OBR's published effect first)
+
+- **Decision.** For the levers in the OBR's November 2023 table, `run_reform`
+  appends the OBR's published GDP effect, and `gdp_summary` prints it before
+  the model's own. No existing column, option or default changes.
+- **Why.** The model's first-year effect is 0.91 for government consumption
+  against the OBR's 0.45, and 0.11 for income tax against about 0.3. The OBR
+  applies its multipliers as judgement, outside the equations it publishes.
+- **Not a validation.** The new figures match the OBR by construction. The
+  evaluation keeps scoring the model's own dynamics, and both rows still fail.
+- **Why not `published_conventions`.** It replaces the model's GDP path,
+  switches the import response off, solves again, and refuses levers with live
+  behaviour such as income tax. The new columns use the same table.
+- **Judgement in the mapping.** The table has one tax row (0.33 in year 0); the
+  text gives 0.3 for income tax. The columns use the row, because only it has a
+  path. Company taxes get no figure, because the article does not say whether
+  the row covers them. A household costing is treated as a tax change.
+
+### Why the model's own income tax effect is 0.11
+
+Checked on `TYEM` +£1,725m a quarter. No coding error was found in the channel:
+iterating l.4 by hand from the income path gives the model's consumption path to
+within £0.1m.
+
+- **Income falls by the whole tax.** `HHDI` falls by £1,741m in the first
+  quarter: the tax, and a little lost profit income.
+- **Consumption takes little of it.** Real consumption falls by 10% of the lost
+  real income in quarter 1 and 20% in quarter 4. The short-run elasticity in l.4
+  is 0.10, and an eighth of the gap to the long run closes each quarter.
+- **Imports take over a quarter of that fall.** With imports held the effect is
+  0.16.
+- **What 0.3 would need.** About 40% of the lost income in the first year. The
+  equation reaches that only in the long run (41%).
+- **What the OBR says.** Its multipliers reflect how much people save and how
+  much goes on imports. It does not derive them from these equations.
+- **One real gap, small in the first year.** Lost saving never lowers household
+  wealth. Deposits, unsecured debt, equity and pensions (`DEPHHx`, `OLPEx`,
+  `EQHH`, `PIHH`) lack inputs and are dropped from the solve, so `NFWPE` even
+  rises by about £40m. If all lost saving came off `NFWPE`, consumption would
+  fall by about 4% more in the first year and 26% more in the third (a hand
+  estimate, not a solve). Left open: a fix needs those inputs or a rule for them.
+
 ## 27 December 2026 (government output level)
 
 The listing gives government value added (`GGVA`) only as growth, so its level

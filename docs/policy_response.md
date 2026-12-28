@@ -71,6 +71,7 @@ How much the answer moves when one coefficient changes:
 
 - `delta_gdp_m`, consumption, investment, imports, borrowing and unemployment are still the effects with Bank Rate unchanged. Do not add the two GDP figures.
 - **The evaluation page scores the default run.** Switched on, this option would bring first-year spending closer to its benchmark (0.74 instead of 0.91, against 0.45), and would take the 12-quarter multiplier below its range (0.46, against 0.6 to 1). The two benchmarks disagree about how fast the effect fades.
+- **The figure to quote is still the OBR's published one**, in the `obr_published_*` columns ([getting started](getting-started.md#which-figure-to-quote)).
 
 ## Which shocks it takes
 

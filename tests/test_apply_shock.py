@@ -898,6 +898,9 @@ def test_run_reform_labels_a_spending_line_the_subsidy_residual_absorbs(monkeypa
         "PSCE",
         "CGGPSPSF",
         "PSNI",
+        # Deflators of the obr_published_* columns.
+        "PGDP",
+        "GGIDEF",
     ):
         template._proto.data[col] = 500.0
     _no_imports(monkeypatch)
