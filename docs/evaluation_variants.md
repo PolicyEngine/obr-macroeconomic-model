@@ -191,7 +191,9 @@ Benchmark: 0.3.
 | OBR published conventions | 0.1575 | Closer |
 | Investment closure | 0.1539 | Closer |
 | Nominal-GDP pin off | 0.0845 | Not usable: no convergence |
+| Households cut back more | 0.475 | Closer |
 | Imports held + Employment responds | 0.169 | Closer |
+| Imports held + Households cut back more | 0.6588 | Further |
 <!-- /table:income_tax_multiplier_y1 -->
 
 The benchmark is the November 2023 article's figure for income tax: "income tax changes have a multiplier of 0.3 in the year they are announced". The article's table has a single row for all tax, 0.33 in year 0. Against 0.33 the gap would be wider, and the row fails on both. The source moved from July 2015 to this article on 24 December 2026, with the value unchanged.
@@ -233,4 +235,4 @@ uv run python scripts/evaluation_variants.py --render
 uv run python scripts/evaluation_variants.py --check   # no solve; runs in CI
 ```
 
-The solves took about two to eight minutes for each instrument on GitHub Actions. `--check` fails if the input data, the list of accepted options, the evaluation file or this page no longer matches the stored runs.
+The solves took about two to eight minutes for each instrument. `--check` fails if the input data, the list of accepted options, the evaluation file or this page no longer matches the stored runs.

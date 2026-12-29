@@ -1747,6 +1747,7 @@ def run_reform(
     small_model: "bool | None" = None,
     policy_response: bool = False,
     obr_row: "str | None" = None,
+    income_loss_response: bool = False,
 ):
     """Run a reform scenario and return results DataFrame.
 
@@ -1885,6 +1886,12 @@ def run_reform(
             HHDI_ADDFACTOR), under the default closure and without
             published_conventions. A labelled overlay that joins two OBR models.
             Default False (unchanged). See docs/policy_response.md.
+        income_loss_response: If True, households cut spending by the share of
+            a lost pound that UK households report in a Bank of England survey
+            (0.64), where the listing's own response is smaller. Income gains
+            are unchanged. For household income shocks only (TYEM, EENIC,
+            CGSB, HHDI_ADDFACTOR), under the default closure. A labelled
+            overlay. Default False (unchanged). See docs/income_losses.md.
         obr_row: Only for ``var="HHDI_ADDFACTOR"``: ``"tax"`` or ``"welfare"``,
             the row of the OBR's table for this costing. It sets the
             ``obr_published_*`` columns and nothing else. Default None: a
@@ -1949,6 +1956,24 @@ def run_reform(
                 "policy_response is defined for the default closure without "
                 "published_conventions or price_passthrough: the first already "
                 "includes a policy response and the second moves prices itself."
+            )
+    if income_loss_response:
+        if var not in demand_overlays.INCOME_LOSS_VARS:
+            raise ValueError(
+                "income_loss_response takes household income shocks only "
+                f"({', '.join(demand_overlays.INCOME_LOSS_VARS)}), not {var!r}."
+            )
+        if (
+            investment_closure
+            or published_conventions
+            or nominal_gdp_pin is False
+            or employment_response
+            or debt_interest
+        ):
+            raise ValueError(
+                "income_loss_response is defined for the default closure and was "
+                "not measured with investment_closure, published_conventions, "
+                "nominal_gdp_pin=False, employment_response or debt_interest."
             )
     if price_passthrough and var not in PRICE_PASSTHROUGH_VARS:
         raise ValueError(
@@ -2089,6 +2114,18 @@ def run_reform(
     # Build results
     t_start = baseline.period_idx(start)
     t_end = baseline.period_idx(end)
+
+    income_loss_detail = None
+    if income_loss_response:
+        income_loss_detail = demand_overlays.apply_income_loss_response(
+            shocked, baseline_data, shocked_data, t_start, t_end
+        )
+        shocked.solve(start, end)
+        shocked_report = getattr(shocked, "last_solve_report", None)
+        demand_overlays.require_overlay_equations_live(
+            shocked_report, import_response, False, income_loss_response=True
+        )
+        shocked_data = shocked.data.copy()
 
     passthrough_detail = None
     if price_passthrough:
@@ -2502,6 +2539,10 @@ def run_reform(
         converged=out.attrs.get("solver_converged", True),
         la_live=la_live,
     )
+    if income_loss_response:
+        out.attrs["income_loss_response"] = True
+        out.attrs["income_loss_response_detail"] = income_loss_detail
+        out.attrs["income_loss_response_note"] = demand_overlays.INCOME_LOSS_NOTE
     # The OBR's own published effect, for the levers its table covers.
     attach_headline(
         out,

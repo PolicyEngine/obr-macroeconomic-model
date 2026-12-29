@@ -171,6 +171,36 @@ EMPLOYMENT_RESPONSE_CGG_WARNING = (
 )
 
 
+# --- Income losses -------------------------------------------------------------
+# The listing's consumption equation (l.4) moves with any change in income alike.
+# UK households say they react far more to a loss than to a gain. Bunn, Le Roux,
+# Reinold and Surico (2017), Bank of England Staff Working Paper 645, asked about
+# actual unexpected income changes over the past 12 months, four survey waves:
+# the mean share passed into spending is 0.64 for losses (N = 1,172) and 0.14
+# for gains (p. 8, PDF page 10). For losses put down to higher taxes or lower
+# benefits it is 0.71, but on 119 answers in one wave (Table B1), so the headline
+# 0.64 is used. The listing already gives about 0.14 in the first year, so gains
+# are left alone. Shares of 0.55, 0.64 and 0.71 from the same study were all
+# tried. The headline is used although 0.55 lands nearest the OBR's multiplier.
+INCOME_LOSS_SHARE = 0.64
+INCOME_LOSS_VARS = ("TYEM", "EENIC", "CGSB", "HHDI_ADDFACTOR")
+INCOME_LOSS_SOURCE = (
+    "Bunn, Le Roux, Reinold and Surico (2017), 'The consumption response to "
+    "positive and negative income changes', Bank of England Staff Working "
+    "Paper No. 645, p. 8"
+)
+INCOME_LOSS_NOTE = (
+    "Judgement overlay, off by default. Households cut spending by "
+    f"{INCOME_LOSS_SHARE:.0%} of the income they lose, from the first quarter "
+    "and for as long as the loss lasts, instead of the listing's slower "
+    "response. The share is a survey average for unexpected losses over 12 "
+    "months; holding it beyond the first year is our assumption. Income gains "
+    "are unchanged. Re-estimating the listing's equation on ONS data does not "
+    "support a larger response to income in general (docs/income_losses.md). "
+    "Source: " + INCOME_LOSS_SOURCE + "."
+)
+
+
 class OverlayUnavailable(RuntimeError):
     """The overlay cannot be computed for this run's data or solve window."""
 
@@ -246,7 +276,50 @@ def apply_employment_response(shocked, baseline_data, t_start: int, t_end: int) 
     _replace_equation(shocked, "HWA", _HOURS_SRC)
 
 
-def require_overlay_equations_live(report, import_response, employment_response):
+def apply_income_loss_response(
+    shocked, baseline_data, listing_data, t_start: int, t_end: int
+) -> dict:
+    """Top consumption up to the surveyed share of the income households lose.
+
+    ``listing_data`` is the same shock already solved on the listing's own
+    equation. Its whole response is kept (income, wealth, rates); only the
+    part of the surveyed cut it falls short of is added. Quarters with no
+    income loss, or where the listing already gives more, are unchanged.
+    """
+    names = ("CONS", "RHHDI")
+    _require_finite(baseline_data, names, t_start, t_end, "income_loss_response")
+    _require_finite(listing_data, names, t_start, t_end, "income_loss_response")
+    base_cons, base_income = (baseline_data[n].astype(float) for n in names)
+    cons, income = (listing_data[n].astype(float) for n in names)
+    loss = np.maximum(0.0, (base_income - income).to_numpy())
+    listing_cut = (base_cons - cons).to_numpy()
+    extra = np.where(
+        loss > 0, np.maximum(0.0, INCOME_LOSS_SHARE * loss - listing_cut), 0.0
+    )
+    outside = np.ones(len(extra), dtype=bool)
+    outside[t_start : t_end + 1] = False
+    extra[outside] = 0.0
+    shocked.data["CONS_LISTING"] = cons.to_numpy()
+    shocked.data["CONS_EXTRA_CUT"] = extra
+    # The listing's path already carries any anchoring residual on CONS.
+    # clone() shares anchor_terms with the cached template: copy, never mutate.
+    terms = getattr(shocked, "anchor_terms", None)
+    if terms:
+        shocked.anchor_terms = {k: v for k, v in terms.items() if k[0] != "CONS"}
+    _replace_equation(shocked, "CONS", "CONS = CONS_LISTING - CONS_EXTRA_CUT")
+    window = slice(t_start, t_end + 1)
+    return {
+        "share": INCOME_LOSS_SHARE,
+        "source": INCOME_LOSS_SOURCE,
+        "real_income_loss_m": loss[window].tolist(),
+        "listing_spending_cut_m": listing_cut[window].tolist(),
+        "extra_spending_cut_m": extra[window].tolist(),
+    }
+
+
+def require_overlay_equations_live(
+    report, import_response, employment_response, income_loss_response=False
+):
     """Raise if the shocked solve dropped an equation an overlay relies on.
 
     ``solve`` tolerates a non-finite MS or EMS (both are known to drop in some
@@ -259,6 +332,8 @@ def require_overlay_equations_live(report, import_response, employment_response)
         needed |= {"M", "MNOG", "MS", "MGTFE", "MSTFE"}
     if employment_response:
         needed |= {"HWA", "EMS", "ETLFS"}
+    if income_loss_response:
+        needed |= {"CONS", "RHHDI"}
     dropped = sorted(needed & set(report.get("dropped", ())))
     if dropped:
         raise OverlayUnavailable(

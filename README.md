@@ -85,7 +85,7 @@ uv run python -m obr_macro.reform_analysis
 4. **Anchoring.** Add-factors make the baseline reproduce the EFO.
 5. **Deviation mode.** A reform is scored as the shocked run minus the baseline. Both use the same add-factors, so they cancel in the difference.
 
-Overlays add labelled judgement where the published equations are silent. Two are on by default: `import_response` (part of a change in demand goes on imports) and `small_model` (the OBR's separate small model answers Bank Rate shocks of up to four quarters). `published_conventions`, `price_passthrough`, `monetary_conditioning`, `employment_response`, `debt_interest`, `policy_response` and `investment_closure` are off by default. See [docs/options.md](docs/options.md).
+Overlays add labelled judgement where the published equations are silent. Two are on by default: `import_response` (part of a change in demand goes on imports) and `small_model` (the OBR's separate small model answers Bank Rate shocks of up to four quarters). `published_conventions`, `price_passthrough`, `monetary_conditioning`, `employment_response`, `debt_interest`, `policy_response`, `income_loss_response` and `investment_closure` are off by default. See [docs/options.md](docs/options.md).
 
 ## What is in the repository
 

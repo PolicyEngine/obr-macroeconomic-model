@@ -73,6 +73,7 @@ SWITCHES = {
     "investment_closure": True,
     "nominal_gdp_pin": False,
     "nominal_consistent": "flip",
+    "income_loss_response": True,
 }
 # Accepted for these instruments but not applied (run_reform says so in attrs).
 # Run alone, to show that; a combination would repeat the run without it.
@@ -359,6 +360,7 @@ LABELS = {
     "investment_closure": "Investment closure",
     "nominal_gdp_pin": "Nominal-GDP pin off",
     "nominal_consistent": "Cash legs switched",
+    "income_loss_response": "Households cut back more",
 }
 # One plain sentence a row: the missing or switched-off channel behind the gap.
 WHY = {
