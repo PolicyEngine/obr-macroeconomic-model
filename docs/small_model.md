@@ -23,6 +23,8 @@ This appends three columns and changes no other: `small_model_gdp_pct` (% of GDP
 
 The small model's inflation effect is inside the Bank's 1999 range. Its GDP effect is about three times the largest figure in it. The OBR's 2012 calibration of the same model gave about −0.35% in the same chart; the article puts the larger fall down to adding forward-looking households. So the size of the effect is uncertain, and the large model's own figure is at the low end. The [evaluation](evaluation_variants.md) scores the small model, because that is what a Bank Rate run quotes: inflation passes and GDP fails, now for falling too much instead of too little. Both values were known when the default changed.
 
+The Bank has published newer figures. A 2024 review of six studies puts the peak effect of a 1 point rise at 0.5% to 1.4% of GDP for the UK ([Burr and Willems 2024](https://www.bankofengland.co.uk/quarterly-bulletin/2024/2024/about-a-rate-of-general-interest-how-monetary-policy-transmits), Table A). **They do not settle the comparison.** They are for a surprise rise that fades by itself, and the article warns that the answer depends on how long the rise lasts. The small model shows the same: a rise held for one quarter lowers GDP by 0.35% and one held for four quarters by 0.98%, so the verdict would depend on which one is compared. The 1999 figures are for a rise held for a year, as here, and stay the benchmark.
+
 After the four quarters Bank Rate follows the small model's policy rule and falls below its starting path, by up to 0.7 points. The Bank's 1999 simulation also assumes a policy rule.
 
 ## How close the rebuild is

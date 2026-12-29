@@ -23,13 +23,14 @@ run_reform(
     small_model=None,
     policy_response=False,
     obr_row=None,
+    income_loss_response=False,
 )
 ```
 
 The arguments fall into three groups: what to shock, how the model is closed, and judgement overlays. Line numbers such as l.690 refer to lines of the OBR's published model listing. The EFO is the OBR's Economic and fiscal outlook, whose forecast is the baseline. An add-factor is a fixed term added to an equation to move its result onto a chosen path.
 
 !!! warning "Two judgement overlays are on by default"
-    Nine options add assumptions that are **not** in the OBR's published listing: `published_conventions`, `monetary_conditioning`, `price_passthrough`, `import_response`, `employment_response`, `debt_interest`, `cyclical_borrowing`, `small_model` and `policy_response`. `import_response` and `small_model` are on by default wherever they apply, since 26 December 2026 ([why](decisions.md)); the other seven are off. `import_response=False, small_model=False` gives the published listing alone. When one is on, `df.attrs` carries a note saying it is a labelled judgement overlay, not model dynamics. Quote such a result as "the model plus this assumption".
+    Ten options add assumptions that are **not** in the OBR's published listing: `published_conventions`, `monetary_conditioning`, `price_passthrough`, `import_response`, `employment_response`, `debt_interest`, `cyclical_borrowing`, `small_model`, `policy_response` and `income_loss_response`. `import_response` and `small_model` are on by default wherever they apply, since 26 December 2026 ([why](decisions.md)); the other eight are off. `import_response=False, small_model=False` gives the published listing alone. When one is on, `df.attrs` carries a note saying it is a labelled judgement overlay, not model dynamics. Quote such a result as "the model plus this assumption".
 
 ## :material-target: What to shock { #what-to-shock }
 
@@ -71,6 +72,7 @@ A **closure** is the choice of which variables the model solves for and which it
 | `cyclical_borrowing` | `False` | Appends the borrowing effect of the run's own change in GDP, at the OBR's 2012 cyclical-adjustment coefficients. Nothing is solved again and no other column changes. | Any `var` whose borrowing label is `accounting_only` or `complete_within_listing` | [Borrowing](borrowing.md#when-gdp-changes-too) |
 | `small_model` | `None`, which resolves to on for a Bank Rate shock of up to four quarters and off otherwise | Appends the response of the OBR's separate small economic model to the same Bank Rate shock, held for up to four quarters. These columns are the answer to quote for Bank Rate. Nothing is solved again and no other column changes. | `R` only | [Small model](small_model.md) |
 | `policy_response` | `False` | Appends this run's GDP effect once Bank Rate and inflation respond to it, by the equations of the OBR's small economic model. Nothing is solved again and no other column changes. | `CGG`, `CGSB`, `CGOTR`, `TYEM`, `EENIC`, `HHDI_ADDFACTOR` | [Policy response](policy_response.md) |
+| `income_loss_response` | `False` | Households cut spending by 64p for each £1 of income they lose, the average UK households report to the Bank of England, where the listing's own response is smaller. Income gains are unchanged. | `TYEM`, `EENIC`, `CGSB`, `HHDI_ADDFACTOR` | [When households lose income](income_losses.md) |
 
 ## :material-alert-circle: Combinations that raise an error { #combinations-that-raise-an-error }
 
@@ -86,6 +88,7 @@ A **closure** is the choice of which variables the model solves for and which it
 - `cyclical_borrowing` with `debt_interest`.
 - `small_model=True` with any `var` other than `R`, or a shock longer than four quarters.
 - `policy_response` with any `var` other than the six in the table above, or with `investment_closure`, `published_conventions` or `price_passthrough`.
+- `income_loss_response` with any `var` other than the four in the table above, or with `investment_closure`, `published_conventions`, `nominal_gdp_pin=False`, `employment_response` or `debt_interest`.
 
 The defaults never raise. Choosing `price_passthrough`, `monetary_conditioning`, `debt_interest`, `published_conventions`, `investment_closure` or `nominal_gdp_pin=False` also turns the import response off. To see the effect of one of these options alone, compare it with a run that sets `import_response=False`.
 
@@ -93,4 +96,4 @@ One more check runs after the model template is built: a `TCPRO` shock that woul
 
 ## :material-tag-search: How to tell which options a result used { #how-to-tell-which-options-a-result-used }
 
-Every result records its options in `df.attrs`: `nominal_gdp_pin`, `nominal_consistent`, `published_conventions`, `price_passthrough`, `import_response`, `employment_response`, `debt_interest` and `monetary_conditioning` are always set; `cyclical_borrowing` and `policy_response` only when on, and `small_model` for every Bank Rate run and no other. With `import_response` off, `imports_note` says that imports are held. Each overlay that is on adds a `..._note` and usually a `..._detail` entry. [Getting started](getting-started.md#reading-dfattrs) lists the other keys.
+Every result records its options in `df.attrs`: `nominal_gdp_pin`, `nominal_consistent`, `published_conventions`, `price_passthrough`, `import_response`, `employment_response`, `debt_interest` and `monetary_conditioning` are always set; `cyclical_borrowing`, `policy_response` and `income_loss_response` only when on, and `small_model` for every Bank Rate run and no other. With `import_response` off, `imports_note` says that imports are held. Each overlay that is on adds a `..._note` and usually a `..._detail` entry. [Getting started](getting-started.md#reading-dfattrs) lists the other keys.

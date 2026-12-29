@@ -130,6 +130,7 @@ Run any of them with `uv run python scripts/<name>.py`. Each file records the sc
 |---|---|---|
 | `test_published_conventions.py` | Mixed | The encoded OBR multiplier table, and that `published_conventions=True` imposes it only on the identity and dead channels and labels the result. |
 | `test_monetary_conditioning.py` | Mixed | `monetary_conditioning=True`, the retail-rate income audit and the cost-of-capital seed (issue #50). |
+| `test_income_losses.py` | Mixed | The opt-in income-loss response: that it acts on losses only, that defaults do not move, and that the page follows from the results file. |
 | `test_policy_response.py` | Mixed | The opt-in policy response: the OBR's Chart 1, the equations it solves, that no existing column changes, and that the page follows from the results file. |
 | `test_small_model.py` | Mixed | The rebuilt small model against the OBR's equations and Chart 2, that no existing column changes, and when it is on by default. |
 | `test_price_passthrough.py` | Mixed | `price_passthrough=True` for VAT and fuel duty (issue #60), and government investment under the investment closure. |

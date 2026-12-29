@@ -128,6 +128,7 @@ nav:
       - Monetary conditioning: monetary_conditioning.md
       - The OBR's small model: small_model.md
       - Policy response: policy_response.md
+      - When households lose income: income_losses.md
       - Debt interest: debt_interest.md
   - Validation:
       - Testing: testing.md

@@ -104,6 +104,9 @@ EXPECTED_RUN_REFORM_KWARGS = [
     # Added 28 Dec 2026, last and defaulting to None: which row of the OBR's
     # table a household costing uses (obr_macro/published_conventions.py).
     "obr_row",
+    # Added 29 Dec 2026, last and defaulting to False: the surveyed response to
+    # an income loss (obr_macro/demand_overlays.py).
+    "income_loss_response",
 ]
 
 
@@ -164,6 +167,7 @@ def test_run_reform_defaults_are_stable():
     assert sig.parameters["policy_response"].default is False
     # None: a household costing gets no published figure until told which it is.
     assert sig.parameters["obr_row"].default is None
+    assert sig.parameters["income_loss_response"].default is False
 
 
 # What obr_macro/borrowing.py reads.
