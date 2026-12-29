@@ -182,7 +182,17 @@ def render(page: str, payload: dict) -> str:
 
 def problems(payload: dict, page: str) -> list[str]:
     found = []
-    if payload["reestimate"] != reestimate():
+    # Least squares differs in the last digit between machines.
+    pairs = zip(payload["reestimate"], reestimate(), strict=True)
+    if any(
+        old[k] != new[k]
+        for old, new in pairs
+        for k in ("from", "to", "label", "quarters")
+    ) or any(
+        abs(old[k] - new[k]) > 0.0011
+        for old, new in zip(payload["reestimate"], reestimate(), strict=True)
+        for k in ("coefficient", "standard_error")
+    ):
         found.append("the re-estimate does not follow from the ONS series")
     if render(page, payload) != page:
         found.append("docs/income_losses.md does not follow from the results")

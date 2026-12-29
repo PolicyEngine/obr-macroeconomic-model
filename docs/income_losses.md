@@ -21,7 +21,7 @@ The listing's consumption equation (l.4) says spending rises 0.10% in the quarte
 | All years, leaving out 2020 and 2021 (1987Q2 to 2026Q3) | 150 | 0.07 | 0.04 |
 <!-- /table:reestimate -->
 
-**The data give the same answer as the OBR, or a smaller one.** No sample gives a clearly larger number, so the equation stays as published. Housing wealth and the real interest rate are left out of our version, because ONS publishes no code for the first and the listing's coefficient on the second is tiny.
+**The data give no reason to change the OBR's number.** The estimates run from 0.05 to 0.11, so the equation stays as published. Housing wealth and the real interest rate are left out of our version, because ONS publishes no code for the first and the listing's coefficient on the second is tiny.
 
 That coefficient is an average over income changes of every kind, large and small, up and down, expected or not. A tax rise is one particular kind.
 
@@ -63,6 +63,7 @@ Source: `results/income_losses.json`.
 - **The survey is not about tax policy alone.** For losses put down to higher taxes or lower benefits the average is higher, 71p, but on 119 answers in one wave.
 - **People reported their own spending.** The survey covers unexpected changes. The effect of a tax rise announced well ahead could be smaller.
 - **Only the first year has evidence.** The survey asks about 12 months. Holding the share after that is our assumption, and so is applying it from the first quarter.
+- **It is a fixed cut, not a new equation.** The lower spending does not feed back into the size of the cut, and spending returns to the listing's path in the quarter the income loss ends.
 - **Bank Rate does not respond** unless `policy_response=True` is also set, as in the third row.
 
 ## What it does not change
