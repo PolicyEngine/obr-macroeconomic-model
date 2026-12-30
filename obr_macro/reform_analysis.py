@@ -716,11 +716,12 @@ def _stabilise_investment_closure(baseline, start: str, end: str):
 # The anchoring residuals reach only behavioural equations, so these get a held
 # level add-factor instead (_anchor_published_levels). HHDI is live in every
 # reform template; IF only under the investment closure (IF_EQ).
-_ANCHORED_LEVEL_IDENTITIES = ("HHDI", "IF")
+_ANCHORED_LEVEL_IDENTITIES = ("HHDI", "IF", "PMSGVA")
+_MARKET_DLOG = ("EMS", "PSAVEI")
 
 
 def _anchor_published_levels(template, start: str, end: str) -> None:
-    """Hold the reform baseline's level-identity aggregates on the EFO path.
+    """Fit level identities and market labour equations jointly on the data path.
 
     The anchoring residuals only reach behavioural (dlog/d/ratio) equations.
     HHDI (and IF, under the investment closure) are level identities with no
@@ -740,10 +741,15 @@ def _anchor_published_levels(template, start: str, end: str) -> None:
     household-costing instrument adds to the same HHDI key (``+=``), so the
     two compose.
 
-    Mutates ``template.add_factors``; the fitting solve runs on a clone, so
+    Fit EMS and PSAVEI in log changes with PMSGVA held alongside them.
+    Only the factors change. The fitting solve runs on a clone, so
     the cached template stays unsolved.
     """
-    targets = [v for v in _ANCHORED_LEVEL_IDENTITIES if v in template.eq_for_var]
+    targets = [
+        v
+        for v in (*_ANCHORED_LEVEL_IDENTITIES, *_MARKET_DLOG)
+        if v in template.eq_for_var
+    ]
     # Local authority net borrowing, when the template runs l.526 without its
     # unpublished term (_restore_la_borrowing_identity). Its reference is the
     # databank path, which the listing's own (dropped) identity left in place.
@@ -768,6 +774,17 @@ def _anchor_published_levels(template, start: str, end: str) -> None:
                     "around a partly anchored baseline."
                 )
             key = (var, t)
+            if var in _MARKET_DLOG:
+                # Replace any frozen residual (PSAVEI). EMS has a date dummy
+                # and is excluded from the solver's general residual pass.
+                lag = fit._lag(var, 1, t)
+                if not (published > 0 and np.isfinite(lag) and lag > 0):
+                    raise RuntimeError(
+                        f"cannot anchor dlog({var}) at {template.index[t]}"
+                    )
+                template.anchor_terms.pop(key, None)
+                template.log_add_factors[key] = np.log(published / lag) - rhs
+                continue
             template.add_factors[key] = template.add_factors.get(key, 0.0) + (
                 published - rhs
             )
@@ -2046,6 +2063,11 @@ def run_reform(
         _check_instrument_domain(template, var, shock_path(shock, periods), start)
     baseline = template.clone()
     shocked = template.clone()
+    if employment_response:
+        # The hours bridge runs only on the shocked clone. Resolve both
+        # paths more closely so iteration noise does not register as jobs
+        # even when the instrument is unchanged.
+        baseline.solve_tol = shocked.solve_tol = 1e-9
     if var == HOUSEHOLD_COSTING_VAR:
         _apply_household_costing(shocked, shock, start, periods)
     else:

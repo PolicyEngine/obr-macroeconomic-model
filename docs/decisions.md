@@ -70,9 +70,12 @@ is ours to set. It was seeded at 20% of GDP, a round number with no source.
 - `BPA` (15% of GDP) and `EMS` (80% of employment) also have a fallback
   share. It is never used in a solve: `BPA` has data from 1972 and `EMS` from
   1998.
-- Left open: `EMS` is not anchored in the baseline. It grows 9.1% from 2024Q4
-  to 2027Q4, against 1.9% for total employment, so jobs effects in thousands
-  are about 7% too large by the last quarter.
+- Reform templates now fit `EMS`, `PSAVEI` and `PMSGVA` together (#110).
+  The fitting solve holds all three at their data paths. Both runs then use
+  the same log adjustments for employment and pay and level adjustment for
+  the deflator. This replaces the old pay residual and leaves the general
+  exclusion of equations with date dummies in place. Total employment still
+  follows the change in market jobs one for one under the overlay.
 
 ## 26 December 2026 (two defaults)
 

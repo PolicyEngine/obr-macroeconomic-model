@@ -133,7 +133,7 @@ Changes from baseline. Employment in thousands, unemployment rate in percentage 
 - The listing's labour demand covers the market sector only, and government employment has no equation. People the government hires with the money are not counted, so this is a partial jobs figure.
 - Government GVA rises with government consumption (l.760, `GGVA/GGVA(-1) = CGG/CGG(-1)`) and takes about 57% of the shock. Market sector GVA rises by £2.4bn to £2.7bn a quarter on a £7bn shock, and l.145 turns that into jobs.
 - The real-product-wage term of l.145 adds next to nothing: `PSAVEI/PMSGVA` falls by 0.5% on impact and is back to baseline by q12.
-- The baseline path of `EMS` is not anchored and grows faster than total employment (9.1% against 1.9% from 2024Q4 to 2027Q4). Jobs effects in thousands are therefore about 7% too large by q12, for every shock.
+- The table above predates the joint fit of market employment, pay and the market GVA deflator. With imports held, the q12 jobs effect in thousands changed from +87.75 to +80.95 for government consumption and from −13.06 to −12.03 for the household tax rise (`tests/test_demand_overlays.py`). The size of the correction depends on the shock.
 - A run with `var="CGG"` carries `employment_response_warning` in `df.attrs`, which says this in plain words.
 
 **Corrected on 27 December 2026.** The government GVA level used to be a seed of 20% of GDP. It now comes from the ONS series: £79bn a quarter in early 2023, not £138bn. With the old seed government GVA took 94% to 96% of a spending shock, market sector GVA fell, and this overlay showed employment falling by up to 19.7 thousand when spending rose.

@@ -1225,6 +1225,7 @@ class FullOBRSolver:
         new.add_factors = dict(getattr(self, "add_factors", {}))
         new.log_add_factors = dict(getattr(self, "log_add_factors", {}))
         new.max_iter = getattr(self, "max_iter", 60)
+        new.solve_tol = getattr(self, "solve_tol", 1e-6)
         new.equations = list(self.equations)  # own list; shared eq objects
         new.data = self.data.copy()  # own data
         new.baseline = self.baseline
@@ -1650,7 +1651,9 @@ class FullOBRSolver:
 
         results = {}
         for t in range(t_start, t_end + 1):
-            iters = self.solve_period(t, max_iter=max_iter)
+            iters = self.solve_period(
+                t, max_iter=max_iter, tol=getattr(self, "solve_tol", 1e-6)
+            )
             self._dropped |= getattr(self, "_last_dropped", set())
             period = str(self.index[t])
             results[period] = iters

@@ -317,15 +317,15 @@ def test_employment_response_to_a_household_tax_rise(household_pair):
     assert on.attrs["solver_converged"]
     d = on.attrs["employment_response_detail"]
     assert d["delta_etlfs_thousands"][0] == pytest.approx(0.0, abs=1e-6)
-    assert d["delta_etlfs_thousands"][3] == pytest.approx(-3.76, abs=0.05)
-    assert d["delta_etlfs_thousands"][11] == pytest.approx(-13.06, abs=0.05)
+    assert d["delta_etlfs_thousands"][3] == pytest.approx(-3.70, abs=0.05)
+    assert d["delta_etlfs_thousands"][11] == pytest.approx(-12.03, abs=0.05)
     assert np.allclose(d["delta_etlfs_thousands"], d["delta_ems_thousands"], atol=1e-6)
     assert np.allclose(
         d["delta_ulfs_thousands"], -np.array(d["delta_etlfs_thousands"]), atol=1e-6
     )
-    assert d["delta_lfsur_pp"][11] == pytest.approx(0.036, abs=0.002)
+    assert d["delta_lfsur_pp"][11] == pytest.approx(0.033, abs=0.002)
     assert off["delta_gdp_m"].iloc[11] == pytest.approx(-529.4, abs=0.5)
-    assert on["delta_gdp_m"].iloc[11] == pytest.approx(-601.3, abs=0.5)
+    assert on["delta_gdp_m"].iloc[11] == pytest.approx(-593.9, abs=0.5)
     assert "employment_response_warning" not in on.attrs
 
 
@@ -343,8 +343,8 @@ def test_employment_rises_with_government_consumption(shock):
     d = r.attrs["employment_response_detail"]
     assert d["delta_etlfs_thousands"][0] == pytest.approx(0.0, abs=1e-6)
     assert min(d["delta_etlfs_thousands"][1:]) > 0
-    assert d["delta_etlfs_thousands"][3] == pytest.approx(46.83, abs=0.05)
-    assert d["delta_etlfs_thousands"][11] == pytest.approx(87.75, abs=0.05)
+    assert d["delta_etlfs_thousands"][3] == pytest.approx(46.14, abs=0.05)
+    assert d["delta_etlfs_thousands"][11] == pytest.approx(80.95, abs=0.05)
     assert "government employment" in r.attrs["employment_response_warning"]
 
 
