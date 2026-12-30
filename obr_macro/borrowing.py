@@ -41,8 +41,8 @@ NOT_ASSESSED = "not_assessed"
 
 LABELS = {
     COMPLETE: (
-        "The shock moves borrowing by the amount entered and moves no income, "
-        "price or activity series, so the listing has nothing further to add."
+        "The full cash effect reaches borrowing, including zero for imputed "
+        "depreciation. There is no further income, price or activity effect."
     ),
     ACCOUNTING: (
         "The amount entered reaches borrowing, but the run leaves out a known "
@@ -96,8 +96,14 @@ _RECEIPTS_REASON = (
     "The revenue is the amount entered, not something the model works out. "
     "Other receipts do not respond to the lower activity it causes."
 )
-# Payments with no route to income or activity in the listing.
+# Entries with no route to income or activity in the listing.
+_IMPUTED = (
+    "Imputed depreciation raises receipts and depreciation equally. "
+    "Procurement and borrowing are unchanged."
+)
 _COMPLETE_LINES = {
+    "RCGIM": _IMPUTED,
+    "RLAIM": _IMPUTED,
     "TROD": _ABROAD,
     "CGNCGA": "Paid abroad. " + _ENTERED,
     "LANCGA": "Paid abroad or to other sectors. " + _ENTERED,
@@ -142,15 +148,9 @@ _PAY = (
     "The consumption total was held, so procurement fell to pay for it. "
     "Whether higher pay is funded is a policy assumption the model does not make."
 )
-_IMPUTED = (
-    "Imputed depreciation is not a payment. It should leave borrowing "
-    "unchanged; the sector figures moved because procurement is a residual."
-)
 _ARTEFACT_LINES = {
     "CGWS": _PAY,
     "LAWS": _PAY,
-    "RCGIM": _IMPUTED,
-    "RLAIM": _IMPUTED,
     "ECNET": (
         "Subsidies fell to offset it, because the listing counts this line in "
         "spending but in no sector's borrowing."
@@ -294,8 +294,8 @@ def _classify(
             label,
             reason,
             label,
-            "Public corporations pay it, so general government borrowing does not "
-            "move. Their own account (PCNB) is not solved.",
+            "Public corporations pay it outside general government. Their "
+            "borrowing (PCNB) rises by the interest when the identity is live.",
         )
     return label, reason, label, reason
 

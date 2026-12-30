@@ -117,6 +117,7 @@ IF_EQ = ParsedEquation(
     python_expr="v['IBUS'] + v['GGI'] + v['PCIH'] + v['PCLEB'] + v['IH'] + v['IPRL']",
 )
 
+
 # Local authority net borrowing, l.526. The listing's identity is live but one
 # of its terms, capital grants from local authorities to public corporations
 # (KGLAPC), is in no published source, so the identity evaluates to NaN and
@@ -136,11 +137,8 @@ IF_EQ = ParsedEquation(
 # any other term now reaches LANB, GGNB and TDEF one for one. Nothing
 # behavioural reads those three. The source is taken from the listing and
 # transpiled, so it follows if the OBR changes the line.
-_LANB_MISSING_TERM = "KGLAPC"
-
-
-def _lanb_source() -> str:
-    """l.526 of the listing with the unpublished KGLAPC term removed."""
+def _borrowing_source(var: str) -> str:
+    """Hold KGLAPC at zero in deviations in listing lines 526 and 532."""
     from importlib import resources
 
     listing = (
@@ -148,17 +146,15 @@ def _lanb_source() -> str:
         .joinpath("_data/obr_model_code_october_2025.txt")
         .read_text()
     )
-    (line,) = [ln for ln in listing.splitlines() if re.match(r"LANB\s+=", ln)]
-    stripped, n = re.subn(rf"\s*-\s*{_LANB_MISSING_TERM}\b", "", line)
+    (line,) = [ln for ln in listing.splitlines() if re.match(rf"{var}\s+=", ln)]
+    stripped, n = re.subn(r"\bKGLAPC\b", "0", line)
     if n != 1:
-        raise RuntimeError(
-            f"expected exactly one '- {_LANB_MISSING_TERM}' term in the "
-            f"listing's LANB identity, found {n}: {line!r}"
-        )
+        raise RuntimeError(f"expected one KGLAPC term in {var}, found {n}: {line!r}")
     return stripped
 
 
-LANB_EQ = EViewsTranspiler().parse_equation(_lanb_source())
+LANB_EQ = EViewsTranspiler().parse_equation(_borrowing_source("LANB"))
+PCNB_EQ = EViewsTranspiler().parse_equation(_borrowing_source("PCNB"))
 LA_BORROWING_NOTE = (
     "Local authority net borrowing LANB is solved from the listing's "
     "identity (l.526) with one term left out: capital grants from local "
@@ -176,6 +172,9 @@ LA_BORROWING_HELD_NOTE = (
 )
 LANB_TERMS = tuple(
     sorted(set(re.findall(r"v\['([A-Z][A-Z0-9]*)'\]", LANB_EQ.python_expr)))
+)
+PCNB_TERMS = tuple(
+    sorted(set(re.findall(r"v\['([A-Z][A-Z0-9]*)'\]", PCNB_EQ.python_expr)))
 )
 
 # Business-investment error-correction equation, dlog(IBUSX).
@@ -801,14 +800,20 @@ def _restore_la_borrowing_identity(template, start: str, end: str) -> bool:
     window (before 1996 for local authority procurement): the identity would
     drop again and there would be nothing to anchor.
     """
+    return _restore_borrowing_identity(template, start, end, LANB_EQ, LANB_TERMS)
+
+
+def _restore_borrowing_identity(template, start, end, equation, terms):
+    """Restore only if the target and every remaining input are available."""
+    var = equation.lhs.strip()
     t0, t1 = template.period_idx(start), template.period_idx(end)
-    for col in ("LANB", *LANB_TERMS):
+    for col in (var, *terms):
         if col not in template.data.columns:
             return False
         window = template.data[col].iloc[t0 : t1 + 1].to_numpy(dtype=float)
         if not np.isfinite(window).all():
             return False
-    template.swap_closure("LANB", LANB_EQ)
+    template.swap_closure(var, equation)
     return True
 
 
@@ -853,6 +858,15 @@ def _build_reform_template(var, start, end, investment_closure, nominal_gdp_pin=
         baseline.swap_closure("IF", IF_EQ)
     # Before make_exogenous: a shock to LANB itself still removes the identity.
     _restore_la_borrowing_identity(baseline, start, end)
+    if _restore_borrowing_identity(baseline, start, end, PCNB_EQ, PCNB_TERMS):
+        # swap_closure appends PCNB. Keep its copy (l.534) immediately
+        # after it so PCNBCY never reads the previous iteration's balance.
+        baseline.swap_closure("PCNBCY", baseline.eq_for_var["PCNBCY"])
+        if var == "DIPCOP":
+            # Interest changes NAFCO through PSNBCY. Its relative stopping
+            # error can otherwise leave different amounts of numerical noise
+            # in the two GDP paths despite no transmission to activity.
+            baseline.solve_tol = 1e-9
     if var != HOUSEHOLD_COSTING_VAR:
         baseline.make_exogenous(var)
     # Score around the ANCHORED baseline: the anchoring residuals apply in the
@@ -868,6 +882,26 @@ def _build_reform_template(var, start, end, investment_closure, nominal_gdp_pin=
         # baseline/shock split, so both runs share the identical stabilisation.
         _stabilise_investment_closure(baseline, start, end)
     _anchor_published_levels(baseline, start, end)
+    # IPCPS depends on investment prices. Under the investment closure the
+    # iteration cap also leaves a small gap in LANB after releasing the
+    # market equations. Fit both balances on the live scoring baseline.
+    balances = []
+    if baseline.eq_for_var.get("PCNB") is PCNB_EQ:
+        balances.append("PCNB")
+    if investment_closure and baseline.eq_for_var.get("LANB") is LANB_EQ:
+        balances.append("LANB")
+    if balances:
+        live = baseline.clone()
+        live.solve(start, end)
+        for balance in balances:
+            for t in range(baseline.period_idx(start), baseline.period_idx(end) + 1):
+                gap = baseline.baseline[balance].iloc[t] - live.data[balance].iloc[t]
+                if not np.isfinite(gap) or balance in live.last_solve_report["dropped"]:
+                    raise RuntimeError(
+                        f"cannot anchor {balance} at {baseline.index[t]}"
+                    )
+                key = (balance, t)
+                baseline.add_factors[key] = baseline.add_factors.get(key, 0) + gap
     # Base-vs-shock pair mode. It no longer disables the residuals (they are
     # frozen above); it marks that the template's data must not be re-fitted.
     baseline._shock_active = True
@@ -1342,8 +1376,8 @@ CASH_LINE_NOTES = {
     ),
     "DIPCOP": (
         " Public corporations pay it, and they are outside general government, "
-        "so CGNB, LANB and GGNB do not move. Their own net borrowing PCNB "
-        "(l.532) should rise by the shock but is dropped for missing data."
+        "so CGNB, LANB and GGNB do not move. PCNB (l.532) includes the "
+        "interest when all inputs other than KGLAPC are available."
     ),
     "LATSUB": (
         " LATSUB is a sum (l.391) that companies do not see: only the "
@@ -1362,17 +1396,15 @@ _PAY_NO_LEG = (
     "councils are given extra cash for higher pay or absorb it within fixed "
     "budgets is a policy assumption (#100)."
 )
-_IMPUTED_NO_LEG = (
-    " It is imputed depreciation, not a payment, so it should leave borrowing "
-    "unchanged. The falls in central government borrowing, profits and GDP in "
-    "this run are artefacts, and TME rises by the shock through depreciation "
-    "DEP (l.508, l.522) (#100)."
+_IMPUTED = ("RCGIM", "RLAIM")
+_IMPUTED_NOTE = (
+    "This is imputed depreciation. Receipts and depreciation rise equally, "
+    "leaving borrowing unchanged. TME includes depreciation (l.522)."
 )
 LINES_WITHOUT_LEG = {
     "CGWS": _PAY_NO_LEG,
     "LAWS": _PAY_NO_LEG,
-    "RCGIM": _IMPUTED_NO_LEG,
-    "RLAIM": _IMPUTED_NO_LEG,
+    **dict.fromkeys(_IMPUTED, _IMPUTED_NOTE),
     "ECNET": (
         " No option moves PSCE for this line: the listing counts it in public "
         "sector current expenditure (l.504) but in no sector's net borrowing "
@@ -1592,6 +1624,20 @@ def apply_spending_shock(
                 )
             cash = [float(values[q]) * float(ratio[q]) for q in range(n)]
     solver.apply_shock(var, shock, start, periods=periods)
+    if var in _IMPUTED:
+        # PSCR and DEP already move together. Include the imputation in
+        # consumption (l.377), but exclude it from the cash subsidy residual
+        # (l.504) and the surplus subtracted from company profits (l.731).
+        # Otherwise a bookkeeping entry crowds out purchases or income.
+        solver.apply_shock("CGGPSPSF", values, start)
+        t0 = solver.period_idx(start)
+        for q, amount in enumerate(values[: len(solver.data) - t0]):
+            for target, sign in (("CGSUBP", 1), ("OSGG", -1)):
+                if target in solver.eq_for_var:
+                    key = (target, t0 + q)
+                    solver.add_factors[key] = (
+                        solver.add_factors.get(key, 0) + sign * amount
+                    )
     for leg in legs:
         solver.apply_shock(leg, cash, start)
     return list(legs)
@@ -2230,6 +2276,9 @@ def run_reform(
             note = CASH_SPENDING_NOTE if extra is None else OTHER_CASH_LINE_NOTE
             note = note.format(var=var) + (extra or "")
         out.attrs["nominal_consistent_note"] = note
+    elif var in _IMPUTED:
+        out.attrs["imputed_depreciation_note"] = _IMPUTED_NOTE
+        warnings.warn(_IMPUTED_NOTE, stacklevel=2)
     elif var in PSNI_LEG_LINES:
         # PSNI is imposed and was not moved (#88). Say so.
         msg = INVESTMENT_TOTAL_WARNING.format(var=var)
@@ -2254,6 +2303,9 @@ def run_reform(
     # unpublished term) or left on its data path, as before 26 Nov 2026.
     la_live = getattr(template, "eq_for_var", {}).get("LANB") is LANB_EQ
     out.attrs["la_borrowing_identity"] = la_live
+    out.attrs["pc_borrowing_identity"] = (
+        getattr(template, "eq_for_var", {}).get("PCNB") is PCNB_EQ
+    )
     out.attrs["la_borrowing_note"] = (
         LA_BORROWING_NOTE if la_live else LA_BORROWING_HELD_NOTE
     )

@@ -115,7 +115,8 @@ def test_every_spending_line_with_a_known_behaviour_has_a_label():
         assert classify(var, **ON)[0] in (COMPLETE, ACCOUNTING), var
         assert classify(var, nominal_consistent=False)[0] == ARTEFACT, var
     for var in LINES_WITHOUT_LEG:
-        assert classify(var)[0] == ARTEFACT, var
+        expected = COMPLETE if var in ("RCGIM", "RLAIM") else ARTEFACT
+        assert classify(var)[0] == expected, var
 
 
 def test_unchecked_runs_return_no_label_that_vouches_for_them():
@@ -251,8 +252,8 @@ CASES = [
     ("ECNET", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -4000, 0),
     ("LAWS", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -4000, 4000),
     ("CGWS", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -56.3, 56.3),
-    ("RCGIM", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -4000, 0),
-    ("RLAIM", 1000.0, {}, ARTEFACT, ARTEFACT, 0, -4000, 0),
+    ("RCGIM", 1000.0, {}, COMPLETE, COMPLETE, 0, 0, 0),
+    ("RLAIM", 1000.0, {}, COMPLETE, COMPLETE, 0, 0, 0),
     ("CGP", 1000.0, {}, ARTEFACT, ARTEFACT, 0, 0, 0),
 ]
 

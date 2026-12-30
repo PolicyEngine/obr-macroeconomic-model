@@ -1,0 +1,1 @@
+Restore public corporations’ borrowing in reform runs when all inputs except KGLAPC are present. Imputed depreciation now raises receipts and depreciation equally without displacing procurement or reducing GDP.

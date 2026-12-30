@@ -396,16 +396,12 @@ def test_lines_that_only_warn_are_absorbed_by_the_stated_residual():
     np.testing.assert_allclose(
         d["CB"][at], (-1000.0, -1015.5, -1056.9), atol=0.5, rtol=0
     )
-    # Imputed depreciation: procurement (l.377) absorbs it, central government
-    # borrowing falls, and TME rises through DEP (l.508, l.522).
+    # Imputed depreciation raises PSCR and DEP equally. Only TME rises
+    # among the spending and borrowing totals (l.508, l.522).
     for var in ("RCGIM", "RLAIM"):
         d = _borrowing_deltas(var, False)
-        _check_accounts(
-            d, {"CGP": -1, "CGNB": -1, "GGNB": -1, "PSCR": 1, "DEP": 1, "TME": 1}, size
-        )
-        np.testing.assert_allclose(
-            d["GDPM"][at], -np.array(COMPANY_GDP), atol=0.5, rtol=0
-        )
+        _check_accounts(d, {"PSCR": 1, "DEP": 1, "TME": 1}, size)
+        np.testing.assert_allclose(d["GDPM"], 0, atol=1e-6)
     # Pay: procurement absorbs it, plus the pay the other sector's equation
     # adds (l.369, l.371). No wider borrowing aggregate moves.
     for var, own, central in (

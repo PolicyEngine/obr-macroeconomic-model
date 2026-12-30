@@ -6,6 +6,10 @@ icon: material/alert-octagon
 
 This page is the full list of what the model can and cannot do, channel by channel, with the measured numbers and their history. It moved here from the README, unchanged except where noted in the changelog.
 
+**Sector accounts after #100.** The November and December measurements below for public corporations and imputed depreciation describe earlier runs. Reform runs now hold the change in `KGLAPC` at zero and fit public corporations’ borrowing to its baseline. When the other inputs are complete, `df.attrs["pc_borrowing_identity"]` is true and extra `DIPCOP` raises `PCNB` and public borrowing equally, outside general government. With missing inputs, `PCNB` stays on its data path.
+
+For `RCGIM` and `RLAIM`, receipts and depreciation rise together. Total managed expenditure includes the depreciation. The imputation leaves procurement, subsidies, profits, GDP and borrowing unchanged. See `tests/test_sector_accounts.py`. The payer of `ECNET`, pay funding, the employer NICs split, real procurement and the investment closure retain the assumptions described below.
+
 The emulator is honest about its own limits in code (`df.attrs` carries a
 warning on every result that has one), but the limits are severe and easy to
 miss. In one place:
